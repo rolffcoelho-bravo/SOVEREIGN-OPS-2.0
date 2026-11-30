@@ -16,6 +16,7 @@ build/
 .env.*
 !.env.example
 data/
+evidence/
 artifacts/
 models/
 private/
