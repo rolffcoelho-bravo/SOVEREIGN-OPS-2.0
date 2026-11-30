@@ -408,7 +408,7 @@ html{scroll-behavior:smooth}
   <p class="subtitle">Domain-Aware Reliability Protocol — Abstention-First Anomaly Detection</p>
   <p class="tagline">A novel confirmatory evaluation framework with cryptographic provenance</p>
   <div class="badges">
-    <span class="badge badge--good">CI ✓ 882 Tests Passing</span>
+    <span class="badge badge--good">CI ✓ 918 Tests Passing</span>
     <span class="badge badge--blue">Python 3.12+ · mypy --strict</span>
     <span class="badge badge--aqua">Apache 2.0</span>
     <span class="badge badge--purple">DOI: 10.5281/zenodo.24364517</span>
@@ -422,22 +422,22 @@ html{scroll-behavior:smooth}
     <div class="stat__glow" style="background:var(--good)"></div>
     <div class="stat__icon-box" style="background:var(--good-wash);border:1px solid rgba(34,197,94,0.15)"><svg viewBox="0 0 16 16" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-linecap="round"><path d="M13 4L6.5 11 3 7.5"/></svg></div>
     <div class="stat__label">Tests</div>
-    <div class="stat__value stat__value--good" data-count="882">0</div>
-    <div class="stat__detail">37 test modules · 100% passing</div>
+    <div class="stat__value stat__value--good" data-count="918">0</div>
+    <div class="stat__detail">38 test modules · 100% passing</div>
   </div>
   <div class="stat animate">
     <div class="stat__glow" style="background:var(--blue)"></div>
     <div class="stat__icon-box" style="background:var(--blue-wash);border:1px solid rgba(74,158,255,0.15)"><svg viewBox="0 0 16 16" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5v6"/></svg></div>
     <div class="stat__label">Source Modules</div>
-    <div class="stat__value stat__value--blue" data-count="42">0</div>
-    <div class="stat__detail">12,333 lines · mypy --strict</div>
+    <div class="stat__value stat__value--blue" data-count="41">0</div>
+    <div class="stat__detail">12,952 lines · mypy --strict</div>
   </div>
   <div class="stat animate">
     <div class="stat__glow" style="background:var(--purple)"></div>
     <div class="stat__icon-box" style="background:var(--purple-wash);border:1px solid rgba(139,92,246,0.15)"><svg viewBox="0 0 16 16" fill="none" stroke="var(--purple)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v12M12 2v12M4 6h8M4 10h8"/></svg></div>
     <div class="stat__label">Contract Types</div>
-    <div class="stat__value stat__value--purple" data-count="100">0</div>
-    <div class="stat__detail">100 frozen · Pydantic v2</div>
+    <div class="stat__value stat__value--purple" data-count="99">0</div>
+    <div class="stat__detail">99 frozen · Pydantic v2</div>
   </div>
   <div class="stat animate">
     <div class="stat__glow" style="background:var(--aqua)"></div>
@@ -617,7 +617,7 @@ html{scroll-behavior:smooth}
   </div>
   <div class="chart-grid">
     <div class="chart-card">
-      <div class="chart-card__title">G7 SEES Contract Types <span>12 immutable types</span></div>
+      <div class="chart-card__title">G7 SEES Contract Types <span>15 immutable types</span></div>
       <div class="contract-cards">
         <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">WaveletNode</div><div class="cc__desc">level · index · energy · is_leaf · children_indices</div></div>
         <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">WaveletPacketSpectrum</div><div class="cc__desc">nodes · depth · total_energy · leaf_energies · source_hash</div></div>
@@ -630,6 +630,9 @@ html{scroll-behavior:smooth}
         <div class="cc" style="border-left-color:var(--good)"><div class="cc__name">ConformalPredictionSet</div><div class="cc__desc">predictions · empirical_coverage · guaranteed_coverage</div></div>
         <div class="cc" style="border-left-color:var(--purple)"><div class="cc__name">MassAssignment</div><div class="cc__desc">focal_elements (frozenset keys) · validate plausibility axioms</div></div>
         <div class="cc" style="border-left-color:var(--purple)"><div class="cc__name">DempsterShaferResult</div><div class="cc__desc">combined · conflict_factor · n_sources · sources</div></div>
+        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryWaveletConfig</div><div class="cc__desc">beta · gamma · normalising_constant · peak_frequency</div></div>
+        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryScaleNode</div><div class="cc__desc">scale · frequency · energy · coefficients_hash</div></div>
+        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryScalogramSpectrum</div><div class="cc__desc">nodes · config · total_energy · source_hash</div></div>
         <div class="cc" style="border-left-color:var(--warning)"><div class="cc__name">SEESReport</div><div class="cc__desc">spectrum · entropy_profile · conformal · ds_result · anomaly_belief · uncertainty · dataset_id</div></div>
       </div>
     </div>
@@ -833,11 +836,11 @@ html{scroll-behavior:smooth}
   <h2 class="section__title">Codebase Analytics</h2>
   <div class="chart-grid">
     <div class="chart-card">
-      <div class="chart-card__title">Test Distribution by Module <span>882 total</span></div>
+      <div class="chart-card__title">Test Distribution by Module <span>918 total</span></div>
       <div class="bar-chart" id="testChart"></div>
     </div>
     <div class="chart-card">
-      <div class="chart-card__title">Source Code Heatmap <span>12,333 lines</span></div>
+      <div class="chart-card__title">Source Code Heatmap <span>12,952 lines</span></div>
       <div class="treemap" id="treemap" style="grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)"></div>
     </div>
     <div class="chart-card">
@@ -855,7 +858,7 @@ html{scroll-behavior:smooth}
             <linearGradient id="d8" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--pink)"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
             <linearGradient id="d9" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--critical)"/><stop offset="100%" stop-color="#f87171"/></linearGradient>
           </defs>
-          <!-- circ = 2π×45 ≈ 283. Scaled to 12,333 total lines -->
+          <!-- circ = 2π×45 ≈ 283. Scaled to 12,952 total lines -->
           <!-- API+Parsers ~1584 = 12.9% → 36 -->
           <circle cx="60" cy="60" r="45" fill="none" stroke="url(#d1)" stroke-width="18"
             stroke-dasharray="36 247" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
@@ -884,7 +887,7 @@ html{scroll-behavior:smooth}
           <circle cx="60" cy="60" r="45" fill="none" stroke="url(#d6)" stroke-width="18"
             stroke-dasharray="25 258" stroke-dashoffset="-258" transform="rotate(-90 60 60)"/>
           <circle cx="60" cy="60" r="36" fill="var(--surface-1)"/>
-          <text x="60" y="58" text-anchor="middle" fill="var(--text-primary)" font-size="14" font-weight="900">42</text>
+          <text x="60" y="58" text-anchor="middle" fill="var(--text-primary)" font-size="14" font-weight="900">41</text>
           <text x="60" y="70" text-anchor="middle" fill="var(--text-muted)" font-size="7" font-weight="600">MODULES</text>
         </svg>
         <div class="donut-legend">
@@ -926,10 +929,10 @@ html{scroll-behavior:smooth}
           <text x="52" y="58" fill="var(--text-muted)" font-size="9" text-anchor="end" font-family="'JetBrains Mono',monospace">800</text>
           <text x="52" y="23" fill="var(--text-muted)" font-size="9" text-anchor="end" font-family="'JetBrains Mono',monospace">1000</text>
           <!-- Y: 0→1000 range, 195→20 = 175px => val → 195 - (val/1000)*175 -->
-          <!-- G0=38→188 G1=72→182 G2=110→176 G3=169→165 G4=199→160 G5=365→131 G6=410→123 G7=548→99 G8=802→55 G9=882→41 -->
-          <polygon points="100,188 164,182 228,176 292,165 356,160 420,131 484,123 548,99 612,55 676,41 676,195 100,195"
+          <!-- G0=38→188 G1=72→182 G2=110→176 G3=169→165 G4=199→160 G5=365→131 G6=410→123 G7=548→99 G8=802→55 G9=918→34 -->
+          <polygon points="100,188 164,182 228,176 292,165 356,160 420,131 484,123 548,99 612,55 676,34 676,195 100,195"
             fill="url(#growthFill)"/>
-          <polyline points="100,188 164,182 228,176 292,165 356,160 420,131 484,123 548,99 612,55 676,41"
+          <polyline points="100,188 164,182 228,176 292,165 356,160 420,131 484,123 548,99 612,55 676,34"
             fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
           <!-- Data points -->
           <circle cx="100" cy="188" r="3.5" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>
@@ -968,15 +971,15 @@ html{scroll-behavior:smooth}
           <text x="612" y="48" fill="var(--critical)" font-size="9" font-weight="700" text-anchor="middle" font-family="'JetBrains Mono',monospace">802</text>
           <text x="612" y="208" fill="var(--critical)" font-size="9" font-weight="700" text-anchor="middle">G8</text>
 
-          <circle cx="676" cy="41" r="5.5" fill="var(--good)" stroke="var(--bg)" stroke-width="2.5"/>
-          <text x="676" y="33" fill="var(--good)" font-size="10" font-weight="800" text-anchor="middle" font-family="'JetBrains Mono',monospace">882</text>
+          <circle cx="676" cy="34" r="5.5" fill="var(--good)" stroke="var(--bg)" stroke-width="2.5"/>
+          <text x="676" y="26" fill="var(--good)" font-size="10" font-weight="800" text-anchor="middle" font-family="'JetBrains Mono',monospace">918</text>
           <text x="676" y="208" fill="var(--good)" font-size="9" font-weight="800" text-anchor="middle">G9</text>
 
           <!-- Growth annotations -->
           <text x="400" y="148" fill="var(--aqua)" font-size="7.5" font-weight="700" text-anchor="middle" font-family="'JetBrains Mono',monospace">+166</text>
           <line x1="400" y1="150" x2="400" y2="158" stroke="var(--aqua)" stroke-width="0.8" stroke-dasharray="2" opacity="0.6"/>
-          <text x="644" y="40" fill="var(--good)" font-size="8" font-weight="700" text-anchor="middle" font-family="'JetBrains Mono',monospace">+80</text>
-          <line x1="644" y1="42" x2="644" y2="50" stroke="var(--good)" stroke-width="0.8" stroke-dasharray="2" opacity="0.6"/>
+          <text x="644" y="36" fill="var(--good)" font-size="8" font-weight="700" text-anchor="middle" font-family="'JetBrains Mono',monospace">+116</text>
+          <line x1="644" y1="38" x2="644" y2="46" stroke="var(--good)" stroke-width="0.8" stroke-dasharray="2" opacity="0.6"/>
         </svg>
       </div>
     </div>
@@ -1062,7 +1065,7 @@ html{scroll-behavior:smooth}
       <rect x="260" y="445" width="185" height="50" rx="10" fill="var(--surface-1)" stroke="var(--pink)" stroke-width="1.5" filter="url(#ds)"/>
       <text x="352" y="466" text-anchor="middle" fill="var(--pink)" font-size="10" font-weight="700">G7 SEES FRAMEWORK</text>
       <text x="352" y="482" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">Wavelet · Rényi · Conformal · D-S</text>
-      <text x="352" y="492" text-anchor="middle" fill="var(--text-muted)" font-size="7">12 contracts · 4 pillars</text>
+      <text x="352" y="492" text-anchor="middle" fill="var(--text-muted)" font-size="7">15 contracts · 4 pillars</text>
       <line x1="347" y1="410" x2="347" y2="443" stroke="var(--critical)" stroke-width="1.5" marker-end="url(#arrB)" opacity="0.4"/>
       <!-- G8: ASRD -->
       <rect x="470" y="445" width="185" height="50" rx="10" fill="var(--surface-1)" stroke="var(--blue)" stroke-width="1.5" filter="url(#ds)"/>
@@ -1119,7 +1122,7 @@ html{scroll-behavior:smooth}
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> ruff check</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> ruff format</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> mypy --strict</div><span class="ci-arrow">→</span></div>
-    <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> pytest (882)</div><span class="ci-arrow">→</span></div>
+    <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> pytest (918)</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> smoke HTTP</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> secrets scan</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> pip-audit</div></div>
@@ -1212,7 +1215,7 @@ if (radial) {
 const testData = [
   {name:'g8_contracts',v:102},{name:'statistics',v:91},{name:'g9_transfer',v:59},
   {name:'regime_cls',v:60},{name:'spectral',v:52},{name:'asrd_pipe',v:52},
-  {name:'contracts',v:41},{name:'conformal',v:37},{name:'observability',v:31},
+  {name:'contracts',v:41},{name:'conformal',v:37},{name:'airy_wavelet',v:36},{name:'observability',v:31},
   {name:'g7_synth',v:29},{name:'schemas',v:26},{name:'g7_entropy',v:23},
   {name:'detectors',v:22},{name:'g9_contracts',v:21},{name:'edp_ingest',v:21},
   {name:'g7_conformal',v:20},{name:'g7_spectral',v:19},{name:'decision',v:18},
@@ -1229,7 +1232,7 @@ const testChart = document.getElementById('testChart');
 const barColors = {
   g8_contracts:'var(--critical)',statistics:'var(--purple)',g9_transfer:'var(--orange)',
   regime_cls:'var(--orange)',spectral:'var(--cyan)',asrd_pipe:'var(--pink)',
-  conformal:'var(--aqua)',observability:'var(--good)',g7_synth:'var(--pink)',
+  conformal:'var(--aqua)',airy_wavelet:'var(--cyan)',observability:'var(--good)',g7_synth:'var(--pink)',
   g7_entropy:'var(--pink)',g7_conformal:'var(--aqua)',g7_spectral:'var(--cyan)',
   g9_contracts:'var(--orange)'
 };

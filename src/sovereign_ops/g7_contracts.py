@@ -34,10 +34,10 @@ __all__ = [
     "WaveletNode",
     "WaveletPacketSpectrum",
     "SpectralDivergenceScore",
-    # Spectral — Generalized Morse Wavelet CWT
-    "MorseWaveletConfig",
-    "MorseScaleNode",
-    "MorseScalogramSpectrum",
+    # Spectral — Airy Wavelet CWT (GMW β=3, γ=3)
+    "AiryWaveletConfig",
+    "AiryScaleNode",
+    "AiryScalogramSpectrum",
     # Entropy
     "RenyiEntropyPoint",
     "EntropyAlphaSpectrum",
@@ -114,11 +114,11 @@ class SpectralDivergenceScore(Contract):
 
 
 # ---------------------------------------------------------------------------
-# 1b. Generalized Morse Wavelet (GMW) Scalogram Contracts
+# 1b. Airy Wavelet (GMW β=3, γ=3) Scalogram Contracts
 # ---------------------------------------------------------------------------
 
 
-class MorseWaveletConfig(Contract):
+class AiryWaveletConfig(Contract):
     """Configuration for the Generalized Morse Wavelet family.
 
     The GMW family (Olhede & Walden, 2002) is defined in the frequency
@@ -158,8 +158,8 @@ class MorseWaveletConfig(Contract):
     peak_frequency: FiniteFloat  # ω_p = (beta / gamma)^(1/gamma)
 
 
-class MorseScaleNode(Contract):
-    """Energy content at a single CWT scale in the Morse scalogram.
+class AiryScaleNode(Contract):
+    """Energy content at a single CWT scale in the Airy scalogram.
 
     Each scale *s* corresponds to an analysing frequency
     f_s = ω_p / (2π s), where ω_p is the wavelet's peak frequency.
@@ -180,8 +180,8 @@ class MorseScaleNode(Contract):
     coefficient_count: Annotated[int, Field(strict=True, ge=0)]
 
 
-class MorseScalogramSpectrum(Contract):
-    """Full Morse wavelet scalogram energy spectrum.
+class AiryScalogramSpectrum(Contract):
+    """Full Airy wavelet scalogram energy spectrum.
 
     The scalogram (|CWT|²) provides a continuous time-frequency
     representation with resolution governed by the Heisenberg
@@ -200,8 +200,8 @@ class MorseScalogramSpectrum(Contract):
     """
 
     dataset_id: DatasetId
-    config: MorseWaveletConfig
-    nodes: tuple[MorseScaleNode, ...]
+    config: AiryWaveletConfig
+    nodes: tuple[AiryScaleNode, ...]
     total_energy: FiniteFloat
     signal_length: Annotated[int, Field(strict=True, ge=1)]
     source_sha256: str
