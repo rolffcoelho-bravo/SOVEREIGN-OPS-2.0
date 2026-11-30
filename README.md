@@ -6,7 +6,7 @@
 [![CI](https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/actions/workflows/ci.yml/badge.svg)](https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/actions)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/release/python-3120/)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-882%20passing-brightgreen.svg)](#development-status)
+[![Tests](https://img.shields.io/badge/tests-918%20passing-brightgreen.svg)](#development-status)
 [![mypy](https://img.shields.io/badge/mypy-strict-blue.svg)](#technology-stack)
 
 ## Research question
@@ -212,7 +212,7 @@ Additional domains (Scania fleet, HAI security testbed, TraCSS orbital) are regi
 
 ## Development status
 
-**100% complete — all 10 gates passed.** 882 tests · 42 source modules · 12,333 lines · mypy --strict
+**100% complete — all 10 gates passed.** 918 tests · 41 source modules · 12,952 lines · mypy --strict
 
 | Gate | Status | Description | Tests |
 |---|---|---|---|
@@ -225,7 +225,7 @@ Additional domains (Scania fleet, HAI security testbed, TraCSS orbital) are regi
 | **G6** | ✅ COMPLETE | Observability — pipeline logger, metrics, stage timing, audit trail | 410 |
 | **G7** | ✅ COMPLETE | SEES framework — wavelet spectral, Rényi entropy, conformal prediction, Dempster-Shafer fusion | 548 |
 | **G8** | ✅ COMPLETE | ASRD — adaptive spectral regime detection (spectral tracking, CUSUM, PAM clustering, regime conformal) | 802 |
-| **G9** | ✅ COMPLETE | CDTV — cross-domain transfer validation (5-pillar generalization proof) | 882 |
+| **G9** | ✅ COMPLETE | CDTV — cross-domain transfer validation (5-pillar generalization proof) | 918 |
 
 **Dashboard:** [Interactive Research Dashboard](https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html) — live metrics, architecture diagrams, methodology visualization
 
@@ -240,7 +240,7 @@ cd sovereign-ops-2.0
 uv sync --locked
 
 # Run the full verification suite
-uv run --locked pytest                # 882 tests
+uv run --locked pytest                # 918 tests
 uv run --locked mypy --strict src/    # strict type checking
 uv run --locked ruff check .          # lint
 uv run --locked ruff format --check . # format verification
@@ -261,7 +261,7 @@ uv run --locked python scripts/verify.py
 
 ```
 sovereign-ops-2.0/
-├── src/sovereign_ops/         # Python package (42 modules, 12,333 lines)
+├── src/sovereign_ops/         # Python package (41 modules, 12,952 lines)
 │   ├── contracts.py           # Immutable Pydantic contracts (22 frozen types)
 │   ├── schemas.py             # Domain-specific schema definitions
 │   ├── adapters.py            # Domain adapter protocols
@@ -303,7 +303,7 @@ sovereign-ops-2.0/
 │   ├── edp_version_audit.py   # EDP version audit
 │   ├── edp_source_values.py   # EDP source value analysis
 │   └── audit.py               # Cross-module audit utilities
-├── tests/                     # 37 test modules (882 tests, synthetic fixtures)
+├── tests/                     # 38 test modules (918 tests, synthetic fixtures)
 ├── scripts/                   # Verification, packaging, figure generation
 │   ├── verify.py              # 7-step CI verification runner
 │   ├── quick_vignette.py      # Full DARP pipeline demo (synthetic data, 0.3s)
