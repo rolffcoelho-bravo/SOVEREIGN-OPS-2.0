@@ -590,14 +590,14 @@ html{scroll-behavior:smooth}
 <section class="section reveal" id="g7">
   <h2 class="section__title">G7 — Spectral-Entropic Evidence Synthesis (SEES)</h2>
   <p class="section__subtitle" style="margin-bottom:24px;margin-top:-12px">
-    Wavelet packet spectral decomposition, Rényi entropy α-profiling,
-    distribution-free conformal prediction, and Dempster-Shafer evidence theory —
+    <strong>Airy wavelet</strong> (GMW β=3, γ=3) continuous wavelet transform for optimal time-frequency resolution,
+    Rényi entropy α-profiling, distribution-free conformal prediction, and Dempster-Shafer evidence theory —
     fused into a mathematically rigorous anomaly evidence synthesis framework.
   </p>
   <div class="pipeline-visual">
     <div class="pv-step">
       <div class="pv-node" style="background:var(--cyan-wash);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 20px rgba(6,182,212,0.12)">P1</div>
-      <div class="pv-body"><div class="pv-title" style="color:var(--cyan)">Wavelet Packet Spectrum</div><div class="pv-desc">Haar wavelet packet transform to depth <em>d</em>. Produces 2<sup>d</sup> spectral energy coefficients per signal segment.</div></div>
+      <div class="pv-body"><div class="pv-title" style="color:var(--cyan)">Airy Wavelet CWT</div><div class="pv-desc">Generalised Morse Wavelet (β=3, γ=3) — the Airy family. Near-Gaussian symmetry in time and frequency, optimal time-bandwidth product. Replaces Haar/Morlet for superior multi-resolution spectral analysis.</div></div>
       <div class="pv-connector"><svg viewBox="0 0 16 16" fill="none"><path d="M4 8h8M9 5l3 3-3 3" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
     <div class="pv-step">
@@ -619,9 +619,12 @@ html{scroll-behavior:smooth}
     <div class="chart-card">
       <div class="chart-card__title">G7 SEES Contract Types <span>15 immutable types</span></div>
       <div class="contract-cards">
-        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">WaveletNode</div><div class="cc__desc">level · index · energy · is_leaf · children_indices</div></div>
-        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">WaveletPacketSpectrum</div><div class="cc__desc">nodes · depth · total_energy · leaf_energies · source_hash</div></div>
+        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryWaveletConfig</div><div class="cc__desc">beta=3 · gamma=3 · normalising_constant · peak_frequency · time_bandwidth</div></div>
+        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryScaleNode</div><div class="cc__desc">scale · frequency · energy · coefficients_hash</div></div>
+        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryScalogramSpectrum</div><div class="cc__desc">nodes · config · total_energy · source_hash</div></div>
         <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">SpectralDivergenceScore</div><div class="cc__desc">jensen_shannon · kl_forward · kl_reverse · bhattacharyya</div></div>
+        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">WaveletNode</div><div class="cc__desc">level · index · energy · is_leaf · children_indices <em>(baseline)</em></div></div>
+        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">WaveletPacketSpectrum</div><div class="cc__desc">nodes · depth · total_energy · leaf_energies · source_hash <em>(baseline)</em></div></div>
         <div class="cc" style="border-left-color:var(--pink)"><div class="cc__name">RenyiEntropyPoint</div><div class="cc__desc">alpha · entropy · is_finite</div></div>
         <div class="cc" style="border-left-color:var(--pink)"><div class="cc__name">EntropyAlphaSpectrum</div><div class="cc__desc">points · source_hash · n_bins</div></div>
         <div class="cc" style="border-left-color:var(--pink)"><div class="cc__name">EntropyDivergenceProfile</div><div class="cc__desc">reference · comparison · divergence_curve · max_divergence_alpha</div></div>
@@ -630,9 +633,6 @@ html{scroll-behavior:smooth}
         <div class="cc" style="border-left-color:var(--good)"><div class="cc__name">ConformalPredictionSet</div><div class="cc__desc">predictions · empirical_coverage · guaranteed_coverage</div></div>
         <div class="cc" style="border-left-color:var(--purple)"><div class="cc__name">MassAssignment</div><div class="cc__desc">focal_elements (frozenset keys) · validate plausibility axioms</div></div>
         <div class="cc" style="border-left-color:var(--purple)"><div class="cc__name">DempsterShaferResult</div><div class="cc__desc">combined · conflict_factor · n_sources · sources</div></div>
-        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryWaveletConfig</div><div class="cc__desc">beta · gamma · normalising_constant · peak_frequency</div></div>
-        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryScaleNode</div><div class="cc__desc">scale · frequency · energy · coefficients_hash</div></div>
-        <div class="cc" style="border-left-color:var(--cyan)"><div class="cc__name">AiryScalogramSpectrum</div><div class="cc__desc">nodes · config · total_energy · source_hash</div></div>
         <div class="cc" style="border-left-color:var(--warning)"><div class="cc__name">SEESReport</div><div class="cc__desc">spectrum · entropy_profile · conformal · ds_result · anomaly_belief · uncertainty · dataset_id</div></div>
       </div>
     </div>
@@ -660,14 +660,14 @@ html{scroll-behavior:smooth}
 <section class="section reveal" id="g8">
   <h2 class="section__title">G8 — Adaptive Spectral Regime Detection (ASRD)</h2>
   <p class="section__subtitle" style="margin-bottom:24px;margin-top:-12px">
-    Extending SEES with sliding-window spectral tracking, CUSUM change-point detection,
+    Extending SEES with sliding-window Airy wavelet spectral tracking, CUSUM change-point detection,
     entropy-signature regime classification via PAM clustering, and regime-conditioned conformal scoring —
     enabling real-time adaptive anomaly detection across non-stationary operational regimes.
   </p>
   <div class="pipeline-visual">
     <div class="pv-step">
       <div class="pv-node" style="background:var(--blue-wash);border-color:var(--blue);color:var(--blue);box-shadow:0 0 20px rgba(74,158,255,0.12)">P1</div>
-      <div class="pv-body"><div class="pv-title" style="color:var(--blue)">Spectral Tracking</div><div class="pv-desc">Sliding-window wavelet packet decomposition. Jensen-Shannon divergence monitoring between consecutive spectral snapshots.</div></div>
+      <div class="pv-body"><div class="pv-title" style="color:var(--blue)">Airy Spectral Tracking</div><div class="pv-desc">Sliding-window Airy wavelet (GMW β=3, γ=3) scalogram decomposition. Jensen-Shannon divergence monitoring between consecutive spectral snapshots.</div></div>
       <div class="pv-connector"><svg viewBox="0 0 16 16" fill="none"><path d="M4 8h8M9 5l3 3-3 3" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
     <div class="pv-step">
@@ -1172,7 +1172,7 @@ html{scroll-behavior:smooth}
     <div class="principle" style="border-top-color:var(--purple)"><div class="principle__title">Cryptographic Provenance</div><div class="principle__desc">SHA-256 chains from source bytes through every decision. DOI-pinned datasets with dual-hash verification and acquisition receipts.</div></div>
     <div class="principle" style="border-top-color:var(--orange)"><div class="principle__title">Abstention-Aware</div><div class="principle__desc">The system says "I don't know" when data quality is insufficient. Precision/recall/F1 computed only over non-abstaining subsets; coverage = 1 − abstention_rate.</div></div>
     <div class="principle" style="border-top-color:var(--good)"><div class="principle__title">Confirmatory Statistics</div><div class="principle__desc">Five-layer non-parametric pipeline: Wilcoxon → Holm-Bonferroni → Cliff's δ → BCa bootstrap CI → Kendall's W concordance. All results immutable and audit-ready.</div></div>
-    <div class="principle" style="border-top-color:var(--pink)"><div class="principle__title">Spectral-Entropic Synthesis</div><div class="principle__desc">Wavelet packet spectral decomposition → Rényi entropy α-profiling → conformal prediction → Dempster-Shafer fusion. Rigorous uncertainty quantification with conflict detection.</div></div>
+    <div class="principle" style="border-top-color:var(--pink)"><div class="principle__title">Spectral-Entropic Synthesis</div><div class="principle__desc">Airy wavelet (GMW β=3, γ=3) spectral decomposition → Rényi entropy α-profiling → conformal prediction → Dempster-Shafer fusion. Rigorous uncertainty quantification with conflict detection.</div></div>
     <div class="principle" style="border-top-color:var(--critical)"><div class="principle__title">Adaptive Regime Detection</div><div class="principle__desc">Sliding-window spectral tracking → CUSUM change-point → PAM entropy clustering → regime-conditioned conformal scoring. Real-time adaptation to non-stationary operational regimes.</div></div>
   </div>
 </section>
