@@ -2,39 +2,34 @@
 
 Implements the first pillar of Adaptive Spectral Regime Detection:
 continuous monitoring of the evolving spectral fingerprint through
-time via a sliding window over the wavelet packet energy spectrum.
+time via a sliding window over the wavelet energy spectrum.
+
+Supports **two** wavelet backends:
+  - **Haar WPT** (legacy) — fast, interpretable for step-changes.
+  - **Generalized Morse Wavelet CWT** — near-optimal Heisenberg
+    concentration for high-dimensional telemetry and complex
+    spectral structure.
 
 **Core Algorithm — Spectral Divergence Tracking:**
 
 1. Compute a *reference spectrum* from the first ``n_ref`` windows
    (calibration phase).
 2. Slide through the remaining signal in fixed-step windows.
-3. At each window position, compute the wavelet packet energy
-   spectrum and measure Jensen-Shannon divergence from the
-   reference.
+3. At each window position, compute the wavelet energy spectrum
+   (via either Haar WPT or Morse CWT) and measure Jensen-Shannon
+   divergence from the reference.
 4. The divergence time-series feeds the downstream change-point
    detector (G8.3).
 
 **Adaptive Bandwidth (Silverman):**
 
-The window size adapts to the local signal variability using
-Silverman's rule of thumb adapted for spectral density estimation:
-
     h = 0.9 · min(σ, IQR/1.34) · n^(−1/5)
-
-This ensures finer resolution in regions of rapid spectral change
-and coarser resolution in stable regions — maximising sensitivity
-while minimising false alarms.
 
 **Mathematical Foundation:**
 
 Jensen-Shannon divergence is symmetric and bounded ∈ [0, ln 2]:
 
     JSD(P‖Q) = ½ KL(P‖M) + ½ KL(Q‖M),  M = ½(P + Q)
-
-where KL is the Kullback-Leibler divergence. This makes it
-suitable for time-series tracking since the magnitude is
-directly interpretable regardless of direction.
 
 All outputs are DARP-compliant frozen contracts with SHA-256
 provenance chains.
@@ -325,6 +320,176 @@ def track_spectral_divergence(
         end = min(s + window_size, n_total)
         chunk = sig[s:end]
         spectra.append(wavelet_packet_spectrum(chunk, max_level=max_level))
+
+    # Build reference spectrum (average of first n_ref windows)
+    n_ref = min(n_reference_windows, len(spectra))
+    ref_stack = np.stack(spectra[:n_ref])
+    reference = _normalise_spectrum(ref_stack.mean(axis=0))
+
+    # Compute divergences
+    windows: list[SpectralWindow] = []
+    divergences: list[float] = []
+    for idx, (s, spectrum) in enumerate(zip(starts, spectra, strict=False)):
+        end = min(s + window_size, n_total)
+        jsd = js_divergence(spectrum, reference)
+        kld = kl_divergence(spectrum, reference)
+        divergences.append(jsd)
+
+        windows.append(
+            SpectralWindow(
+                dataset_id=dataset_id,
+                window_index=idx,
+                window_start=s,
+                window_end=end,
+                n_samples=end - s,
+                spectral_energy=tuple(float(x) for x in spectrum),
+                js_divergence=jsd,
+                kl_divergence=kld,
+                source_sha256=source_sha256,
+            )
+        )
+
+    div_array = np.array(divergences, dtype=np.float64)
+
+    # Adaptive bandwidth
+    bandwidth = compute_adaptive_bandwidth(div_array, window_size, dataset_id)
+
+    return SpectralTrackingState(
+        dataset_id=dataset_id,
+        windows=tuple(windows),
+        bandwidth=bandwidth,
+        n_windows=len(windows),
+        mean_divergence=float(div_array.mean()) if len(div_array) > 0 else 0.0,
+        max_divergence=float(div_array.max()) if len(div_array) > 0 else 0.0,
+        divergence_series_sha256=_sha256_array(div_array),
+    )
+
+
+# ── Generalized Morse Wavelet (GMW) spectral tracking ───────────
+
+
+def morse_scalogram_spectrum(
+    signal: NDArray[np.float64],
+    n_scales: int = 16,
+    beta: float = 3.0,
+    gamma: float = 3.0,
+) -> NDArray[np.float64]:
+    """Compute GMW scalogram energy spectrum for a signal window.
+
+    Uses the Generalized Morse Wavelet CWT to produce a normalised
+    energy-per-scale distribution — the continuous-frequency analogue
+    of ``wavelet_packet_spectrum()``.
+
+    Parameters
+    ----------
+    signal : array
+        1-D real-valued signal.
+    n_scales : int
+        Number of logarithmically spaced scales.
+    beta : float
+        GMW β parameter (default 3.0 — Airy wavelet).
+    gamma : float
+        GMW γ parameter (default 3.0 — Airy wavelet).
+
+    Returns
+    -------
+    NDArray[np.float64]
+        Normalised energy per scale band.
+    """
+    from sovereign_ops.spectral import morse_cwt
+
+    sig = np.asarray(signal, dtype=np.float64)
+    n = len(sig)
+    if n < 2:
+        return np.ones(n_scales) / n_scales
+
+    # Clean NaN
+    sig = np.where(np.isnan(sig), 0.0, sig)
+
+    # Logarithmically spaced scales
+    min_scale = 1.0
+    max_scale = max(float(n) / 4.0, 2.0)
+    scales = np.logspace(
+        np.log10(min_scale),
+        np.log10(max_scale),
+        n_scales,
+        dtype=np.float64,
+    )
+
+    # Compute CWT
+    coefficients = morse_cwt(sig, scales, beta=beta, gamma=gamma)
+
+    # Energy per scale
+    energies = np.array([float(np.sum(np.abs(coefficients[i, :]) ** 2)) for i in range(n_scales)])
+
+    return _normalise_spectrum(energies)
+
+
+def track_spectral_divergence_morse(
+    signal: NDArray[np.float64],
+    dataset_id: DatasetId,
+    source_sha256: str,
+    window_size: int = 128,
+    step_size: int | None = None,
+    n_scales: int = 16,
+    n_reference_windows: int = 5,
+    beta: float = 3.0,
+    gamma: float = 3.0,
+) -> SpectralTrackingState:
+    """Run sliding-window spectral tracking using Morse wavelets.
+
+    Same algorithm as ``track_spectral_divergence()`` but using
+    the Generalized Morse Wavelet CWT for the spectral decomposition
+    instead of Haar WPT.  Produces the same ``SpectralTrackingState``
+    contract for full downstream compatibility.
+
+    Parameters
+    ----------
+    signal : array
+        1-D real-valued signal (time-series).
+    dataset_id : DatasetId
+        Source dataset identifier.
+    source_sha256 : str
+        SHA-256 of the source data for provenance.
+    window_size : int
+        Base window size in samples.
+    step_size : int or None
+        Step between windows (default: window_size // 2).
+    n_scales : int
+        Number of CWT scales per window (default 16).
+    n_reference_windows : int
+        Number of initial windows for the reference spectrum.
+    beta : float
+        GMW β parameter (default 3.0).
+    gamma : float
+        GMW γ parameter (default 3.0).
+
+    Returns
+    -------
+    SpectralTrackingState
+        Complete tracking state with divergence series.
+    """
+    if step_size is None:
+        step_size = max(1, window_size // 2)
+
+    sig = np.asarray(signal, dtype=np.float64)
+    n_total = len(sig)
+
+    # Generate window positions
+    starts: list[int] = []
+    pos = 0
+    while pos + window_size <= n_total:
+        starts.append(pos)
+        pos += step_size
+    if not starts:
+        starts = [0]
+
+    # Compute Morse spectrum per window
+    spectra: list[NDArray[np.float64]] = []
+    for s in starts:
+        end = min(s + window_size, n_total)
+        chunk = sig[s:end]
+        spectra.append(morse_scalogram_spectrum(chunk, n_scales=n_scales, beta=beta, gamma=gamma))
 
     # Build reference spectrum (average of first n_ref windows)
     n_ref = min(n_reference_windows, len(spectra))
