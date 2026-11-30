@@ -1236,14 +1236,14 @@ const barColors = {
   g7_entropy:'var(--pink)',g7_conformal:'var(--aqua)',g7_spectral:'var(--cyan)',
   g9_contracts:'var(--orange)'
 };
-testData.forEach(d => {
+if(testChart){testData.forEach(d => {
   const col = document.createElement('div');
   col.className = 'bar-col';
   const h = (d.v / maxTest) * 100;
   const c = barColors[d.name] || 'var(--blue)';
   col.innerHTML = `<div class="bar" style="height:${h}%;background:${c};opacity:${0.5 + (d.v/maxTest)*0.5}"><div class="bar__tooltip">${d.name}: ${d.v}</div></div><div class="bar-label">${d.name}</div>`;
   testChart.appendChild(col);
-});
+});}
 
 // ── Treemap (Source Lines) ──
 const srcData = [
@@ -1260,7 +1260,7 @@ const srcData = [
   {name:'regime_conformal',v:278,c:'var(--aqua)'}
 ];
 const treemap = document.getElementById('treemap');
-srcData.slice(0, 14).forEach(d => {
+if(treemap){srcData.slice(0, 14).forEach(d => {
   const cell = document.createElement('div');
   cell.className = 'treemap-cell';
   const alpha = 0.35 + (d.v / srcData[0].v) * 0.55;
@@ -1268,14 +1268,7 @@ srcData.slice(0, 14).forEach(d => {
   if (d.v >= 500) { cell.style.gridColumn = 'span 2'; }
   cell.innerHTML = `<div class="treemap-cell__name">${d.name}</div><div class="treemap-cell__val">${d.v} lines</div>`;
   treemap.appendChild(cell);
-});
-
-/* ── Back-to-top button ── */
-const btt=document.querySelector('.btt');
-window.addEventListener('scroll',()=>{
-  btt.classList.toggle('visible',window.scrollY>600);
-},{passive:true});
-btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+});}
 
 /* ── Intersection Observer for scroll-reveal ── */
 if('IntersectionObserver' in window){
@@ -1293,24 +1286,34 @@ if('IntersectionObserver' in window){
 /* ── Nav scroll spy ── */
 const nav=document.querySelector('.nav');
 const navLinks=document.querySelectorAll('.nav__link');
-const sectionIds=[...navLinks].map(a=>a.getAttribute('href').slice(1));
-window.addEventListener('scroll',()=>{
-  /* nav shadow */
-  nav.style.boxShadow=window.scrollY>10?'0 2px 24px rgba(0,0,0,0.5)':'none';
-  /* active link */
-  let current='';
-  sectionIds.forEach(id=>{
-    const sec=document.getElementById(id);
-    if(sec&&sec.getBoundingClientRect().top<=120) current=id;
-  });
-  navLinks.forEach(a=>{
-    a.classList.toggle('active',a.getAttribute('href')==='#'+current);
-  });
-},{passive:true});
+if(nav&&navLinks.length){
+  const sectionIds=[...navLinks].map(a=>a.getAttribute('href').slice(1));
+  window.addEventListener('scroll',()=>{
+    nav.style.boxShadow=window.scrollY>10?'0 2px 24px rgba(0,0,0,0.5)':'none';
+    let current='';
+    sectionIds.forEach(id=>{
+      const sec=document.getElementById(id);
+      if(sec&&sec.getBoundingClientRect().top<=120) current=id;
+    });
+    navLinks.forEach(a=>{
+      a.classList.toggle('active',a.getAttribute('href')==='#'+current);
+    });
+  },{passive:true});
+}
 </script>
 
 <button class="btt" aria-label="Back to top">
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4 10l6-6 6 6"/></svg>
 </button>
+<script>
+/* ── Back-to-top button (must run after the element exists) ── */
+const btt=document.querySelector('.btt');
+if(btt){
+  window.addEventListener('scroll',()=>{
+    btt.classList.toggle('visible',window.scrollY>600);
+  },{passive:true});
+  btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+}
+</script>
 </body>
 </html>
