@@ -1,34 +1,52 @@
-"""G7 · Multi-Resolution Wavelet Packet Spectral Decomposition.
+"""G7 · Multi-Resolution Wavelet Spectral Decomposition.
 
-Implements the **Haar wavelet packet transform** from first principles
-(no external wavelet library) to decompose a 1-D signal into a full
-binary tree of time-frequency sub-bands, then measures spectral
-divergence between reference and test distributions.
+Implements **two** wavelet analysis engines from first principles
+(no external wavelet library):
 
-Mathematical foundation
------------------------
-The Discrete Wavelet Packet Transform (DWPT) generalises the DWT by
-decomposing *both* approximation and detail coefficients at every
-level, yielding 2^J sub-bands at depth J.  The Haar basis is chosen
-for its computational simplicity and interpretability in industrial
-telemetry, where step-change anomalies are common.
+1. **Haar Wavelet Packet Transform (WPT)** — full binary tree
+   decomposition into 2^J time-frequency sub-bands.  Retained for
+   backward compatibility and step-change detection.
 
-Haar filter bank:
-  Low-pass  h[n] = [1/√2,  1/√2]
-  High-pass g[n] = [1/√2, −1/√2]
+2. **Generalized Morse Wavelet (GMW) Continuous Wavelet Transform
+   (CWT)** — analytic wavelet with near-optimal Heisenberg
+   time-frequency concentration.  The default for high-dimensional
+   telemetry data where frequency resolution matters.
 
-Energy at node (j, k):
-  E_{j,k} = (1/N) Σ |c_{j,k}[n]|²
+GMW Mathematical Foundation
+---------------------------
+The GMW family (Olhede & Walden, 2002) is defined in the frequency
+domain:
 
-The normalised energy spectrum across leaf nodes provides a
-frequency-domain fingerprint.  Anomalies are detected via the
-Kullback-Leibler divergence D_KL(P_test ‖ P_ref) or the symmetric
-Jensen-Shannon divergence D_JS.
+    Ψ̂(ω) = a_{β,γ} · ω^β · exp(−ω^γ)   for ω > 0
 
-**Novel contribution**: combining wavelet packet spectral fingerprints
-with KL/JS divergence scoring in a DARP-compliant, cryptographically
-provenant pipeline — to our knowledge, not previously integrated in
-anomaly-detection evaluation frameworks.
+The special case **β = γ = 3** ("Airy wavelet") yields:
+  - Time-bandwidth product P = √(βγ) = 3
+  - Peak frequency ω_p = (β/γ)^{1/γ} = 1
+  - Near-optimal Heisenberg box — significantly superior to Haar
+    (which has the worst localisation of any wavelet family)
+
+The CWT is computed via frequency-domain multiplication:
+  W(s, t) = IFFT[ X̂(ω) · √s · Ψ̂*(sω) ]
+
+where s is the scale parameter.  This is O(N log N) per scale.
+
+Energy at scale s:
+  E_s = (1/N) Σ_t |W(s, t)|²
+
+The normalised energy spectrum across scales provides a continuous
+spectral fingerprint — far richer than the dyadic WPT.
+
+**Novel contribution**: Generalized Morse Wavelet scalogram
+fingerprints with information-theoretic divergence scoring in a
+DARP-compliant, cryptographically provenant pipeline for
+high-dimensional industrial telemetry and spacecraft data.
+
+References
+----------
+Olhede, S. C. & Walden, A. T. (2002). Generalized Morse Wavelets.
+    IEEE Transactions on Signal Processing, 50(11), 2661–2670.
+Lilly, J. M. & Olhede, S. C. (2012). Generalized Morse Wavelets
+    as a Superfamily of Analytic Wavelets. IEEE TSP, 60(11), 6036–6041.
 
 **No live telemetry** — operates on historical arrays only.
 """
@@ -44,15 +62,24 @@ from numpy.typing import NDArray
 
 from sovereign_ops.contracts import DatasetId
 from sovereign_ops.g7_contracts import (
+    MorseScaleNode,
+    MorseScalogramSpectrum,
+    MorseWaveletConfig,
     SpectralDivergenceScore,
     WaveletNode,
     WaveletPacketSpectrum,
 )
 
 __all__ = [
+    # Haar WPT (legacy)
     "haar_wavelet_packet_decompose",
     "build_energy_spectrum",
     "spectral_divergence",
+    # Generalized Morse Wavelet CWT
+    "morse_wavelet_frequency",
+    "morse_cwt",
+    "build_morse_spectrum",
+    "morse_spectral_divergence",
 ]
 
 # ---------------------------------------------------------------------------
@@ -274,6 +301,334 @@ def spectral_divergence(
     )
 
     # Find the sub-band with maximum energy ratio change
+    ratios = np.where(
+        p_ref_safe > _EPS,
+        p_test_safe / p_ref_safe,
+        np.ones(n_bands),
+    )
+    max_ratio_band = int(np.argmax(np.abs(np.log(np.maximum(ratios, _EPS)))))
+    max_ratio = float(ratios[max_ratio_band])
+
+    # Provenance hashes
+    ref_hash = hashlib.sha256(
+        json.dumps([float(x) for x in p_ref], separators=(",", ":")).encode()
+    ).hexdigest()
+    test_hash = hashlib.sha256(
+        json.dumps([float(x) for x in p_test], separators=(",", ":")).encode()
+    ).hexdigest()
+
+    return SpectralDivergenceScore(
+        dataset_id=reference.dataset_id,
+        kl_divergence=round(max(kl, 0.0), 10),
+        js_divergence=round(max(js, 0.0), 10),
+        n_subbands=n_bands,
+        max_subband_ratio=round(max_ratio, 10),
+        dominant_anomaly_band=max_ratio_band,
+        reference_sha256=ref_hash,
+        test_sha256=test_hash,
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════
+# Generalized Morse Wavelet (GMW) Continuous Wavelet Transform
+# ═══════════════════════════════════════════════════════════════════
+
+
+def _morse_peak_frequency(beta: float, gamma: float) -> float:
+    """Peak frequency ω_p = (β/γ)^{1/γ} of the Morse wavelet."""
+    return float((beta / gamma) ** (1.0 / gamma))
+
+
+def _morse_normalising_constant(beta: float, gamma: float) -> float:
+    """Normalising constant a_{β,γ} so that Ψ̂(ω_p) = 1.
+
+    a_{β,γ} = ω_p^{-β} · exp(ω_p^γ)
+    """
+    omega_p = _morse_peak_frequency(beta, gamma)
+    return float(omega_p ** (-beta) * math.exp(omega_p**gamma))
+
+
+def morse_wavelet_frequency(
+    omega: NDArray[np.float64],
+    beta: float = 3.0,
+    gamma: float = 3.0,
+) -> NDArray[np.float64]:
+    """Evaluate the GMW in the frequency domain.
+
+    Ψ̂(ω) = a_{β,γ} · ω^β · exp(−ω^γ)   for ω > 0
+    Ψ̂(ω) = 0                              for ω ≤ 0
+
+    Parameters
+    ----------
+    omega:
+        Angular frequency array (radians).
+    beta:
+        Controls oscillation count.  Default 3.0.
+    gamma:
+        Controls time-frequency box asymmetry.  Default 3.0.
+
+    Returns
+    -------
+    Complex-valued frequency-domain wavelet (analytic: zero for ω ≤ 0).
+    """
+    a = _morse_normalising_constant(beta, gamma)
+    psi = np.zeros_like(omega, dtype=np.float64)
+    pos = omega > 0
+    psi[pos] = a * omega[pos] ** beta * np.exp(-(omega[pos] ** gamma))
+    return psi
+
+
+def morse_cwt(
+    signal: NDArray[np.float64],
+    scales: NDArray[np.float64],
+    beta: float = 3.0,
+    gamma: float = 3.0,
+) -> NDArray[np.complex128]:
+    """Compute the CWT using Generalized Morse Wavelets via FFT.
+
+    W(s, t) = IFFT[ X̂(ω) · √s · Ψ̂*(sω) ]
+
+    Parameters
+    ----------
+    signal:
+        1-D real-valued signal.  NaNs are replaced with 0.
+    scales:
+        1-D array of CWT scales (> 0).
+    beta:
+        GMW β parameter (default 3.0 — Airy wavelet).
+    gamma:
+        GMW γ parameter (default 3.0 — Airy wavelet).
+
+    Returns
+    -------
+    Complex coefficient matrix of shape (n_scales, n_signal).
+    Each row is the CWT at that scale across all time points.
+
+    Raises
+    ------
+    ValueError
+        If signal is not 1-D or scales contain non-positive values.
+    """
+    if signal.ndim != 1:
+        raise ValueError("Signal must be 1-D")
+    if len(signal) < 2:
+        raise ValueError("Signal must have at least 2 samples")
+    if np.any(scales <= 0):
+        raise ValueError("All scales must be positive")
+
+    # Clean NaN
+    clean = np.where(np.isnan(signal), 0.0, signal).astype(np.float64)
+    n = len(clean)
+
+    # FFT of the signal
+    signal_fft = np.fft.fft(clean)
+
+    # Angular frequencies for the FFT
+    omega = 2.0 * np.pi * np.fft.fftfreq(n)
+
+    # Allocate output
+    coefficients = np.empty((len(scales), n), dtype=np.complex128)
+
+    for i, s in enumerate(scales):
+        # Scaled wavelet in frequency domain: √s · Ψ̂(s·ω)
+        psi_scaled = math.sqrt(s) * morse_wavelet_frequency(s * omega, beta, gamma)
+        # Convolution via multiplication in frequency domain
+        # Using conjugate because CWT definition uses Ψ* in some conventions;
+        # for real-valued Morse wavelets in frequency domain, conj is identity.
+        coefficients[i, :] = np.fft.ifft(signal_fft * psi_scaled)
+
+    return coefficients
+
+
+def _make_morse_config(
+    beta: float,
+    gamma: float,
+    n_scales: int,
+    min_scale: float,
+    max_scale: float,
+) -> MorseWaveletConfig:
+    """Construct a MorseWaveletConfig contract."""
+    omega_p = _morse_peak_frequency(beta, gamma)
+    p = math.sqrt(beta * gamma)
+    return MorseWaveletConfig(
+        beta=beta,
+        gamma=gamma,
+        n_scales=n_scales,
+        min_scale=min_scale,
+        max_scale=max_scale,
+        time_bandwidth_product=round(p, 10),
+        peak_frequency=round(omega_p, 10),
+    )
+
+
+def build_morse_spectrum(
+    signal: NDArray[np.float64],
+    *,
+    dataset_id: DatasetId,
+    source_sha256: str,
+    beta: float = 3.0,
+    gamma: float = 3.0,
+    n_scales: int = 32,
+    min_scale: float = 1.0,
+    max_scale: float | None = None,
+) -> MorseScalogramSpectrum:
+    """Build the normalised GMW scalogram energy spectrum.
+
+    Computes the CWT at ``n_scales`` logarithmically spaced scales,
+    then extracts the energy and mean instantaneous frequency at each
+    scale to produce a continuous spectral fingerprint.
+
+    Parameters
+    ----------
+    signal:
+        1-D float64 signal.
+    dataset_id:
+        Domain identifier.
+    source_sha256:
+        SHA-256 of the source data for provenance.
+    beta:
+        GMW β parameter (default 3.0).
+    gamma:
+        GMW γ parameter (default 3.0).
+    n_scales:
+        Number of CWT scales (default 32).
+    min_scale:
+        Minimum scale (default 1.0).
+    max_scale:
+        Maximum scale (default: signal_length / 4).
+
+    Returns
+    -------
+    MorseScalogramSpectrum contract.
+    """
+    n = len(signal)
+    if max_scale is None:
+        max_scale = max(float(n) / 4.0, min_scale + 1.0)
+
+    # Logarithmically spaced scales
+    scales = np.logspace(
+        np.log10(min_scale),
+        np.log10(max_scale),
+        n_scales,
+        dtype=np.float64,
+    )
+
+    # Compute CWT
+    coefficients = morse_cwt(signal, scales, beta=beta, gamma=gamma)
+
+    omega_p = _morse_peak_frequency(beta, gamma)
+    total_energy = 0.0
+    nodes: list[MorseScaleNode] = []
+
+    for i, s in enumerate(scales):
+        row = coefficients[i, :]
+        energy = float(np.sum(np.abs(row) ** 2)) / max(n, 1)
+        total_energy += energy
+
+        # Centre frequency at this scale (relative to sampling rate)
+        centre_freq = omega_p / (2.0 * np.pi * s)
+
+        # Mean instantaneous frequency via analytic signal phase derivative
+        phase = np.angle(row)
+        inst_freq_raw = np.diff(np.unwrap(phase)) / (2.0 * np.pi)
+        # Energy-weighted mean (using magnitude as weight)
+        weights = np.abs(row[:-1]) ** 2
+        w_sum = weights.sum()
+        if w_sum > _EPS:
+            mean_if = float(np.sum(inst_freq_raw * weights) / w_sum)
+        else:
+            mean_if = centre_freq
+
+        nodes.append(
+            MorseScaleNode(
+                scale_index=i,
+                scale=round(float(s), 10),
+                centre_frequency=round(centre_freq, 10),
+                energy=round(energy, 10),
+                mean_instantaneous_frequency=round(mean_if, 10),
+                coefficient_count=n,
+            )
+        )
+
+    config = _make_morse_config(beta, gamma, n_scales, min_scale, max_scale)
+
+    return MorseScalogramSpectrum(
+        dataset_id=dataset_id,
+        config=config,
+        nodes=tuple(nodes),
+        total_energy=round(total_energy, 10),
+        signal_length=n,
+        source_sha256=source_sha256,
+    )
+
+
+# ---------------------------------------------------------------------------
+# GMW Spectral divergence scoring
+# ---------------------------------------------------------------------------
+
+
+def _normalise_morse_spectrum(
+    spectrum: MorseScalogramSpectrum,
+) -> NDArray[np.float64]:
+    """Extract and normalise the scale-energy vector to a distribution."""
+    energies = np.array([n.energy for n in spectrum.nodes], dtype=np.float64)
+    total = energies.sum()
+    if total < _EPS:
+        return np.full(len(energies), 1.0 / len(energies))
+    return energies / total
+
+
+def morse_spectral_divergence(
+    reference: MorseScalogramSpectrum,
+    test: MorseScalogramSpectrum,
+) -> SpectralDivergenceScore:
+    """Compute KL and JS divergence between two Morse scalogram spectra.
+
+    Produces the same ``SpectralDivergenceScore`` contract as the Haar
+    WPT path, so the downstream SEES synthesis pipeline is unchanged.
+
+    Parameters
+    ----------
+    reference:
+        Scalogram spectrum from the reference (training) signal.
+    test:
+        Scalogram spectrum from the test signal.
+
+    Returns
+    -------
+    SpectralDivergenceScore — same type as ``spectral_divergence()``,
+    ensuring full backward compatibility with the synthesis layer.
+
+    Raises
+    ------
+    ValueError
+        If spectra have different domains or scale counts.
+    """
+    if reference.dataset_id != test.dataset_id:
+        raise ValueError("Cross-domain spectral comparison prohibited")
+    if len(reference.nodes) != len(test.nodes):
+        raise ValueError(
+            f"Spectra must have equal scale count: {len(reference.nodes)} vs {len(test.nodes)}"
+        )
+
+    p_ref = _normalise_morse_spectrum(reference)
+    p_test = _normalise_morse_spectrum(test)
+    n_bands = len(p_ref)
+
+    p_ref_safe = np.maximum(p_ref, _EPS)
+    p_test_safe = np.maximum(p_test, _EPS)
+
+    # KL divergence: D_KL(P_test ‖ P_ref)
+    kl = float(np.sum(p_test_safe * np.log(p_test_safe / p_ref_safe)))
+
+    # Jensen-Shannon divergence
+    m = 0.5 * (p_ref_safe + p_test_safe)
+    js = float(
+        0.5 * np.sum(p_ref_safe * np.log(p_ref_safe / m))
+        + 0.5 * np.sum(p_test_safe * np.log(p_test_safe / m))
+    )
+
+    # Dominant anomaly band (scale with largest log-ratio)
     ratios = np.where(
         p_ref_safe > _EPS,
         p_test_safe / p_ref_safe,

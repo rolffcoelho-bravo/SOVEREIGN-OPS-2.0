@@ -30,10 +30,14 @@ from pydantic import Field, FiniteFloat
 from sovereign_ops.contracts import Contract, DatasetId, Fraction
 
 __all__ = [
-    # Spectral
+    # Spectral — Haar WPT (legacy)
     "WaveletNode",
     "WaveletPacketSpectrum",
     "SpectralDivergenceScore",
+    # Spectral — Generalized Morse Wavelet CWT
+    "MorseWaveletConfig",
+    "MorseScaleNode",
+    "MorseScalogramSpectrum",
     # Entropy
     "RenyiEntropyPoint",
     "EntropyAlphaSpectrum",
@@ -107,6 +111,100 @@ class SpectralDivergenceScore(Contract):
     dominant_anomaly_band: Annotated[int, Field(strict=True, ge=0)]
     reference_sha256: str
     test_sha256: str
+
+
+# ---------------------------------------------------------------------------
+# 1b. Generalized Morse Wavelet (GMW) Scalogram Contracts
+# ---------------------------------------------------------------------------
+
+
+class MorseWaveletConfig(Contract):
+    """Configuration for the Generalized Morse Wavelet family.
+
+    The GMW family (Olhede & Walden, 2002) is defined in the frequency
+    domain as:
+
+        Ψ̂(ω) = a_{β,γ} · ω^β · exp(−ω^γ)   for ω > 0
+
+    where ``beta`` and ``gamma`` are the two shape parameters, and
+    ``a_{beta,gamma}`` is a normalising constant ensuring unit peak.
+
+    The time-bandwidth product P = √(βγ) controls the resolution
+    trade-off.  The special case β=γ=3 is the **Airy wavelet**,
+    yielding near-optimal Heisenberg concentration (P = 3).
+
+    Key properties:
+      - **Analytic**: zero energy at negative frequencies → no aliasing.
+      - **Compact in frequency**: smooth exponential decay → excellent
+        frequency localisation for spectral tracking.
+      - **Parametric flexibility**: β controls the number of oscillations,
+        γ controls the asymmetry of the time-frequency box.
+
+    References
+    ----------
+    Olhede, S. C. & Walden, A. T. (2002). Generalized Morse Wavelets.
+    IEEE Transactions on Signal Processing, 50(11), 2661–2670.
+
+    Lilly, J. M. & Olhede, S. C. (2012). Generalized Morse Wavelets
+    as a Superfamily of Analytic Wavelets. IEEE TSP, 60(11), 6036–6041.
+    """
+
+    beta: Annotated[float, Field(strict=True, gt=0.0)]
+    gamma: Annotated[float, Field(strict=True, gt=0.0)]
+    n_scales: Annotated[int, Field(strict=True, ge=1, le=256)]
+    min_scale: Annotated[float, Field(strict=True, gt=0.0)]
+    max_scale: Annotated[float, Field(strict=True, gt=0.0)]
+    time_bandwidth_product: FiniteFloat  # P = sqrt(beta * gamma)
+    peak_frequency: FiniteFloat  # ω_p = (beta / gamma)^(1/gamma)
+
+
+class MorseScaleNode(Contract):
+    """Energy content at a single CWT scale in the Morse scalogram.
+
+    Each scale *s* corresponds to an analysing frequency
+    f_s = ω_p / (2π s), where ω_p is the wavelet's peak frequency.
+    ``energy`` is the normalised L2 energy at this scale:
+      E_s = (1/N) Σ |W(s, t)|²
+
+    ``mean_instantaneous_frequency`` is the energy-weighted mean
+    of the analytic instantaneous frequency at this scale —
+    a richer characterisation than WPT which yields only sub-band
+    energy.
+    """
+
+    scale_index: Annotated[int, Field(strict=True, ge=0)]
+    scale: FiniteFloat
+    centre_frequency: FiniteFloat  # Hz (relative to sampling rate)
+    energy: FiniteFloat
+    mean_instantaneous_frequency: FiniteFloat
+    coefficient_count: Annotated[int, Field(strict=True, ge=0)]
+
+
+class MorseScalogramSpectrum(Contract):
+    """Full Morse wavelet scalogram energy spectrum.
+
+    The scalogram (|CWT|²) provides a continuous time-frequency
+    representation with resolution governed by the Heisenberg
+    uncertainty principle.  For GMW(β=3, γ=3), the time-frequency
+    box is near-optimal — significantly better than the Haar WPT
+    which has the worst localisation of any wavelet family.
+
+    The energy spectrum across scales serves as a spectral
+    fingerprint analogous to the WPT energy spectrum, but with:
+    1. Continuous frequency resolution (no dyadic quantisation)
+    2. Analytic (complex) coefficients → phase information
+    3. Near-optimal time-frequency concentration
+
+    ``total_energy`` satisfies the CWT analogue of Parseval's theorem
+    when the admissibility condition is met.
+    """
+
+    dataset_id: DatasetId
+    config: MorseWaveletConfig
+    nodes: tuple[MorseScaleNode, ...]
+    total_energy: FiniteFloat
+    signal_length: Annotated[int, Field(strict=True, ge=1)]
+    source_sha256: str
 
 
 # ---------------------------------------------------------------------------
