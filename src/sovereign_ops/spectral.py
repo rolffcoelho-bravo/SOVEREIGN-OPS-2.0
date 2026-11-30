@@ -7,7 +7,7 @@ Implements **two** wavelet analysis engines from first principles
    decomposition into 2^J time-frequency sub-bands.  Retained for
    backward compatibility and step-change detection.
 
-2. **Generalized Morse Wavelet (GMW) Continuous Wavelet Transform
+2. **Airy Wavelet (GMW β=3, γ=3) Continuous Wavelet Transform
    (CWT)** — analytic wavelet with near-optimal Heisenberg
    time-frequency concentration.  The default for high-dimensional
    telemetry data where frequency resolution matters.
@@ -62,9 +62,9 @@ from numpy.typing import NDArray
 
 from sovereign_ops.contracts import DatasetId
 from sovereign_ops.g7_contracts import (
-    MorseScaleNode,
-    MorseScalogramSpectrum,
-    MorseWaveletConfig,
+    AiryScaleNode,
+    AiryScalogramSpectrum,
+    AiryWaveletConfig,
     SpectralDivergenceScore,
     WaveletNode,
     WaveletPacketSpectrum,
@@ -75,11 +75,11 @@ __all__ = [
     "haar_wavelet_packet_decompose",
     "build_energy_spectrum",
     "spectral_divergence",
-    # Generalized Morse Wavelet CWT
-    "morse_wavelet_frequency",
-    "morse_cwt",
-    "build_morse_spectrum",
-    "morse_spectral_divergence",
+    # Airy Wavelet CWT (GMW family)
+    "airy_wavelet_frequency",
+    "airy_cwt",
+    "build_airy_spectrum",
+    "airy_spectral_divergence",
 ]
 
 # ---------------------------------------------------------------------------
@@ -330,25 +330,25 @@ def spectral_divergence(
 
 
 # ═══════════════════════════════════════════════════════════════════
-# Generalized Morse Wavelet (GMW) Continuous Wavelet Transform
+# Airy Wavelet (GMW β=3, γ=3) Continuous Wavelet Transform
 # ═══════════════════════════════════════════════════════════════════
 
 
-def _morse_peak_frequency(beta: float, gamma: float) -> float:
-    """Peak frequency ω_p = (β/γ)^{1/γ} of the Morse wavelet."""
+def _airy_peak_frequency(beta: float, gamma: float) -> float:
+    """Peak frequency ω_p = (β/γ)^{1/γ} of the Airy wavelet."""
     return float((beta / gamma) ** (1.0 / gamma))
 
 
-def _morse_normalising_constant(beta: float, gamma: float) -> float:
+def _airy_normalising_constant(beta: float, gamma: float) -> float:
     """Normalising constant a_{β,γ} so that Ψ̂(ω_p) = 1.
 
     a_{β,γ} = ω_p^{-β} · exp(ω_p^γ)
     """
-    omega_p = _morse_peak_frequency(beta, gamma)
+    omega_p = _airy_peak_frequency(beta, gamma)
     return float(omega_p ** (-beta) * math.exp(omega_p**gamma))
 
 
-def morse_wavelet_frequency(
+def airy_wavelet_frequency(
     omega: NDArray[np.float64],
     beta: float = 3.0,
     gamma: float = 3.0,
@@ -371,14 +371,14 @@ def morse_wavelet_frequency(
     -------
     Complex-valued frequency-domain wavelet (analytic: zero for ω ≤ 0).
     """
-    a = _morse_normalising_constant(beta, gamma)
+    a = _airy_normalising_constant(beta, gamma)
     psi = np.zeros_like(omega, dtype=np.float64)
     pos = omega > 0
     psi[pos] = a * omega[pos] ** beta * np.exp(-(omega[pos] ** gamma))
     return psi
 
 
-def morse_cwt(
+def airy_cwt(
     signal: NDArray[np.float64],
     scales: NDArray[np.float64],
     beta: float = 3.0,
@@ -431,26 +431,26 @@ def morse_cwt(
 
     for i, s in enumerate(scales):
         # Scaled wavelet in frequency domain: √s · Ψ̂(s·ω)
-        psi_scaled = math.sqrt(s) * morse_wavelet_frequency(s * omega, beta, gamma)
+        psi_scaled = math.sqrt(s) * airy_wavelet_frequency(s * omega, beta, gamma)
         # Convolution via multiplication in frequency domain
         # Using conjugate because CWT definition uses Ψ* in some conventions;
-        # for real-valued Morse wavelets in frequency domain, conj is identity.
+        # for real-valued Airy wavelets in frequency domain, conj is identity.
         coefficients[i, :] = np.fft.ifft(signal_fft * psi_scaled)
 
     return coefficients
 
 
-def _make_morse_config(
+def _make_airy_config(
     beta: float,
     gamma: float,
     n_scales: int,
     min_scale: float,
     max_scale: float,
-) -> MorseWaveletConfig:
-    """Construct a MorseWaveletConfig contract."""
-    omega_p = _morse_peak_frequency(beta, gamma)
+) -> AiryWaveletConfig:
+    """Construct a AiryWaveletConfig contract."""
+    omega_p = _airy_peak_frequency(beta, gamma)
     p = math.sqrt(beta * gamma)
-    return MorseWaveletConfig(
+    return AiryWaveletConfig(
         beta=beta,
         gamma=gamma,
         n_scales=n_scales,
@@ -461,7 +461,7 @@ def _make_morse_config(
     )
 
 
-def build_morse_spectrum(
+def build_airy_spectrum(
     signal: NDArray[np.float64],
     *,
     dataset_id: DatasetId,
@@ -471,7 +471,7 @@ def build_morse_spectrum(
     n_scales: int = 32,
     min_scale: float = 1.0,
     max_scale: float | None = None,
-) -> MorseScalogramSpectrum:
+) -> AiryScalogramSpectrum:
     """Build the normalised GMW scalogram energy spectrum.
 
     Computes the CWT at ``n_scales`` logarithmically spaced scales,
@@ -499,7 +499,7 @@ def build_morse_spectrum(
 
     Returns
     -------
-    MorseScalogramSpectrum contract.
+    AiryScalogramSpectrum contract.
     """
     n = len(signal)
     if max_scale is None:
@@ -514,11 +514,11 @@ def build_morse_spectrum(
     )
 
     # Compute CWT
-    coefficients = morse_cwt(signal, scales, beta=beta, gamma=gamma)
+    coefficients = airy_cwt(signal, scales, beta=beta, gamma=gamma)
 
-    omega_p = _morse_peak_frequency(beta, gamma)
+    omega_p = _airy_peak_frequency(beta, gamma)
     total_energy = 0.0
-    nodes: list[MorseScaleNode] = []
+    nodes: list[AiryScaleNode] = []
 
     for i, s in enumerate(scales):
         row = coefficients[i, :]
@@ -540,7 +540,7 @@ def build_morse_spectrum(
             mean_if = centre_freq
 
         nodes.append(
-            MorseScaleNode(
+            AiryScaleNode(
                 scale_index=i,
                 scale=round(float(s), 10),
                 centre_frequency=round(centre_freq, 10),
@@ -550,9 +550,9 @@ def build_morse_spectrum(
             )
         )
 
-    config = _make_morse_config(beta, gamma, n_scales, min_scale, max_scale)
+    config = _make_airy_config(beta, gamma, n_scales, min_scale, max_scale)
 
-    return MorseScalogramSpectrum(
+    return AiryScalogramSpectrum(
         dataset_id=dataset_id,
         config=config,
         nodes=tuple(nodes),
@@ -567,8 +567,8 @@ def build_morse_spectrum(
 # ---------------------------------------------------------------------------
 
 
-def _normalise_morse_spectrum(
-    spectrum: MorseScalogramSpectrum,
+def _normalise_airy_spectrum(
+    spectrum: AiryScalogramSpectrum,
 ) -> NDArray[np.float64]:
     """Extract and normalise the scale-energy vector to a distribution."""
     energies = np.array([n.energy for n in spectrum.nodes], dtype=np.float64)
@@ -578,11 +578,11 @@ def _normalise_morse_spectrum(
     return energies / total
 
 
-def morse_spectral_divergence(
-    reference: MorseScalogramSpectrum,
-    test: MorseScalogramSpectrum,
+def airy_spectral_divergence(
+    reference: AiryScalogramSpectrum,
+    test: AiryScalogramSpectrum,
 ) -> SpectralDivergenceScore:
-    """Compute KL and JS divergence between two Morse scalogram spectra.
+    """Compute KL and JS divergence between two Airy scalogram spectra.
 
     Produces the same ``SpectralDivergenceScore`` contract as the Haar
     WPT path, so the downstream SEES synthesis pipeline is unchanged.
@@ -611,8 +611,8 @@ def morse_spectral_divergence(
             f"Spectra must have equal scale count: {len(reference.nodes)} vs {len(test.nodes)}"
         )
 
-    p_ref = _normalise_morse_spectrum(reference)
-    p_test = _normalise_morse_spectrum(test)
+    p_ref = _normalise_airy_spectrum(reference)
+    p_test = _normalise_airy_spectrum(test)
     n_bands = len(p_ref)
 
     p_ref_safe = np.maximum(p_ref, _EPS)

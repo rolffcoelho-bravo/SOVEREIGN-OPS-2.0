@@ -6,7 +6,7 @@ time via a sliding window over the wavelet energy spectrum.
 
 Supports **two** wavelet backends:
   - **Haar WPT** (legacy) — fast, interpretable for step-changes.
-  - **Generalized Morse Wavelet CWT** — near-optimal Heisenberg
+  - **Airy Wavelet CWT (GMW family)** — near-optimal Heisenberg
     concentration for high-dimensional telemetry and complex
     spectral structure.
 
@@ -16,7 +16,7 @@ Supports **two** wavelet backends:
    (calibration phase).
 2. Slide through the remaining signal in fixed-step windows.
 3. At each window position, compute the wavelet energy spectrum
-   (via either Haar WPT or Morse CWT) and measure Jensen-Shannon
+   (via either Haar WPT or Airy CWT) and measure Jensen-Shannon
    divergence from the reference.
 4. The divergence time-series feeds the downstream change-point
    detector (G8.3).
@@ -365,10 +365,10 @@ def track_spectral_divergence(
     )
 
 
-# ── Generalized Morse Wavelet (GMW) spectral tracking ───────────
+# ── Airy Wavelet (GMW β=3, γ=3) spectral tracking ───────────
 
 
-def morse_scalogram_spectrum(
+def airy_scalogram_spectrum(
     signal: NDArray[np.float64],
     n_scales: int = 16,
     beta: float = 3.0,
@@ -376,7 +376,7 @@ def morse_scalogram_spectrum(
 ) -> NDArray[np.float64]:
     """Compute GMW scalogram energy spectrum for a signal window.
 
-    Uses the Generalized Morse Wavelet CWT to produce a normalised
+    Uses the Airy Wavelet CWT (GMW family) to produce a normalised
     energy-per-scale distribution — the continuous-frequency analogue
     of ``wavelet_packet_spectrum()``.
 
@@ -396,7 +396,7 @@ def morse_scalogram_spectrum(
     NDArray[np.float64]
         Normalised energy per scale band.
     """
-    from sovereign_ops.spectral import morse_cwt
+    from sovereign_ops.spectral import airy_cwt
 
     sig = np.asarray(signal, dtype=np.float64)
     n = len(sig)
@@ -417,7 +417,7 @@ def morse_scalogram_spectrum(
     )
 
     # Compute CWT
-    coefficients = morse_cwt(sig, scales, beta=beta, gamma=gamma)
+    coefficients = airy_cwt(sig, scales, beta=beta, gamma=gamma)
 
     # Energy per scale
     energies = np.array([float(np.sum(np.abs(coefficients[i, :]) ** 2)) for i in range(n_scales)])
@@ -425,7 +425,7 @@ def morse_scalogram_spectrum(
     return _normalise_spectrum(energies)
 
 
-def track_spectral_divergence_morse(
+def track_spectral_divergence_airy(
     signal: NDArray[np.float64],
     dataset_id: DatasetId,
     source_sha256: str,
@@ -436,10 +436,10 @@ def track_spectral_divergence_morse(
     beta: float = 3.0,
     gamma: float = 3.0,
 ) -> SpectralTrackingState:
-    """Run sliding-window spectral tracking using Morse wavelets.
+    """Run sliding-window spectral tracking using Airy wavelets.
 
     Same algorithm as ``track_spectral_divergence()`` but using
-    the Generalized Morse Wavelet CWT for the spectral decomposition
+    the Airy Wavelet CWT (GMW family) for the spectral decomposition
     instead of Haar WPT.  Produces the same ``SpectralTrackingState``
     contract for full downstream compatibility.
 
@@ -484,12 +484,12 @@ def track_spectral_divergence_morse(
     if not starts:
         starts = [0]
 
-    # Compute Morse spectrum per window
+    # Compute Airy spectrum per window
     spectra: list[NDArray[np.float64]] = []
     for s in starts:
         end = min(s + window_size, n_total)
         chunk = sig[s:end]
-        spectra.append(morse_scalogram_spectrum(chunk, n_scales=n_scales, beta=beta, gamma=gamma))
+        spectra.append(airy_scalogram_spectrum(chunk, n_scales=n_scales, beta=beta, gamma=gamma))
 
     # Build reference spectrum (average of first n_ref windows)
     n_ref = min(n_reference_windows, len(spectra))
