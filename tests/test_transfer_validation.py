@@ -1118,13 +1118,19 @@ def _build_profile_fred(*, n_obs: int = 160) -> DomainPipelineProfile:
         },
         # Higher noise floor: wider spectral and conformal spread
         spectral_divergences=_make_spectral(
-            n_obs, mean=0.22, std=0.08, seed=400,
+            n_obs,
+            mean=0.22,
+            std=0.08,
+            seed=400,
         ),
         n_change_points=7,
         n_regimes=4,
         regime_stability=0.55,
         conformal_scores=_make_conformal(
-            n_obs, mean=0.23, std=0.06, seed=401,
+            n_obs,
+            mean=0.23,
+            std=0.06,
+            seed=401,
         ),
         provenance_chain_complete=True,
     )
@@ -1150,13 +1156,19 @@ def _build_profile_cicids(*, n_obs: int = 190) -> DomainPipelineProfile:
             "DEGRADED_SERVICE": 15,
         },
         spectral_divergences=_make_spectral(
-            n_obs, mean=0.16, std=0.05, seed=500,
+            n_obs,
+            mean=0.16,
+            std=0.05,
+            seed=500,
         ),
         n_change_points=6,
         n_regimes=4,
         regime_stability=0.68,
         conformal_scores=_make_conformal(
-            n_obs, mean=0.31, std=0.10, seed=501,
+            n_obs,
+            mean=0.31,
+            std=0.10,
+            seed=501,
         ),
         provenance_chain_complete=True,
     )
@@ -1374,7 +1386,10 @@ class TestCDTVPipelineWithDASN:
         sa = _make_spectral(200, mean=0.15, std=0.05, seed=600)
         sb = _make_spectral(180, mean=0.15, std=0.05, seed=601)
         report = run_cdtv_pipeline(
-            pa, pb, sa, sb,
+            pa,
+            pb,
+            sa,
+            sb,
             threshold_a=0.85,
             threshold_b=0.82,
         )
@@ -1391,7 +1406,10 @@ class TestCDTVPipelineWithDASN:
         sb = _make_spectral(180, mean=0.15, std=0.05, seed=601)
         config = CDTVConfig(enable_spectral_normalization=False)
         report = run_cdtv_pipeline(
-            pa, pb, sa, sb,
+            pa,
+            pb,
+            sa,
+            sb,
             threshold_a=0.85,
             threshold_b=0.82,
             config=config,
@@ -1412,7 +1430,10 @@ class TestCDTVPipelineWithDASN:
         sa = _make_spectral(200, mean=0.15, std=0.05, seed=600)
         sb = _make_spectral(160, mean=0.22, std=0.08, seed=601)
         report = run_cdtv_pipeline(
-            pa, pb, sa, sb,
+            pa,
+            pb,
+            sa,
+            sb,
             threshold_a=0.85,
             threshold_b=0.82,
         )
@@ -1445,8 +1466,10 @@ class TestCDTVPipelineWithDASN:
                 if name_a >= name_b:
                     continue
                 report = run_cdtv_pipeline(
-                    pa, pb,
-                    spectral[name_a], spectral[name_b],
+                    pa,
+                    pb,
+                    spectral[name_a],
+                    spectral[name_b],
                     threshold_a=0.85,
                     threshold_b=0.82,
                 )

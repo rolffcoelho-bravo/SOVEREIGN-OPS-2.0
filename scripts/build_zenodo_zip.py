@@ -131,11 +131,13 @@ def build_manifest(files: list[Path]) -> dict:  # type: ignore[type-arg]
     entries = []
     for fp in files:
         rel = str(fp.relative_to(REPO_ROOT))
-        entries.append({
-            "path": rel,
-            "size_bytes": fp.stat().st_size,
-            "sha256": sha256_file(fp),
-        })
+        entries.append(
+            {
+                "path": rel,
+                "size_bytes": fp.stat().st_size,
+                "sha256": sha256_file(fp),
+            }
+        )
 
     return {
         "archive": f"sovereign-ops-2.0-v{VERSION}-zenodo.zip",
@@ -240,15 +242,9 @@ def main() -> None:
     files = collect_files()
 
     # Count by category
-    src_count = sum(
-        1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("src/")
-    )
-    test_count = sum(
-        1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("tests/")
-    )
-    doc_count = sum(
-        1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("docs/")
-    )
+    src_count = sum(1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("src/"))
+    test_count = sum(1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("tests/"))
+    doc_count = sum(1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("docs/"))
 
     print(f"Building Zenodo archive: {archive_name}")
     print(f"  Including {len(files)} files")
