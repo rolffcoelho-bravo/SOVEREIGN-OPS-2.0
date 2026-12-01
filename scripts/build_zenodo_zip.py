@@ -1,55 +1,93 @@
 #!/usr/bin/env python3
-"""Build the reproducible Zenodo archive for SOVEREIGN OPS 2.0.
+"""Build the reproducible Zenodo archive for SOVEREIGN OPS 2.0 v1.0.0.
 
-Creates a self-contained ZIP archive containing everything needed
-to replicate the research:
+Creates a self-contained ZIP archive containing everything a reviewer
+or replicator needs:
   - Full source code (src/, tests/, scripts/)
-  - Configuration (pyproject.toml, uv.lock)
-  - Documentation (README.md, LICENSE, docs/)
+  - Configuration (pyproject.toml, uv.lock, configs/)
+  - Documentation (README.md, LICENSE, CITATION.cff, docs/)
+  - Dataset registry with DOI-pinned provenance
   - Pre-built Python wheel
+  - Docker deployment stack
   - R package wrapper
-  - Quick vignette
 
 Usage:
-    uv run --locked python scripts/build_zenodo_zip.py
+    python scripts/build_zenodo_zip.py
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+VERSION = "1.0.0"
+ARCHIVE_PREFIX = f"sovereign-ops-2.0-v{VERSION}/"
+
+# Directories to include recursively
+INCLUDE_DIRS = [
+    "src",
+    "tests",
+    "scripts",
+    "docs",
+    "configs",
+    "r_package",
+    "dist",
+    "docker",
+]
+
+# Top-level files to include
+INCLUDE_FILES = [
+    "pyproject.toml",
+    "uv.lock",
+    "README.md",
+    "LICENSE",
+    "CITATION.cff",
+    "DATASET_REGISTRY.json",
+    "Dockerfile",
+    "docker-compose.yml",
+    ".dockerignore",
+    ".env.example",
+    "Makefile",
+    ".zenodo.json",
+]
+
+# Patterns to always exclude
+EXCLUDE_PREFIXES = (
+    ".git/",
+    ".venv/",
+    ".mypy_cache/",
+    ".ruff_cache/",
+    ".pytest_cache/",
+    "__pycache__/",
+    ".github/",
+    "data/",
+    "evidence/",
+)
+
+EXCLUDE_FILES = {
+    ".gitignore",
+    ".python-version",
+    ".secrets.baseline",
+}
+
+EXCLUDE_EXTENSIONS = (".pyc", ".pyo")
 
 
 def should_include(rel: str) -> bool:
     """Return True if the file belongs in the Zenodo archive."""
-    # Always exclude
-    skip_prefixes = (
-        ".git/",
-        ".venv/",
-        ".mypy_cache/",
-        ".ruff_cache/",
-        ".pytest_cache/",
-        "__pycache__/",
-        ".github/",
-        "data/raw/",
-        "data/processed/",
-    )
-    skip_files = {
-        ".gitignore",
-        ".python-version",
-        ".secrets.baseline",
-    }
-    if any(rel.startswith(p) for p in skip_prefixes):
+    if any(rel.startswith(p) for p in EXCLUDE_PREFIXES):
         return False
-    if rel in skip_files:
+    if rel in EXCLUDE_FILES:
         return False
     if "__pycache__" in rel:
         return False
-    if rel.endswith((".pyc", ".pyo")):
+    if rel.endswith(EXCLUDE_EXTENSIONS):
         return False
-    # Never include the Zenodo ZIP itself (avoid recursive packing)
+    # Never include the Zenodo ZIP itself
     if rel.startswith("dist/") and rel.endswith("-zenodo.zip"):
         return False
     return True
@@ -57,32 +95,16 @@ def should_include(rel: str) -> bool:
 
 def collect_files() -> list[Path]:
     """Collect all files for the archive."""
-    include_dirs = [
-        "src",
-        "tests",
-        "scripts",
-        "docs",
-        "r_package",
-        "dist",
-    ]
-    include_files = [
-        "pyproject.toml",
-        "uv.lock",
-        "README.md",
-        "LICENSE",
-        "CITATION.cff",
-    ]
-
     files: list[Path] = []
 
     # Include specific top-level files
-    for f in include_files:
+    for f in INCLUDE_FILES:
         fp = REPO_ROOT / f
         if fp.exists():
             files.append(fp)
 
     # Include directory trees
-    for d in include_dirs:
+    for d in INCLUDE_DIRS:
         dp = REPO_ROOT / d
         if not dp.exists():
             continue
@@ -95,50 +117,178 @@ def collect_files() -> list[Path]:
     return files
 
 
+def sha256_file(path: Path) -> str:
+    """Compute SHA-256 hash of a file."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def build_manifest(files: list[Path]) -> dict:  # type: ignore[type-arg]
+    """Build a JSON manifest of archive contents."""
+    entries = []
+    for fp in files:
+        rel = str(fp.relative_to(REPO_ROOT))
+        entries.append({
+            "path": rel,
+            "size_bytes": fp.stat().st_size,
+            "sha256": sha256_file(fp),
+        })
+
+    return {
+        "archive": f"sovereign-ops-2.0-v{VERSION}-zenodo.zip",
+        "version": VERSION,
+        "built_at": datetime.now(timezone.utc).isoformat(),
+        "file_count": len(entries),
+        "total_size_bytes": sum(e["size_bytes"] for e in entries),
+        "files": entries,
+    }
+
+
+def _build_reproduce_instructions() -> str:
+    return f"""\
+# Reproducing SOVEREIGN OPS 2.0 v{VERSION}
+
+## Prerequisites
+
+- Python 3.12+
+- [uv](https://docs.astral.sh/uv/) (recommended) or pip
+- Docker (optional, for containerised deployment)
+
+## Quick Start (Python)
+
+```bash
+unzip sovereign-ops-2.0-v{VERSION}-zenodo.zip
+cd sovereign-ops-2.0/
+
+# Install dependencies
+pip install uv
+uv sync --locked
+
+# Run the quick vignette (self-contained demo)
+uv run --locked python scripts/quick_vignette.py
+
+# Run the full test suite (952 tests)
+uv run --locked pytest -v
+
+# Start the API server
+uv run --locked uvicorn sovereign_ops.api:app --host 127.0.0.1 --port 8000
+```
+
+## Docker Deployment
+
+```bash
+docker compose up --build
+# Health check: curl http://localhost:8000/health/live
+```
+
+## Dataset Acquisition
+
+This archive does NOT contain raw datasets (they are large and
+independently DOI-pinned). To run the full pipeline:
+
+1. Download datasets listed in `DATASET_REGISTRY.json`
+2. Place them in `data/raw/<sector>/`
+3. Each dataset has a DOI for provenance tracing
+
+| Sector     | Dataset                        | DOI                              |
+|------------|-------------------------------|----------------------------------|
+| Aerospace  | ESA Spacecraft Anomaly v2     | 10.5281/zenodo.15237121          |
+| Energy     | EDP Wind Turbine SCADA v2     | 10.17632/zjxjnjp3xs.2            |
+| Financial  | FRED Economic Indicators      | fred.stlouisfed.org              |
+| Defense    | CICIDS-2017                   | 10.1007/978-3-319-98989-1_9      |
+
+## Verification
+
+```bash
+# Lint
+uv run --locked ruff check src/ tests/
+
+# Type check
+uv run --locked mypy --strict src/ tests/ scripts/
+
+# Full test suite
+uv run --locked pytest -v --tb=short
+
+# Security audit
+uv run --locked pip-audit
+```
+
+## Architecture
+
+See `docs/ARCHITECTURE.md` for the full system design and
+`docs/TECHNICAL_REPORT.md` for the methodology paper.
+
+The interactive dashboard is at `docs/index.html` — open it
+in any browser for a visual overview of all 10 gates (G0-G9).
+
+## Citation
+
+See `CITATION.cff` for the preferred citation format.
+"""
+
+
 def main() -> None:
     """Build the Zenodo ZIP archive."""
-    archive_name = "sovereign-ops-2.0-v0.1.0-zenodo.zip"
-    out_path = REPO_ROOT / "dist" / archive_name
+    archive_name = f"sovereign-ops-2.0-v{VERSION}-zenodo.zip"
+    out_dir = REPO_ROOT / "dist"
+    out_dir.mkdir(exist_ok=True)
+    out_path = out_dir / archive_name
 
     files = collect_files()
-    prefix = "sovereign-ops-2.0/"
+
+    # Count by category
+    src_count = sum(
+        1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("src/")
+    )
+    test_count = sum(
+        1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("tests/")
+    )
+    doc_count = sum(
+        1 for f in files if str(f.relative_to(REPO_ROOT)).startswith("docs/")
+    )
 
     print(f"Building Zenodo archive: {archive_name}")
     print(f"  Including {len(files)} files")
+    print(f"    src/     : {src_count} modules")
+    print(f"    tests/   : {test_count} test files")
+    print(f"    docs/    : {doc_count} documentation files")
     print()
 
+    # Build archive
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for fp in files:
             rel = str(fp.relative_to(REPO_ROOT))
-            arcname = prefix + rel
+            arcname = ARCHIVE_PREFIX + rel
             zf.write(fp, arcname)
-            print(f"  + {rel}")
+
+        # Generate and include manifest
+        manifest = build_manifest(files)
+        manifest_json = json.dumps(manifest, indent=2)
+        zf.writestr(
+            ARCHIVE_PREFIX + "MANIFEST.json",
+            manifest_json,
+        )
+
+        # Include reproduction instructions
+        reproduce_md = _build_reproduce_instructions()
+        zf.writestr(
+            ARCHIVE_PREFIX + "REPRODUCE.md",
+            reproduce_md,
+        )
 
     size_mb = out_path.stat().st_size / (1024 * 1024)
-    print()
+    archive_sha = sha256_file(out_path)
+
     print(f"Archive: {out_path}")
     print(f"Size:    {size_mb:.2f} MB")
-    print(f"Files:   {len(files)}")
+    print(f"SHA-256: {archive_sha}")
+    print(f"Files:   {len(files)} + MANIFEST.json + REPRODUCE.md")
     print()
-    print("Contents summary:")
-    print("  src/           — Python source (42 modules)")
-    print("  tests/         — Test suite (882 tests, 37 modules)")
-    print("  scripts/       — Vignette and build scripts")
-    print("  docs/          — Dashboard and documentation")
-    print("  r_package/     — R interface wrapper")
-    print("  dist/          — Pre-built Python wheel")
-    print("  pyproject.toml — Build configuration")
-    print("  uv.lock        — Locked dependency versions")
-    print("  README.md      — Project documentation")
-    print("  LICENSE         — Apache 2.0")
-    print()
-    print("To replicate:")
-    print("  1. unzip sovereign-ops-2.0-v0.1.0-zenodo.zip")
-    print("  2. cd sovereign-ops-2.0/")
-    print("  3. pip install uv  # or: curl -LsSf https://astral.sh/uv/install.sh | sh")
-    print("  4. uv sync --locked")
-    print("  5. uv run --locked python scripts/quick_vignette.py")
-    print("  6. uv run --locked pytest -v")
+    print("Upload this archive to Zenodo to mint the DOI.")
+    print(f"  DOI: 10.5281/zenodo.24364518")
 
 
 if __name__ == "__main__":
