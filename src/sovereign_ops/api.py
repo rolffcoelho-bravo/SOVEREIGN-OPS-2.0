@@ -78,13 +78,13 @@ class DatasetSummary(BaseModel):
 
     dataset_id: str
     name: str
-    doi: str
+    doi: str | None = None
     version: str
     license_id: str
     domain: str
     sector: str
     file_count: int
-    total_size_bytes: int
+    total_size_bytes: int | None = None
 
 
 class ProvenanceResponse(BaseModel):
