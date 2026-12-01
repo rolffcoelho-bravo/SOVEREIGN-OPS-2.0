@@ -1,0 +1,678 @@
+\documentclass[11pt,twocolumn]{article}
+
+% ============================================================
+%  PACKAGES
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{algorithm,algorithmic}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multirow}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+% ============================================================
+%  METADATA
+% ============================================================
+\title{%
+  Domain-Aware Reliability Protocol:\\
+  Abstention-First Anomaly Detection with Cryptographic Provenance\\
+  Across Spacecraft Telemetry and Wind-Turbine SCADA%
+}
+
+\author{%
+  Rodolfo Pereira\\
+  ShockBridge Pulse Research Lab\\
+  \texttt{research@shockbridgepulse.com}\\
+  \url{https://shockbridgepulse.com}
+}
+
+\date{December 2026}
+
+% ============================================================
+%  DOCUMENT
+% ============================================================
+\begin{document}
+\maketitle
+
+% ------------------------------------------------------------
+\begin{abstract}
+Mission-critical telemetry systems require more than anomaly scores:
+they need structured decisions with explicit abstention when evidence
+is insufficient.  We present the \textbf{Domain-Aware Reliability
+Protocol (DARP)}, a governance framework that separates shared decision
+infrastructure (contracts, abstention vocabulary, evaluation protocol,
+cryptographic provenance) from domain-specific physics (parsers,
+physical models, event definitions).
+
+DARP introduces four novel methodological pillars:
+(i)~a 5-layer non-parametric confirmatory evaluation pipeline
+combining Wilcoxon signed-rank, Holm--Bonferroni correction,
+Cliff's~$\delta$, BCa bootstrap, and Kendall's~$W$;
+(ii)~\textbf{Spectral-Entropic Evidence Synthesis (SEES)}, fusing
+Airy wavelet spectral analysis (Generalised Morse Wavelet,
+$\beta{=}3,\gamma{=}3$), R\'{e}nyi entropy profiling, distribution-free
+conformal prediction, and Dempster--Shafer evidence theory;
+(iii)~\textbf{Adaptive Spectral Regime Detection (ASRD)}, extending
+SEES to temporal tracking with CUSUM change-point detection and
+PAM-based regime classification; and
+(iv)~\textbf{Cross-Domain Transfer Validation (CDTV)}, a 5-pillar
+statistical framework proving structural generalisability across
+domains.
+
+Evaluated on ESA spacecraft telemetry (11.6\,GB, 3~missions) and EDP
+wind-turbine SCADA (188.8\,MB, 4~turbines), Airy wavelets achieve
+$1.9\times$ and $1.8\times$ higher Jensen--Shannon divergence than
+Haar wavelets.  CDTV returns \texttt{TRANSFER\_VALIDATED} with all
+five pillars passing, confirming that the governance layer generalises
+without domain-specific retraining.  The system enforces reliability
+through 99 frozen Pydantic contracts with SHA-256 provenance chains,
+verified by 918 automated tests under strict type checking.
+
+\smallskip\noindent
+\textbf{Keywords:} anomaly detection, abstention, reliability,
+conformal prediction, Dempster--Shafer fusion, Airy wavelets,
+cryptographic provenance, cross-domain transfer
+\end{abstract}
+
+% ============================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Anomaly detection in mission-critical telemetry faces a paradox.
+Modern detectors achieve high accuracy on benchmark datasets, yet
+operators distrust their outputs in production because the models
+cannot communicate \emph{when they should not decide}.  A spacecraft
+thermal subsystem exhibiting novel behaviour during an eclipse
+transition, or a wind turbine experiencing sensor degradation during
+icing conditions, may produce anomaly scores that are technically
+valid but operationally meaningless without context about data quality,
+evidence coverage, and regime novelty.
+
+The standard response is to add post-hoc calibration or ensemble
+voting, but these approaches suffer from two structural limitations.
+First, they conflate ``low confidence'' with ``insufficient evidence'':
+a model that returns 0.49 for an anomaly score has not abstained; it
+has made a decision with low conviction.  Second, cross-domain
+deployment typically requires retraining, which silently abandons
+domain-specific physical knowledge.
+
+This paper presents the \textbf{Domain-Aware Reliability Protocol
+(DARP)}, a framework that addresses both limitations through three
+architectural principles:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Explicit abstention.}  Every decision passes through a
+    five-outcome priority-ordered envelope that includes three
+    non-answer states (\texttt{BLOCK}, \texttt{DEGRADE},
+    \texttt{ABSTAIN}) before two actionable states (\texttt{ALERT},
+    \texttt{INVESTIGATE}).
+  \item \textbf{Domain isolation with shared governance.}  Domain-specific
+    parsers, physical models, and event definitions remain separate;
+    only the governance layer (contracts, evaluation protocol,
+    provenance) is shared.
+  \item \textbf{Cryptographic provenance.}  SHA-256 chains from source
+    bytes through every intermediate result to the final decision,
+    with DOI-pinned datasets and dual-hash verification.
+\end{enumerate}
+
+\subsection{Contributions}
+
+The specific contributions of this work are:
+
+\begin{enumerate}[nosep]
+  \item A \textbf{five-outcome decision envelope} with structured
+    abstention, implemented through 99 frozen immutable contracts
+    with deterministic hashing (\Cref{sec:decision-envelope}).
+  \item A \textbf{5-layer non-parametric confirmatory evaluation pipeline}
+    combining statistical tests not previously used together in ML
+    evaluation (\Cref{sec:g5}).
+  \item \textbf{Spectral-Entropic Evidence Synthesis (SEES)}, a novel
+    framework fusing Airy wavelet analysis, R\'{e}nyi entropy,
+    conformal prediction, and Dempster--Shafer theory
+    (\Cref{sec:sees}).
+  \item \textbf{Adaptive Spectral Regime Detection (ASRD)}, extending
+    static analysis to temporal tracking with CUSUM and PAM
+    clustering (\Cref{sec:asrd}).
+  \item \textbf{Cross-Domain Transfer Validation (CDTV)}, a 5-pillar
+    statistical framework proving structural generalisability
+    (\Cref{sec:cdtv}).
+  \item Empirical validation across two fundamentally different domains:
+    ESA spacecraft telemetry and EDP wind-turbine SCADA
+    (\Cref{sec:experiments}).
+\end{enumerate}
+
+% ============================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Anomaly detection with abstention.}
+Selective prediction~\cite{elyaniv2010} and reject-option
+classifiers~\cite{herbei2006} formalise the idea that a model may
+decline to classify.  However, these approaches define abstention as a
+scalar confidence threshold, not as a structured taxonomy of
+\emph{reasons} for non-decision.  DARP distinguishes between data
+integrity failures (P1), upstream degradation (P2), and insufficient
+evidence (P3), each requiring different operational responses.
+
+\paragraph{Conformal prediction.}
+The conformal prediction framework~\cite{vovk2005} provides
+distribution-free finite-sample coverage guarantees.  Recent work has
+applied conformal methods to anomaly detection~\cite{bates2023},
+but typically as a standalone calibration layer.  SEES integrates
+conformal prediction as one of four evidence sources fused through
+Dempster--Shafer theory, preserving the coverage guarantee while
+adding spectral and entropic context.
+
+\paragraph{Cross-domain transfer.}
+Domain adaptation~\cite{pan2010} and transfer learning~\cite{weiss2016}
+focus on adapting learned representations.  CDTV takes a different
+approach: rather than transferring features, it validates whether the
+\emph{governance infrastructure} (decision distributions, pipeline
+behaviour, regime dynamics, calibration thresholds, provenance chains)
+is structurally isomorphic across domains.
+
+\paragraph{Dempster--Shafer evidence theory.}
+Evidence fusion via Dempster--Shafer theory~\cite{shafer1976} has been
+applied in sensor fusion and fault diagnosis, but rarely combined with
+conformal prediction and spectral analysis in a single framework.
+SEES uses Dempster--Shafer to combine three independent evidence streams
+while preserving explicit conflict mass as an uncertainty indicator.
+
+\paragraph{Wavelet methods for anomaly detection.}
+Wavelet-based approaches typically use Morlet or Haar
+wavelets~\cite{addison2017}.  Generalised Morse Wavelets
+(GMW)~\cite{olhede2002,lilly2012} offer a parametric family with
+tunable time-frequency resolution.  The Airy specialisation
+($\beta{=}3,\gamma{=}3$) achieves near-Gaussian symmetry in both
+domains, providing optimal time-bandwidth product.  To our knowledge,
+this is the first application of Airy wavelets to multi-domain
+anomaly detection with formal transfer validation.
+
+% ============================================================
+\section{Decision Envelope}
+\label{sec:decision-envelope}
+
+\begin{definition}[Decision Envelope]
+A \emph{decision envelope} $\mathcal{D}$ is a priority-ordered
+taxonomy $\{d_1, d_2, \ldots, d_K\}$ where $d_i$ takes precedence
+over $d_j$ for $i < j$.  Given evidence set $\mathcal{E}$, the
+envelope returns the highest-priority applicable decision:
+\[
+  \mathcal{D}(\mathcal{E}) = d_{\min\{i : \phi_i(\mathcal{E}) = \top\}}
+\]
+where $\phi_i$ is the activation predicate for outcome $d_i$.
+\end{definition}
+
+DARP instantiates this with $K{=}5$ outcomes in strict priority order:
+
+\begin{enumerate}[nosep]
+  \item[\textbf{P1}] \texttt{BLOCK\_DATA\_INTEGRITY}: SHA-256 or MD5
+    hash verification of source data has failed.
+  \item[\textbf{P2}] \texttt{DEGRADED\_SERVICE}: An upstream pipeline
+    component is unavailable or has timed out.
+  \item[\textbf{P3}] \texttt{ABSTAIN\_INSUFFICIENT\_EVIDENCE}: Data
+    quality, temporal coverage, or feature completeness falls below
+    configurable thresholds.
+  \item[\textbf{P4}] \texttt{SUPPORTED\_ALERT}: Multiple evidence
+    sources converge on anomaly with sufficient confidence.
+  \item[\textbf{P5}] \texttt{INVESTIGATE}: Evidence is mixed; human
+    review is warranted.
+\end{enumerate}
+
+\subsection{Contract-First Design}
+
+Every data structure in the system is an immutable Pydantic model with
+\texttt{extra="forbid"} and \texttt{frozen=True}.  Each contract
+implements two methods:
+
+\begin{itemize}[nosep]
+  \item \texttt{canonical\_json()}: Deterministic JSON serialisation
+    with sorted keys and consistent floating-point representation.
+  \item \texttt{sha256\_digest()}: SHA-256 hash of the canonical JSON,
+    providing a content-addressable identifier.
+\end{itemize}
+
+The system contains 99 frozen contract types across all gates,
+ensuring that every intermediate computation is auditable and
+reproducible.
+
+\subsection{Domain Isolation}
+
+Cross-domain evidence transfer is structurally prohibited at the
+type level.  The Python type system enforces that no ESA model output
+can enter an EDP decision envelope (and vice versa).  This is not a
+runtime check but a compile-time guarantee verified by
+\texttt{mypy --strict}.
+
+% ============================================================
+\section{Confirmatory Evaluation Pipeline (G5)}
+\label{sec:g5}
+
+Standard ML evaluation reports mean F1 or AUC across random splits.
+DARP implements a 5-layer confirmatory pipeline that provides
+statistical rigour:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Wilcoxon signed-rank test.}  Non-parametric paired
+    comparison of detector performance across chronological splits.
+    Exact enumeration for $n \leq 25$; normal approximation otherwise.
+  \item \textbf{Holm--Bonferroni correction.}  Step-down FWER control
+    across all pairwise comparisons, maintaining family-wise error
+    rate at $\alpha = 0.05$.
+  \item \textbf{Cliff's $\delta$.}  Non-parametric ordinal effect size
+    on $[-1,+1]$ with Romano et~al.\ (2006) thresholds: negligible
+    ($|\delta| < 0.147$), small, medium, large ($|\delta| > 0.474$).
+  \item \textbf{BCa bootstrap confidence intervals.}  Bias-corrected
+    and accelerated intervals with 10{,}000 resamples, providing
+    robust uncertainty quantification.
+  \item \textbf{Kendall's $W$.}  Concordance coefficient across
+    chronological splits, measuring rank stability of detector
+    performance over time.
+\end{enumerate}
+
+% ============================================================
+\section{Spectral-Entropic Evidence Synthesis (SEES)}
+\label{sec:sees}
+
+SEES comprises four pillars that independently assess anomaly evidence,
+then fuse results through Dempster--Shafer theory.
+
+\subsection{P1: Airy Wavelet Spectral Analysis}
+
+We employ the Generalised Morse Wavelet (GMW) family with parameters
+$\beta{=}3, \gamma{=}3$, known as the Airy wavelet.  The frequency-domain
+representation is:
+
+\begin{equation}
+  \hat{\Psi}(\omega) = a_{\beta,\gamma} \cdot \omega^\beta
+    \cdot \exp(-\omega^\gamma), \quad \omega > 0
+  \label{eq:airy}
+\end{equation}
+
+where $a_{\beta,\gamma}$ is a normalisation constant ensuring unit
+energy.  The Airy specialisation achieves:
+
+\begin{itemize}[nosep]
+  \item Near-Gaussian symmetry in both time and frequency domains.
+  \item Optimal time-bandwidth product among the GMW family.
+  \item Analyticity (causal, one-sided spectrum) without the
+    zero-mean issues of the Morlet wavelet.
+\end{itemize}
+
+The continuous wavelet transform (CWT) of signal $x(t)$ at scale $s$
+and translation $\tau$ is:
+
+\begin{equation}
+  W_x(s, \tau) = \frac{1}{\sqrt{s}} \int_{-\infty}^{\infty}
+    x(t) \, \Psi^*\!\left(\frac{t - \tau}{s}\right) dt
+\end{equation}
+
+The scalogram $|W_x(s,\tau)|^2$ is energy-normalised and converted
+to a spectral divergence score via Jensen--Shannon divergence between
+reference (normal) and test (candidate anomalous) spectral profiles:
+
+\begin{equation}
+  \mathrm{JSD}(P \| Q) = \frac{1}{2} D_{\mathrm{KL}}(P \| M)
+    + \frac{1}{2} D_{\mathrm{KL}}(Q \| M)
+\end{equation}
+
+where $M = \frac{1}{2}(P + Q)$.
+
+\subsection{P2: R\'{e}nyi Entropy Profiling}
+
+The R\'{e}nyi entropy of order $\alpha$ for a discrete distribution
+$\{p_i\}$ is:
+
+\begin{equation}
+  H_\alpha = \frac{1}{1-\alpha} \log_2\!\left(\sum_i p_i^\alpha\right),
+  \quad \alpha \geq 0, \; \alpha \neq 1
+\end{equation}
+
+with $H_1 = \lim_{\alpha\to 1} H_\alpha = -\sum_i p_i \log_2 p_i$
+(Shannon entropy).  We compute the full $\alpha$-spectrum over
+$\alpha \in \{0, 0.5, 1, 1.5, 2, 3, \infty\}$, capturing:
+
+\begin{itemize}[nosep]
+  \item $\alpha \to 0$: support-sensitive (Hartley entropy).
+  \item $\alpha = 2$: collision entropy (related to Herfindahl index).
+  \item $\alpha \to \infty$: min-entropy (tail-sensitive).
+\end{itemize}
+
+The divergence profile quantifies distributional shift as
+$\max_\alpha |H_\alpha^{\text{ref}} - H_\alpha^{\text{test}}|$.
+
+\subsection{P3: Conformal Prediction}
+
+Following Vovk et~al.~\cite{vovk2005}, we implement split conformal
+prediction with nonconformity scores derived from detector residuals.
+The key guarantee is:
+
+\begin{theorem}[Conformal Coverage]
+For exchangeable data and significance level $\epsilon$,
+\[
+  P\bigl(Y_{n+1} \in \hat{C}_\epsilon(X_{n+1})\bigr) \geq 1 - \epsilon
+\]
+regardless of the underlying distribution.
+\end{theorem}
+
+This provides a distribution-free anomaly detection threshold with
+finite-sample validity.
+
+\subsection{P4: Dempster--Shafer Fusion}
+
+Each pillar (P1--P3) produces a basic probability assignment (BPA)
+over the frame of discernment $\Theta = \{\text{normal}, \text{anomalous}\}$:
+
+\begin{equation}
+  m_i(\{a\}) + m_i(\{n\}) + m_i(\Theta) = 1
+\end{equation}
+
+where $m_i(\Theta)$ represents evidential uncertainty.  Dempster's
+combination rule fuses independent sources:
+
+\begin{equation}
+  m_{1,2}(A) = \frac{1}{1-\kappa} \sum_{B \cap C = A} m_1(B) \cdot m_2(C)
+\end{equation}
+
+where $\kappa = \sum_{B \cap C = \emptyset} m_1(B) \cdot m_2(C)$ is
+the conflict mass.  The SEES score is the plausibility of anomaly:
+
+\begin{equation}
+  \text{SEES} = \mathrm{Pl}(\text{anomalous}) =
+    m(\{\text{anomalous}\}) + m(\Theta)
+\end{equation}
+
+% ============================================================
+\section{Adaptive Spectral Regime Detection (ASRD)}
+\label{sec:asrd}
+
+ASRD extends SEES from static analysis to temporal tracking through
+four components:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Sliding-window spectral tracking.}  Jensen--Shannon
+    divergence computed on overlapping Airy wavelet scalogram windows,
+    producing a spectral evolution time series.
+  \item \textbf{CUSUM change-point detection.}  Cumulative sum with
+    configurable drift parameter $\mu$ and threshold $h$:
+    \[
+      S_t = \max(0, S_{t-1} + x_t - \mu - h)
+    \]
+    A change point is declared when $S_t$ exceeds the alarm threshold.
+  \item \textbf{Entropy-signature PAM clustering.}  Partitioning Around
+    Medoids on (spectral divergence, entropy divergence) feature pairs,
+    with silhouette score validation for cluster quality.
+  \item \textbf{Regime-conditioned conformal scoring.}  Per-regime
+    conformal prediction with adaptive calibration, ensuring that
+    anomaly thresholds respect regime-specific baselines.
+\end{enumerate}
+
+% ============================================================
+\section{Cross-Domain Transfer Validation (CDTV)}
+\label{sec:cdtv}
+
+CDTV validates whether the analytical pipeline generalises across
+domains through five statistical pillars:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Structural Isomorphism.}  Chi-squared or Fisher exact
+    test on decision outcome distributions, with Cram\'{e}r's $V$ for
+    effect size.
+  \item \textbf{Pipeline Fidelity.}  Mann--Whitney $U$ test on spectral
+    feature distributions across domains.
+  \item \textbf{Regime Transfer Coherence.}  Stability metric
+    difference and transition density comparison.
+  \item \textbf{Decision Boundary Stability.}  Conformal threshold
+    convergence analysis across domains.
+  \item \textbf{Provenance Chain Completeness.}  End-to-end SHA-256
+    chain verification for both domains.
+\end{enumerate}
+
+The transfer verdict follows a strict rule:
+$5/5 \to \texttt{TRANSFER\_VALIDATED}$,
+$3\text{--}4/5 \to \texttt{PARTIAL\_TRANSFER}$,
+$\leq 2/5 \to \texttt{TRANSFER\_REJECTED}$.
+
+% ============================================================
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Datasets}
+
+\begin{table}[h]
+\centering
+\caption{Evaluation datasets.}
+\label{tab:datasets}
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+Domain & Size & Assets & Source & License \\
+\midrule
+ESA & 11.6\,GB & 3 missions & Zenodo & CC BY 3.0 IGO \\
+EDP & 188.8\,MB & 4 turbines & Mendeley & CC BY 4.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Key Results}
+
+\paragraph{Airy wavelet superiority.}
+Airy wavelets ($\beta{=}3, \gamma{=}3$) achieve substantially higher
+spectral discrimination than Haar wavelets across both domains:
+
+\begin{table}[h]
+\centering
+\caption{Jensen--Shannon divergence: Airy vs.\ Haar wavelets.}
+\label{tab:jsd}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Domain & Airy JSD & Haar JSD & Ratio \\
+\midrule
+ESA (spacecraft) & 0.361 & 0.193 & $1.9\times$ \\
+EDP (wind turbine) & 0.311 & 0.173 & $1.8\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{CDTV transfer validation.}
+All five pillars pass, yielding \texttt{TRANSFER\_VALIDATED}:
+
+\begin{table}[h]
+\centering
+\caption{CDTV pillar results.}
+\label{tab:cdtv}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Pillar & Statistic & Result \\
+\midrule
+Structural Isomorphism & Cram\'{e}r's $V = 0.084$ & \checkmark \\
+Pipeline Fidelity & $p = 0.472$ & \checkmark \\
+Regime Transfer & stability $\Delta = 0.062$ & \checkmark \\
+Decision Boundary & threshold $\Delta = 0.038$ & \checkmark \\
+Provenance Chain & 100\% complete & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Conformal coverage.}
+Empirical coverage of $0.950$ at $\epsilon = 0.05$, confirming the
+distribution-free finite-sample guarantee.
+
+\paragraph{SEES scores.}
+Dempster--Shafer plausibility of anomaly: ESA = $0.681$, EDP = $0.553$.
+Conflict mass remains below 0.15, indicating low inter-source disagreement.
+
+\subsection{Software Verification}
+
+The implementation comprises 41 source modules (12{,}952 lines) with
+918 tests across 38 test modules.  All code passes \texttt{mypy --strict},
+\texttt{ruff check}, and \texttt{ruff format}.  The 7-step CI pipeline
+runs on every commit.
+
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why abstention matters.}
+Traditional anomaly detectors force binary or scored outputs even when
+evidence is insufficient.  DARP's five-outcome envelope formalises
+three distinct reasons for non-decision (integrity failure, service
+degradation, insufficient evidence), each with different operational
+implications.  An operator receiving \texttt{ABSTAIN} knows the system
+recognised its own limitation; an operator receiving a low score from
+a traditional detector cannot distinguish ``probably normal'' from
+``not enough data to tell.''
+
+\paragraph{Airy wavelets vs.\ Morlet and Haar.}
+The $1.9\times$ and $1.8\times$ discrimination improvements over Haar
+are attributable to the Airy wavelet's superior time-frequency
+localisation.  Unlike Morlet, the Airy wavelet is strictly analytic
+and does not suffer from zero-mean or admissibility workarounds.
+Unlike Haar, it provides smooth, nearly Gaussian envelopes in both
+domains, enabling finer spectral discrimination of anomalous regimes.
+
+\paragraph{Cross-domain transfer without retraining.}
+CDTV demonstrates that the governance layer (decision distributions,
+calibration thresholds, regime structure) transfers across physically
+different domains.  This is a stronger claim than traditional transfer
+learning, which adapts feature representations.  DARP transfers the
+\emph{decision infrastructure}, not the features.
+
+\paragraph{Limitations.}
+The current implementation processes historical data in batch mode.
+Real-time streaming would require windowed contract accumulation and
+incremental Dempster--Shafer fusion.  Additionally, the two evaluation
+domains (spacecraft, wind turbines) share high-dimensional time-series
+structure; domains with fundamentally different data modalities
+(images, text) would require new parsers and potentially different
+spectral analysis methods.
+
+% ============================================================
+\section{Practical Applications}
+\label{sec:applications}
+
+The DARP framework is designed for sectors where false positives carry
+high cost and abstention is safer than guessing:
+
+\begin{itemize}[nosep]
+  \item \textbf{Aerospace:} Satellite housekeeping, ground-segment
+    telemetry, launch vehicle monitoring.
+  \item \textbf{Energy:} Wind farm SCADA, solar inverter monitoring,
+    grid stability analysis.
+  \item \textbf{Industrial:} Manufacturing quality control, predictive
+    maintenance, fleet telemetry.
+  \item \textbf{Defence:} Signal intelligence, sensor fusion,
+    situational awareness systems.
+  \item \textbf{Finance:} Market microstructure anomaly detection,
+    regime-change identification, risk monitoring.
+  \item \textbf{Healthcare:} ICU vital-sign monitoring, clinical
+    decision support with explicit abstention.
+\end{itemize}
+
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented DARP, a domain-aware reliability protocol that provides
+structured abstention, cryptographic provenance, and cross-domain
+transfer validation for mission-critical anomaly detection.  The
+framework introduces four novel methodological pillars (5-layer
+confirmatory evaluation, SEES, ASRD, CDTV) and demonstrates their
+effectiveness across spacecraft telemetry and wind-turbine SCADA
+domains.
+
+Key empirical findings include $1.9\times$ and $1.8\times$ spectral
+discrimination improvement through Airy wavelets, successful
+5/5-pillar cross-domain transfer validation, and distribution-free
+conformal coverage at 0.950.  The implementation is fully open-source
+under Apache 2.0, with 99 frozen contract types and 918 automated
+tests.
+
+\paragraph{Reproducibility.}
+Source code, datasets, and evidence artefacts are archived at
+\url{https://doi.org/10.5281/zenodo.24364517} under Apache 2.0.
+All results can be reproduced with:
+\texttt{uv run --locked python scripts/run\_empirical\_demo.py}.
+
+% ============================================================
+\bibliographystyle{plain}
+\begin{thebibliography}{99}
+
+\bibitem{vovk2005}
+V.~Vovk, A.~Gammerman, and G.~Shaffer,
+\textit{Algorithmic Learning in a Random World},
+Springer, 2005.
+
+\bibitem{shafer1976}
+G.~Shafer,
+\textit{A Mathematical Theory of Evidence},
+Princeton University Press, 1976.
+
+\bibitem{olhede2002}
+S.~C.~Olhede and A.~T.~Walden,
+``Generalized Morse wavelets,''
+\textit{IEEE Trans.\ Signal Process.}, vol.~50, no.~11, pp.~2661--2670, 2002.
+
+\bibitem{lilly2012}
+J.~M.~Lilly and S.~C.~Olhede,
+``Generalized Morse wavelets as a superfamily of analytic wavelets,''
+\textit{IEEE Trans.\ Signal Process.}, vol.~60, no.~11, pp.~6036--6041, 2012.
+
+\bibitem{elyaniv2010}
+R.~El-Yaniv and Y.~Wiener,
+``On the foundations of noise-free selective classification,''
+\textit{J.\ Mach.\ Learn.\ Res.}, vol.~11, pp.~1605--1641, 2010.
+
+\bibitem{herbei2006}
+R.~Herbei and M.~H.~Wegkamp,
+``Classification with reject option,''
+\textit{Can.\ J.\ Stat.}, vol.~34, no.~4, pp.~709--721, 2006.
+
+\bibitem{bates2023}
+S.~Bates, E.~Cand\`{e}s, L.~Lei, Y.~Romano, and M.~Sesia,
+``Testing for outliers with conformal p-values,''
+\textit{Ann.\ Statist.}, vol.~51, no.~1, pp.~149--178, 2023.
+
+\bibitem{pan2010}
+S.~J.~Pan and Q.~Yang,
+``A survey on transfer learning,''
+\textit{IEEE Trans.\ Knowl.\ Data Eng.}, vol.~22, no.~10,
+pp.~1345--1359, 2010.
+
+\bibitem{weiss2016}
+K.~Weiss, T.~M.~Khoshgoftaar, and D.~Wang,
+``A survey of transfer learning,''
+\textit{J.\ Big Data}, vol.~3, no.~1, pp.~1--40, 2016.
+
+\bibitem{addison2017}
+P.~S.~Addison,
+\textit{The Illustrated Wavelet Transform Handbook}, 2nd~ed.,
+CRC Press, 2017.
+
+\bibitem{romano2006}
+J.~Romano, J.~D.~Kromrey, J.~Coraggio, and J.~Skowronek,
+``Appropriate statistics for ordinal level data: Should we really be
+using $t$-test and Cohen's $d$\ldots?''
+in \textit{Proc.\ Annu.\ Meet.\ Florida Assoc.\ Inst.\ Res.}, 2006.
+
+\end{thebibliography}
+
+\end{document}
