@@ -1,36 +1,46 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "Sovereign Ops: Domain-Aware Reliability and Abstention for Mission-Critical Telemetry"
+title: "Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection"
 authors:
   - family-names: Pereira
     given-names: Rodolfo
     orcid: ""
     affiliation: "ShockBridge Pulse Research Lab"
-repository-code: "https://github.com/rolffcoelho-bravo/sovereign-ops-2.0"
+repository-code: "https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0"
 url: "https://shockbridgepulse.com"
 abstract: >-
-  Research software for domain-aware reliability and abstention on
-  historical spacecraft and wind-turbine telemetry. Implements a shared
-  governance layer — typed contracts, explicit abstention vocabulary,
-  cryptographic source provenance, and confirmatory evaluation protocol —
-  across physically distinct domains while preserving domain-specific
-  models and event definitions.
+  Research software implementing the Domain-Aware Reliability Protocol (DARP)
+  for cross-sector anomaly detection across aerospace (ESA), energy (EDP SCADA),
+  financial markets (FRED), and defense/cybersecurity (CICIDS-2017). Features
+  Airy wavelet spectral analysis, Rényi entropy profiling, conformal prediction,
+  Dempster-Shafer fusion, adaptive spectral regime detection (ASRD), and
+  5-pillar cross-domain transfer validation (CDTV). 99 frozen Pydantic contracts
+  with SHA-256 cryptographic provenance ensure full auditability from source
+  bytes through every decision. Empirically validated with real DOI-pinned
+  datasets across all four sectors.
 keywords:
   - anomaly-detection
   - reliability-engineering
   - abstention
   - domain-aware
   - mission-critical
+  - cross-sector
   - telemetry
-  - spacecraft
-  - wind-turbine
+  - aerospace
+  - energy
+  - financial-markets
+  - cybersecurity
+  - airy-wavelets
+  - conformal-prediction
+  - dempster-shafer
+  - cryptographic-provenance
+  - pydantic
   - scada
   - data-sovereignty
-  - provenance
 license: Apache-2.0
 version: 1.0.0
-date-released: "2026-11-30"
+date-released: "2026-12-01"
 doi: "10.5281/zenodo.24364518"
 identifiers:
   - type: doi

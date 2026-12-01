@@ -1,6 +1,6 @@
 {
-  "title": "Sovereign Ops: Domain-Aware Reliability and Abstention for Mission-Critical Telemetry",
-  "description": "Research software for domain-aware reliability and abstention on historical spacecraft and wind-turbine telemetry. Implements a shared governance layer across physically distinct domains while preserving domain-specific models and event definitions.",
+  "title": "Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection",
+  "description": "Research software implementing the Domain-Aware Reliability Protocol (DARP) — a shared governance layer for alerting, abstention, and evidence synthesis across four critical infrastructure sectors: aerospace (ESA), energy (EDP SCADA), financial markets (FRED), and defense/cybersecurity (CICIDS-2017). Features Airy wavelet spectral analysis, Rényi entropy profiling, conformal prediction, Dempster-Shafer fusion, adaptive regime detection, and 5-pillar cross-domain transfer validation. 99 frozen Pydantic contracts with SHA-256 cryptographic provenance. Empirically validated with real DOI-pinned datasets across all four sectors.",
   "creators": [
     {
       "name": "Pereira, Rodolfo",
@@ -16,12 +16,19 @@
     "abstention",
     "domain-aware",
     "mission-critical",
+    "cross-sector",
     "telemetry",
-    "spacecraft",
-    "wind-turbine",
+    "aerospace",
+    "energy",
+    "financial-markets",
+    "cybersecurity",
+    "airy-wavelets",
+    "conformal-prediction",
+    "dempster-shafer",
+    "cryptographic-provenance",
+    "pydantic",
     "scada",
-    "data-sovereignty",
-    "provenance"
+    "data-sovereignty"
   ],
   "doi": "10.5281/zenodo.24364518",
   "related_identifiers": [
@@ -35,6 +42,12 @@
       "identifier": "10.17632/zjxjnjp3xs.2",
       "relation": "cites",
       "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1007/978-3-319-98989-1_9",
+      "relation": "cites",
+      "resource_type": "publication",
       "scheme": "doi"
     }
   ]
