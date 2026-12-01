@@ -1,38 +1,41 @@
 #!/usr/bin/env python3
 """Generate publication-quality figures for SOVEREIGN-OPS-2.0.
 
-Produces SVG and PNG figures suitable for:
-- The project dashboard (docs/ folder)
-- The technical report
-- The scientific paper
-
-All figures use a cohesive colour scheme with accessibility in mind
-(WCAG-safe contrasts, colorblind-friendly palettes).
+Produces PDF and PNG figures for the scientific paper and README:
+  1. DARP 10-Gate Architecture (flowchart)
+  2. SACP Regime Partitioning (VIX z-score regime distribution)
+  3. Airy vs Haar JSD Comparison (bar chart)
+  4. CDTV Transfer Matrix (heatmap, pre- and post-SACP)
+  5. SACP Threshold Compression (before/after bar chart)
+  6. SEES Evidence Fusion Pipeline (schematic)
+  7. DARP Gated Progress (horizontal bars)
+  8. Methodology Comparison Matrix (heatmap)
 
 Usage:
-    python -I scripts/generate_figures.py [--output-dir docs/figures]
+    python -I scripts/generate_figures.py [--output-dir figures]
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import math
 from pathlib import Path
 from typing import Final, TypedDict
 
 import matplotlib
+import matplotlib.colors
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.figure import Figure
+from matplotlib.patches import FancyBboxPatch
 
 matplotlib.use("Agg")  # headless rendering
 
 # ---------------------------------------------------------------------------
-# Design system — cohesive palette
+# Design system — cohesive palette (colorblind-safe, WCAG AA)
 # ---------------------------------------------------------------------------
-
-# Primary palette (colorblind-safe, WCAG AA compliant)
 SLATE: Final = "#1e293b"
 STONE_600: Final = "#57534e"
 BLUE_600: Final = "#2563eb"
@@ -48,21 +51,30 @@ GRAY_300: Final = "#d1d5db"
 GRAY_400: Final = "#9ca3af"
 GRAY_700: Final = "#374151"
 WHITE: Final = "#ffffff"
+BG_LIGHT: Final = "#fafafa"
+
+# Sector palette
+SECT_AERO: Final = "#1565c0"
+SECT_ENRG: Final = "#2e7d32"
+SECT_FIN: Final = "#e65100"
+SECT_CYB: Final = "#6a1b9a"
+
+# Regime palette
+REGIME_CALM: Final = "#43a047"
+REGIME_ELEV: Final = "#fdd835"
+REGIME_STRESS: Final = "#ff9800"
+REGIME_CRISIS: Final = "#e53935"
+
+PASS_GREEN: Final = "#0d904f"
+FAIL_RED: Final = "#d32f2f"
 
 # Categorical palette (8 hues, colorblind-safe ordering)
 CAT_PALETTE: Final = [
-    BLUE_600,
-    EMERALD_500,
-    AMBER_500,
-    ROSE_500,
-    VIOLET_500,
-    CYAN_500,
-    "#d97706",
-    "#6366f1",
+    BLUE_600, EMERALD_500, AMBER_500, ROSE_500,
+    VIOLET_500, CYAN_500, "#d97706", "#6366f1",
 ]
 
-# Sequential palette (blue ramp)
-SEQ_BLUES: Final = ["#dbeafe", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8"]
+EVIDENCE: Final = Path(__file__).resolve().parent.parent / "evidence"
 
 
 def _apply_style(fig: Figure) -> None:
@@ -79,8 +91,8 @@ def _apply_style(fig: Figure) -> None:
 
 
 def _save(fig: Figure, name: str, output_dir: Path) -> None:
-    """Save figure as both SVG (web) and PNG (print)."""
-    for fmt in ("svg", "png"):
+    """Save figure as PDF (paper) + PNG (README/web)."""
+    for fmt in ("pdf", "png"):
         path = output_dir / f"{name}.{fmt}"
         fig.savefig(
             path,
@@ -91,10 +103,366 @@ def _save(fig: Figure, name: str, output_dir: Path) -> None:
             edgecolor="none",
         )
     plt.close(fig)
+    print(f"  ✓ {name}.pdf / .png")
 
 
 # ---------------------------------------------------------------------------
-# Figure 1: Gated Development Progress
+# Figure 1: DARP 10-Gate Architecture
+# ---------------------------------------------------------------------------
+
+
+def fig_darp_architecture(output_dir: Path) -> None:
+    """Flowchart of the DARP 10-gate development framework."""
+    fig, ax = plt.subplots(figsize=(16, 5))
+    ax.set_xlim(0, 16)
+    ax.set_ylim(0, 5)
+    ax.axis("off")
+    fig.patch.set_facecolor(WHITE)
+
+    phases = [
+        ("Phase I\nData Integrity", [("G0", "Schema"), ("G1", "Source"), ("G2", "Hash")],
+         "#e3f2fd", SECT_AERO),
+        ("Phase II\nSpectral Analysis", [("G3", "Wavelet"), ("G4", "Entropy"), ("G5", "SEES")],
+         "#e8f5e9", SECT_ENRG),
+        ("Phase III\nTemporal Tracking", [("G6", "CUSUM"), ("G7", "PAM"), ("G8", "ASRD")],
+         "#fff3e0", SECT_FIN),
+        ("Phase IV\nTransfer Validation", [("G9", "CDTV")],
+         "#f3e5f5", SECT_CYB),
+    ]
+
+    gw = 1.2  # gate box width
+    gs = 0.15  # gap between gate boxes inside a phase
+    phase_pad = 0.25  # padding inside phase box
+    phase_gap = 0.25  # gap between phase boxes
+
+    x = 0.1
+    for idx, (phase_name, gates, bg_color, border_color) in enumerate(phases):
+        w = len(gates) * gw + (len(gates) - 1) * gs + 2 * phase_pad
+        rect = FancyBboxPatch(
+            (x, 0.5), w, 3.8,
+            boxstyle="round,pad=0.15",
+            facecolor=bg_color, edgecolor=border_color, linewidth=1.5,
+        )
+        ax.add_patch(rect)
+        ax.text(x + w / 2, 4.0, phase_name, ha="center", va="center",
+                fontsize=9, fontweight="bold", color=border_color)
+        for i, (gate_id, gate_name) in enumerate(gates):
+            gx = x + phase_pad + i * (gw + gs)
+            gate_rect = FancyBboxPatch(
+                (gx, 1.0), gw, 2.2, boxstyle="round,pad=0.1",
+                facecolor=WHITE, edgecolor=border_color, linewidth=1.0,
+            )
+            ax.add_patch(gate_rect)
+            ax.text(gx + gw / 2, 2.5, gate_id, ha="center", va="center",
+                    fontsize=11, fontweight="bold", color=border_color)
+            ax.text(gx + gw / 2, 1.5, gate_name, ha="center", va="center",
+                    fontsize=8, color=GRAY_700)
+        if idx < len(phases) - 1:
+            ax.annotate("", xy=(x + w + 0.2, 2.4), xytext=(x + w, 2.4),
+                        arrowprops={"arrowstyle": "->", "color": GRAY_400, "lw": 1.5})
+        x += w + phase_gap
+
+    ax.set_title("DARP: Domain-Aware Reliability Protocol — 10-Gate Architecture",
+                 fontsize=13, fontweight="bold", pad=10, color=SLATE)
+    _save(fig, "darp_architecture", output_dir)
+
+
+# ---------------------------------------------------------------------------
+# Figure 2: SACP Regime Analysis (3-panel)
+# ---------------------------------------------------------------------------
+
+
+def fig_sacp_regimes(output_dir: Path) -> None:
+    """VIX z-score regime distribution, per-regime thresholds, and Hill indices."""
+    sacp_path = EVIDENCE / "sacp" / "sacp_validation_summary.json"
+    with open(sacp_path) as f:
+        sacp = json.load(f)
+
+    regimes = sacp["regime_partition"]
+    labels = regimes["labels"]
+    counts = [regimes["counts"][l] for l in labels]
+    fractions = [regimes["fractions"][l] for l in labels]
+    thresholds = [sacp["regime_thresholds"].get(l, 0) for l in labels]
+    hills = [sacp["regime_hill_indices"].get(l, 0) for l in labels]
+    colors = [REGIME_CALM, REGIME_ELEV, REGIME_STRESS, REGIME_CRISIS]
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.5))
+
+    # (a) Regime distribution
+    ax = axes[0]
+    bars = ax.bar(labels, counts, color=colors, edgecolor=WHITE, linewidth=1.2)
+    for bar, frac in zip(bars, fractions, strict=False):
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 10,
+                f"{100 * frac:.1f}%", ha="center", va="bottom",
+                fontsize=9, fontweight="bold", color=SLATE)
+    ax.set_ylabel("Sample Count")
+    ax.set_title("(a) VIX Regime Distribution", fontweight="bold", color=SLATE)
+    ax.set_facecolor(BG_LIGHT)
+    ax.grid(axis="y", color=GRAY_200, linewidth=0.5)
+
+    # (b) Per-regime thresholds
+    ax = axes[1]
+    bars = ax.bar(labels, thresholds, color=colors, edgecolor=WHITE, linewidth=1.2)
+    ax.axhline(y=1.3089, color=SECT_AERO, linestyle="--", linewidth=1, alpha=0.7, label="ESA thr.")
+    ax.axhline(y=1.5084, color=SECT_ENRG, linestyle="--", linewidth=1, alpha=0.7, label="EDP thr.")
+    ax.axhline(y=1.4093, color=SECT_CYB, linestyle="--", linewidth=1, alpha=0.7, label="CICIDS thr.")
+    for bar, thr in zip(bars, thresholds, strict=False):
+        if thr > 0:
+            ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.05,
+                    f"{thr:.2f}", ha="center", va="bottom", fontsize=8,
+                    fontweight="bold", color=SLATE)
+    ax.set_ylabel("Conformal Threshold")
+    ax.set_title("(b) Per-Regime Thresholds", fontweight="bold", color=SLATE)
+    ax.legend(fontsize=7, loc="upper left")
+    ax.set_facecolor(BG_LIGHT)
+    ax.grid(axis="y", color=GRAY_200, linewidth=0.5)
+
+    # (c) Hill tail indices
+    ax = axes[2]
+    hills_display = [min(h, 15) for h in hills]
+    bars = ax.bar(labels, hills_display, color=colors, edgecolor=WHITE, linewidth=1.2)
+    ax.axhline(y=sacp["mean_infrastructure_alpha"], color=GRAY_700, linestyle="--",
+               linewidth=1.5, label=f"Infra. mean α={sacp['mean_infrastructure_alpha']:.1f}")
+    for bar, h, hd in zip(bars, hills, hills_display, strict=False):
+        label = f"{h:.1f}" if h < 15 else f"{h:.0f}+"
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.2,
+                label, ha="center", va="bottom", fontsize=8, fontweight="bold", color=SLATE)
+    ax.set_ylabel("Hill Tail Index (α)")
+    ax.set_title("(c) Tail-Index Characterisation", fontweight="bold", color=SLATE)
+    ax.legend(fontsize=8)
+    ax.set_facecolor(BG_LIGHT)
+    ax.grid(axis="y", color=GRAY_200, linewidth=0.5)
+
+    fig.suptitle("SACP: Sector-Adaptive Calibration Protocol — FRED Market Data",
+                 fontsize=13, fontweight="bold", y=1.02, color=SLATE)
+    fig.tight_layout()
+    _save(fig, "sacp_regime_analysis", output_dir)
+
+
+# ---------------------------------------------------------------------------
+# Figure 3: Airy vs Haar JSD Comparison
+# ---------------------------------------------------------------------------
+
+
+def fig_jsd_comparison(output_dir: Path) -> None:
+    """Grouped bar chart comparing Airy and Haar wavelet spectral sensitivity."""
+    orig_path = EVIDENCE / "real_fred" / "validation_summary.json"
+    with open(orig_path) as f:
+        orig = json.load(f)
+
+    sectors = ["FRED\n(Real Data)", "ESA-AD v2", "EDP-SCADA v2", "CICIDS-2017"]
+    airy_jsds = [orig["fred_airy_jsd"], 0.3494, 0.3296, 0.1532]
+    haar_jsds = [orig["fred_haar_jsd"], 0.1930, 0.1874, 0.1322]
+    ratios = [a / max(h, 1e-10) for a, h in zip(airy_jsds, haar_jsds)]
+    sector_colors = [SECT_FIN, SECT_AERO, SECT_ENRG, SECT_CYB]
+
+    x = np.arange(len(sectors))
+    width = 0.35
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.bar(x - width / 2, airy_jsds, width, label="Airy Wavelet (GMW β=3, γ=3)",
+           color=BLUE_600, edgecolor=WHITE, linewidth=1)
+    ax.bar(x + width / 2, haar_jsds, width, label="Haar Wavelet",
+           color=GRAY_400, edgecolor=WHITE, linewidth=1)
+
+    for i, r in enumerate(ratios):
+        y_max = max(airy_jsds[i], haar_jsds[i])
+        ax.text(x[i], y_max + 0.015, f"{r:.2f}×", ha="center", va="bottom",
+                fontsize=10, fontweight="bold", color=sector_colors[i])
+
+    ax.axvspan(-0.5, 0.5, alpha=0.08, color=SECT_FIN)
+    ax.text(0, max(airy_jsds[0], haar_jsds[0]) + 0.045, "REAL DATA",
+            ha="center", va="bottom", fontsize=8, fontweight="bold",
+            color=SECT_FIN, style="italic")
+
+    ax.set_ylabel("Jensen-Shannon Divergence (JSD)")
+    ax.set_title("Airy vs Haar Wavelet Spectral Sensitivity Across Domains",
+                 fontweight="bold", color=SLATE)
+    ax.set_xticks(x)
+    ax.set_xticklabels(sectors)
+    ax.legend(loc="upper right")
+    ax.set_facecolor(BG_LIGHT)
+    ax.grid(axis="y", color=GRAY_200, linewidth=0.5)
+    ax.set_ylim(0, max(airy_jsds) * 1.3)
+
+    _apply_style(fig)
+    fig.tight_layout()
+    _save(fig, "airy_vs_haar_jsd", output_dir)
+
+
+# ---------------------------------------------------------------------------
+# Figure 4: CDTV Transfer Matrix (Pre/Post SACP)
+# ---------------------------------------------------------------------------
+
+
+def fig_cdtv_heatmap(output_dir: Path) -> None:
+    """Side-by-side CDTV pillar heatmaps: before and after SACP calibration."""
+    domains = ["FRED", "ESA", "EDP", "CICIDS"]
+    domain_colors = [SECT_FIN, SECT_AERO, SECT_ENRG, SECT_CYB]
+
+    # Pre-SACP: from evidence/real_fred
+    pre_sacp = np.array([
+        [5, 4, 4, 4],  # FRED
+        [4, 5, 5, 4],  # ESA
+        [4, 5, 5, 5],  # EDP
+        [4, 4, 5, 5],  # CICIDS
+    ], dtype=float)
+
+    # Post-SACP: from evidence/sacp
+    post_sacp = np.array([
+        [5, 5, 4, 4],  # FRED (SACP) — ESA now 5/5
+        [5, 5, 4, 4],  # ESA
+        [4, 4, 5, 4],  # EDP
+        [4, 4, 4, 5],  # CICIDS
+    ], dtype=float)
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+    for ax, data, title in [
+        (axes[0], pre_sacp, "(a) Before SACP"),
+        (axes[1], post_sacp, "(b) After SACP"),
+    ]:
+        cmap = matplotlib.colors.ListedColormap([GRAY_200, AMBER_500, EMERALD_500])
+        bounds = [3.5, 4.5, 5.5]
+        # Custom: 4=partial(amber), 5=full(green)
+        im = ax.imshow(data, cmap="RdYlGn", vmin=3, vmax=5, aspect="equal")
+        ax.set_xticks(range(4))
+        ax.set_yticks(range(4))
+        ax.set_xticklabels(domains, fontsize=9)
+        ax.set_yticklabels(domains, fontsize=9)
+        for i in range(4):
+            for j in range(4):
+                val = int(data[i, j])
+                color = WHITE if val == 5 else "black"
+                verdict = "✓" if val == 5 else "△"
+                ax.text(j, i, f"{verdict}\n{val}/5", ha="center", va="center",
+                        fontsize=10, fontweight="bold", color=color)
+        ax.set_title(title, fontweight="bold", fontsize=11, color=SLATE)
+        for tick, c in zip(ax.get_xticklabels(), domain_colors):
+            tick.set_color(c)
+            tick.set_fontweight("bold")
+        for tick, c in zip(ax.get_yticklabels(), domain_colors):
+            tick.set_color(c)
+            tick.set_fontweight("bold")
+
+    fig.suptitle("CDTV Cross-Domain Transfer Validation Matrix",
+                 fontsize=13, fontweight="bold", color=SLATE, y=1.02)
+    fig.subplots_adjust(wspace=0.4)
+    _save(fig, "cdtv_transfer_matrix", output_dir)
+
+
+# ---------------------------------------------------------------------------
+# Figure 5: SACP Threshold Compression
+# ---------------------------------------------------------------------------
+
+
+def fig_threshold_compression(output_dir: Path) -> None:
+    """Horizontal bar: uncalibrated vs SACP thresholds vs infrastructure."""
+    sacp_path = EVIDENCE / "sacp" / "sacp_validation_summary.json"
+    with open(sacp_path) as f:
+        sacp = json.load(f)
+    orig_path = EVIDENCE / "real_fred" / "validation_summary.json"
+    with open(orig_path) as f:
+        orig = json.load(f)
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    domain_labels = [
+        "FRED\n(uncalibrated)",
+        "FRED\n(SACP calm)",
+        "FRED\n(SACP effective)",
+        "ESA-AD v2",
+        "EDP-SCADA v2",
+        "CICIDS-2017",
+    ]
+    thresholds = [
+        orig["fred_conformal_threshold"],
+        sacp["regime_thresholds"]["calm"],
+        sacp["sacp_effective_threshold"],
+        1.3089,
+        1.5084,
+        1.4093,
+    ]
+    colors = [
+        "#ffcdd2", REGIME_CALM, SECT_FIN,
+        SECT_AERO, SECT_ENRG, SECT_CYB,
+    ]
+    bars = ax.barh(domain_labels, thresholds, color=colors, edgecolor=WHITE,
+                   linewidth=1.2, height=0.6)
+    for bar, thr in zip(bars, thresholds, strict=False):
+        ax.text(thr + 0.05, bar.get_y() + bar.get_height() / 2,
+                f"{thr:.4f}", va="center", fontsize=9, fontweight="bold", color=SLATE)
+
+    ax.axvspan(1.2, 1.8, alpha=0.1, color=PASS_GREEN)
+    ax.text(1.5, -0.6, "Convergence\nZone", ha="center", va="top",
+            fontsize=8, color=PASS_GREEN, fontweight="bold", style="italic")
+
+    ax.annotate("", xy=(sacp["sacp_effective_threshold"], 1.5),
+                xytext=(orig["fred_conformal_threshold"], 0.5),
+                arrowprops={"arrowstyle": "->", "color": FAIL_RED, "lw": 2,
+                            "connectionstyle": "arc3,rad=-0.2"})
+    ax.text(2.3, 1.2, f"SACP\n{sacp['sacp_compression_ratio']:.1f}× compression",
+            fontsize=9, color=FAIL_RED, fontweight="bold", ha="center")
+
+    ax.set_xlabel("Conformal Decision Threshold")
+    ax.set_title("SACP Threshold Normalisation: Financial → Infrastructure Convergence",
+                 fontweight="bold", color=SLATE)
+    ax.set_facecolor(BG_LIGHT)
+    ax.grid(axis="x", color=GRAY_200, linewidth=0.5)
+    ax.invert_yaxis()
+
+    _apply_style(fig)
+    fig.tight_layout()
+    _save(fig, "sacp_threshold_compression", output_dir)
+
+
+# ---------------------------------------------------------------------------
+# Figure 6: SEES Evidence Fusion Pipeline
+# ---------------------------------------------------------------------------
+
+
+def fig_sees_pipeline(output_dir: Path) -> None:
+    """Schematic of the 3-pillar SEES evidence fusion with Dempster-Shafer."""
+    fig, ax = plt.subplots(figsize=(12, 4))
+    ax.set_xlim(0, 12)
+    ax.set_ylim(0, 4)
+    ax.axis("off")
+    fig.patch.set_facecolor(WHITE)
+
+    pillars = [
+        ("Pillar 1\nAiry Wavelet\nSpectral\nDivergence", BLUE_600, 1.0),
+        ("Pillar 2\nRényi\nEntropy\nDivergence", SECT_ENRG, 4.0),
+        ("Pillar 3\nConformal\nPrediction\nSets", SECT_CYB, 7.0),
+    ]
+    for label, color, x_pos in pillars:
+        rect = FancyBboxPatch(
+            (x_pos, 1.5), 2.0, 2.2, boxstyle="round,pad=0.1",
+            facecolor=color, edgecolor="none", linewidth=1.5, alpha=0.85,
+        )
+        ax.add_patch(rect)
+        ax.text(x_pos + 1.0, 2.6, label, ha="center", va="center",
+                fontsize=8, fontweight="bold", color=WHITE)
+
+    fusion_rect = FancyBboxPatch(
+        (9.5, 1.0), 2.0, 2.8, boxstyle="round,pad=0.15",
+        facecolor="#ff6f00", edgecolor="none", linewidth=2,
+    )
+    ax.add_patch(fusion_rect)
+    ax.text(10.5, 2.8, "Dempster–Shafer\nFusion", ha="center", va="center",
+            fontsize=9, fontweight="bold", color=WHITE)
+    ax.text(10.5, 1.8, "SEES\nScore", ha="center", va="center",
+            fontsize=10, fontweight="bold", color=WHITE)
+
+    for x_start in [3.0, 6.0, 9.0]:
+        ax.annotate("", xy=(min(x_start + 0.5, 9.5), 2.4),
+                    xytext=(x_start, 2.4),
+                    arrowprops={"arrowstyle": "->", "color": GRAY_400, "lw": 1.5})
+
+    ax.set_title("SEES: Spectral-Entropic Evidence Synthesis Pipeline",
+                 fontsize=13, fontweight="bold", pad=10, color=SLATE)
+    _save(fig, "sees_pipeline", output_dir)
+
+
+# ---------------------------------------------------------------------------
+# Figure 7: DARP Gate Progress (bar chart)
 # ---------------------------------------------------------------------------
 
 
@@ -102,572 +470,55 @@ def fig_gate_progress(output_dir: Path) -> None:
     """Horizontal bar chart showing gate progression with test counts."""
     gates = ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9"]
     tests = [38, 72, 110, 169, 199, 365, 410, 548, 802, 882]
-    status = ["COMPLETE"] * 10
-    colors = []
-    for s in status:
-        if s == "COMPLETE":
-            colors.append(EMERALD_500)
-        elif s == "IN PROGRESS":
-            colors.append(BLUE_600)
-        else:
-            colors.append(GRAY_300)
 
     fig, ax = plt.subplots(figsize=(10, 5))
-    bars = ax.barh(
-        gates[::-1],
-        tests[::-1],
-        color=colors[::-1],
-        height=0.6,
-        edgecolor=WHITE,
-        linewidth=0.5,
-    )
-
-    # Annotate test counts
-    for bar_obj, t, s in zip(bars, tests[::-1], status[::-1], strict=False):
-        if t > 0:
-            ax.text(
-                bar_obj.get_width() + 5,
-                bar_obj.get_y() + bar_obj.get_height() / 2,
-                f"{t} tests" if s != "PLANNED" else "",
-                va="center",
-                ha="left",
-                fontsize=9,
-                color=GRAY_700,
-                fontweight="medium",
-            )
-        if s == "PLANNED":
-            ax.text(
-                15,
-                bar_obj.get_y() + bar_obj.get_height() / 2,
-                "PLANNED",
-                va="center",
-                ha="left",
-                fontsize=8,
-                color=GRAY_400,
-                style="italic",
-            )
+    bars = ax.barh(gates[::-1], tests[::-1], color=EMERALD_500,
+                   height=0.6, edgecolor=WHITE, linewidth=0.5)
+    for bar_obj, t in zip(bars, tests[::-1], strict=False):
+        ax.text(bar_obj.get_width() + 5, bar_obj.get_y() + bar_obj.get_height() / 2,
+                f"{t} tests", va="center", ha="left", fontsize=9,
+                color=GRAY_700, fontweight="medium")
 
     ax.set_xlabel("Cumulative Test Count", fontsize=10, fontweight="medium")
-    ax.set_title("DARP Gated Development Progress", fontsize=14, fontweight="bold", pad=15)
+    ax.set_title("DARP Gated Development Progress — All 10 Gates Complete",
+                 fontsize=14, fontweight="bold", pad=15, color=SLATE)
     ax.set_xlim(0, max(tests) * 1.2)
-
-    # Legend
-    legend_elements = [
-        mpatches.Patch(facecolor=EMERALD_500, label="Complete"),
-    ]
-    ax.legend(handles=legend_elements, loc="lower right", fontsize=9, frameon=False)
 
     _apply_style(fig)
     _save(fig, "gate_progress", output_dir)
 
 
 # ---------------------------------------------------------------------------
-# Figure 2: Test Growth Over Gates (area chart)
-# ---------------------------------------------------------------------------
-
-
-def fig_test_growth(output_dir: Path) -> None:
-    """Stacked area showing test growth across gate milestones."""
-    gates = ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9"]
-    total = [38, 72, 110, 169, 199, 365, 410, 548, 802, 882]
-    added = [38, 34, 38, 59, 30, 166, 45, 138, 254, 80]
-
-    fig, ax = plt.subplots(figsize=(10, 5))
-
-    # Area fill
-    ax.fill_between(range(len(gates)), total, alpha=0.15, color=BLUE_600)
-    ax.plot(
-        range(len(gates)),
-        total,
-        color=BLUE_600,
-        linewidth=2.5,
-        marker="o",
-        markersize=8,
-        zorder=5,
-    )
-
-    # Annotate each point
-    for i, (t, a) in enumerate(zip(total, added, strict=False)):
-        ax.annotate(
-            f"{t}\n(+{a})",
-            (i, t),
-            textcoords="offset points",
-            xytext=(0, 14),
-            ha="center",
-            fontsize=9,
-            fontweight="bold",
-            color=SLATE,
-        )
-
-    ax.set_xticks(range(len(gates)))
-    ax.set_xticklabels(gates, fontsize=10, fontweight="medium")
-    ax.set_ylabel("Cumulative Tests", fontsize=10, fontweight="medium")
-    ax.set_title(
-        "Test Suite Growth Across Development Gates",
-        fontsize=14,
-        fontweight="bold",
-        pad=15,
-    )
-    ax.set_ylim(0, max(total) * 1.3)
-    ax.grid(axis="y", alpha=0.3, linestyle="--")
-
-    _apply_style(fig)
-    _save(fig, "test_growth", output_dir)
-
-
-# ---------------------------------------------------------------------------
-# Figure 3: Source Architecture Treemap
-# ---------------------------------------------------------------------------
-
-
-class _CategoryInfo(TypedDict):
-    modules: list[str]
-    lines: int
-    color: str
-
-
-def fig_source_architecture(output_dir: Path) -> None:
-    """Treemap-style horizontal bars showing codebase composition."""
-    categories: dict[str, _CategoryInfo] = {
-        "G7-G9 Advanced Methods": {
-            "modules": [
-                "spectral",
-                "entropy",
-                "synthesis",
-                "conformal",
-                "spectral_tracking",
-                "regime_classifier",
-                "regime_conformal",
-                "asrd_pipeline",
-                "transfer_validation",
-            ],
-            "lines": 3663,
-            "color": ROSE_500,
-        },
-        "ML & Statistics": {
-            "modules": [
-                "statistics",
-                "detectors",
-                "comparative",
-                "evaluation",
-                "pipeline",
-                "decision_engine",
-            ],
-            "lines": 2380,
-            "color": EMERALD_500,
-        },
-        "Contracts & Schemas": {
-            "modules": [
-                "contracts",
-                "schemas",
-                "edp_contracts",
-                "g7_contracts",
-                "g8_contracts",
-                "g9_contracts",
-            ],
-            "lines": 2021,
-            "color": VIOLET_500,
-        },
-        "API & Parsers": {
-            "modules": ["api", "edp_parser", "esa_parser"],
-            "lines": 1602,
-            "color": BLUE_600,
-        },
-        "Research Modules": {
-            "modules": [
-                "edp_source_audit",
-                "edp_view_comparison",
-                "edp_exposure",
-                "edp_source_schemas",
-                "edp_source_values",
-                "edp_acquisition",
-                "edp_events",
-                "edp_duplicates",
-                "edp_version_audit",
-                "esa_acquisition",
-            ],
-            "lines": 1211,
-            "color": CYAN_500,
-        },
-        "Observability": {
-            "modules": [
-                "observability",
-                "instrumented_pipeline",
-            ],
-            "lines": 885,
-            "color": AMBER_500,
-        },
-        "Data Quality": {
-            "modules": [
-                "quality_profiler",
-                "source_verifier",
-                "splits",
-            ],
-            "lines": 502,
-            "color": BLUE_400,
-        },
-        "Infrastructure": {
-            "modules": ["adapters", "audit", "__init__"],
-            "lines": 69,
-            "color": GRAY_400,
-        },
-    }
-
-    total_lines = sum(c["lines"] for c in categories.values())
-
-    fig, ax = plt.subplots(figsize=(12, 5))
-    names = list(categories.keys())
-    lines: list[int] = [categories[n]["lines"] for n in names]
-    colors: list[str] = [categories[n]["color"] for n in names]
-    pcts = [loc / total_lines * 100 for loc in lines]
-
-    bars = ax.barh(
-        names[::-1],
-        lines[::-1],
-        color=colors[::-1],
-        height=0.6,
-        edgecolor=WHITE,
-        linewidth=0.5,
-    )
-
-    for bar_obj, l_val, p in zip(bars, lines[::-1], pcts[::-1], strict=False):
-        ax.text(
-            bar_obj.get_width() + 20,
-            bar_obj.get_y() + bar_obj.get_height() / 2,
-            f"{l_val:,} lines ({p:.0f}%)",
-            va="center",
-            ha="left",
-            fontsize=9,
-            color=GRAY_700,
-            fontweight="medium",
-        )
-
-    ax.set_xlabel("Lines of Code", fontsize=10, fontweight="medium")
-    ax.set_title(
-        f"Source Architecture — {total_lines:,} Total Lines Across {len(categories)} Domains",
-        fontsize=14,
-        fontweight="bold",
-        pad=15,
-    )
-    ax.set_xlim(0, int(max(lines) * 1.4))
-
-    _apply_style(fig)
-    _save(fig, "source_architecture", output_dir)
-
-
-# ---------------------------------------------------------------------------
-# Figure 4: DARP Statistical Pipeline (Methodology Diagram)
-# ---------------------------------------------------------------------------
-
-
-def fig_methodology_pipeline(output_dir: Path) -> None:
-    """Flow diagram of the 5-layer confirmatory evaluation pipeline."""
-    fig, ax = plt.subplots(figsize=(14, 6))
-    ax.set_xlim(0, 14)
-    ax.set_ylim(0, 6)
-    ax.axis("off")
-
-    # Title
-    ax.text(
-        7,
-        5.6,
-        "DARP Confirmatory Evaluation Pipeline",
-        ha="center",
-        va="center",
-        fontsize=16,
-        fontweight="bold",
-        color=SLATE,
-    )
-
-    # Pipeline boxes
-    layers = [
-        ("INPUT", "N detectors × K splits\n→ metric matrix", GRAY_400, 0.5),
-        ("L1", "Pairwise Wilcoxon\nSigned-Rank Tests", BLUE_600, 2.8),
-        ("L2", "Holm–Bonferroni\nFWER Correction", BLUE_400, 5.1),
-        ("L3", "Cliff's δ Effect Size\n+ BCa Bootstrap CI", EMERALD_500, 7.4),
-        ("L4", "Kendall's W\nRank Concordance", AMBER_500, 9.7),
-        ("L5", "ComparisonReport\n(Immutable, SHA-256)", VIOLET_500, 12.0),
-    ]
-
-    box_w, box_h = 2.0, 1.4
-    y_center = 2.8
-
-    for label, desc, color, x_pos in layers:
-        rect = mpatches.FancyBboxPatch(
-            (x_pos, y_center - box_h / 2),
-            box_w,
-            box_h,
-            boxstyle="round,pad=0.1",
-            facecolor=color,
-            edgecolor="none",
-            alpha=0.9,
-        )
-        ax.add_patch(rect)
-        ax.text(
-            x_pos + box_w / 2,
-            y_center + 0.15,
-            label,
-            ha="center",
-            va="center",
-            fontsize=11,
-            fontweight="bold",
-            color=WHITE,
-        )
-        ax.text(
-            x_pos + box_w / 2,
-            y_center - 0.3,
-            desc,
-            ha="center",
-            va="center",
-            fontsize=8,
-            color=WHITE,
-            style="italic",
-            linespacing=1.4,
-        )
-
-    # Arrows between boxes
-    for i in range(len(layers) - 1):
-        x_start = layers[i][3] + box_w
-        x_end = layers[i + 1][3]
-        ax.annotate(
-            "",
-            xy=(x_end, y_center),
-            xytext=(x_start, y_center),
-            arrowprops={"arrowstyle": "->", "color": GRAY_400, "lw": 1.5},
-        )
-
-    # Annotations below
-    annotations = [
-        (1.5, 1.0, "Non-parametric\npaired comparison"),
-        (3.8, 1.0, "Step-down\np-value correction"),
-        (6.1, 1.0, "Practical\nsignificance"),
-        (8.4, 1.0, "Stability across\nchronological splits"),
-        (10.7, 1.0, "Cryptographic\nprovenance chain"),
-    ]
-    for x, y, text in annotations:
-        ax.text(
-            x + 1.0,
-            y,
-            text,
-            ha="center",
-            va="center",
-            fontsize=8,
-            color=GRAY_700,
-            style="italic",
-        )
-
-    # Domain isolation badge
-    badge = mpatches.FancyBboxPatch(
-        (4.5, 4.4),
-        5.0,
-        0.6,
-        boxstyle="round,pad=0.15",
-        facecolor=ROSE_500,
-        edgecolor="none",
-        alpha=0.85,
-    )
-    ax.add_patch(badge)
-    ax.text(
-        7.0,
-        4.7,
-        "✦ Domain Isolation Enforced — Cross-domain comparison structurally prohibited",
-        ha="center",
-        va="center",
-        fontsize=9,
-        fontweight="bold",
-        color=WHITE,
-    )
-
-    _apply_style(fig)
-    _save(fig, "methodology_pipeline", output_dir)
-
-
-# ---------------------------------------------------------------------------
-# Figure 5: Decision Envelope Taxonomy
-# ---------------------------------------------------------------------------
-
-
-def fig_decision_envelope(output_dir: Path) -> None:
-    """Radar/priority chart of the 5-outcome decision taxonomy."""
-    outcomes = [
-        ("BLOCK_DATA_INTEGRITY", "P1", ROSE_500, 100),
-        ("DEGRADED_SERVICE", "P2", AMBER_500, 85),
-        ("ABSTAIN_INSUFFICIENT", "P3", VIOLET_500, 70),
-        ("SUPPORTED_ALERT", "P4", EMERALD_500, 55),
-        ("INVESTIGATE", "P5", BLUE_600, 40),
-    ]
-
-    fig, ax = plt.subplots(figsize=(10, 6))
-
-    for i, (_name, priority, color, severity) in enumerate(outcomes):
-        ax.barh(
-            i,
-            severity,
-            color=color,
-            height=0.6,
-            edgecolor=WHITE,
-            linewidth=0.5,
-            alpha=0.9,
-        )
-        ax.text(
-            severity + 2,
-            i,
-            f"{severity}%",
-            va="center",
-            ha="left",
-            fontsize=10,
-            fontweight="bold",
-            color=color,
-        )
-        ax.text(
-            -2,
-            i,
-            f"{priority}",
-            va="center",
-            ha="right",
-            fontsize=10,
-            fontweight="bold",
-            color=GRAY_700,
-        )
-
-    ax.set_yticks(range(len(outcomes)))
-    ax.set_yticklabels([o[0].replace("_", "\n") for o in outcomes], fontsize=9, fontweight="medium")
-    ax.set_xlabel("Decision Confidence Threshold (%)", fontsize=10, fontweight="medium")
-    ax.set_title(
-        "DARP Decision Envelope — 5-Outcome Taxonomy",
-        fontsize=14,
-        fontweight="bold",
-        pad=15,
-    )
-    ax.set_xlim(0, 115)
-    ax.invert_yaxis()
-
-    _apply_style(fig)
-    _save(fig, "decision_envelope", output_dir)
-
-
-# ---------------------------------------------------------------------------
-# Figure 6: CI Pipeline (Verification Chain)
-# ---------------------------------------------------------------------------
-
-
-def fig_ci_pipeline(output_dir: Path) -> None:
-    """Linear flow of the CI verification stages."""
-    stages = [
-        ("ruff\ncheck", BLUE_600),
-        ("ruff\nformat", BLUE_400),
-        ("mypy\n--strict", VIOLET_500),
-        ("pytest\n(882)", EMERALD_500),
-        ("smoke\nHTTP", CYAN_500),
-        ("secrets\nscan", AMBER_500),
-        ("pip\naudit", ROSE_500),
-    ]
-
-    fig, ax = plt.subplots(figsize=(14, 3))
-    ax.set_xlim(0, 14)
-    ax.set_ylim(0, 3)
-    ax.axis("off")
-
-    ax.text(
-        7,
-        2.6,
-        "Continuous Integration Pipeline",
-        ha="center",
-        va="center",
-        fontsize=14,
-        fontweight="bold",
-        color=SLATE,
-    )
-
-    box_w, box_h = 1.5, 1.2
-    spacing = 1.8
-    start_x = (14 - len(stages) * spacing + (spacing - box_w)) / 2
-
-    for i, (label, color) in enumerate(stages):
-        x = start_x + i * spacing
-        rect = mpatches.FancyBboxPatch(
-            (x, 0.5),
-            box_w,
-            box_h,
-            boxstyle="round,pad=0.1",
-            facecolor=color,
-            edgecolor="none",
-            alpha=0.9,
-        )
-        ax.add_patch(rect)
-        ax.text(
-            x + box_w / 2,
-            0.5 + box_h / 2,
-            label,
-            ha="center",
-            va="center",
-            fontsize=9,
-            fontweight="bold",
-            color=WHITE,
-            linespacing=1.3,
-        )
-
-        if i < len(stages) - 1:
-            ax.annotate(
-                "",
-                xy=(x + spacing, 0.5 + box_h / 2),
-                xytext=(x + box_w, 0.5 + box_h / 2),
-                arrowprops={"arrowstyle": "->", "color": GRAY_300, "lw": 1.5},
-            )
-
-    # Green checkmark at end
-    ax.text(
-        start_x + (len(stages) - 1) * spacing + box_w + 0.3,
-        0.5 + box_h / 2,
-        "✓",
-        fontsize=20,
-        color=EMERALD_500,
-        fontweight="bold",
-        va="center",
-    )
-
-    _save(fig, "ci_pipeline", output_dir)
-
-
-# ---------------------------------------------------------------------------
-# Figure 7: Statistical Methodology Comparison Matrix
+# Figure 8: Methodology Comparison Matrix
 # ---------------------------------------------------------------------------
 
 
 def fig_methodology_comparison(output_dir: Path) -> None:
     """Heatmap comparing DARP statistical approach vs. standard practices."""
     methods = [
-        "Significance Testing",
-        "FWER Control",
-        "Effect Size",
-        "Bootstrap CI",
-        "Rank Stability",
-        "Cryptographic Provenance",
-        "Domain Isolation",
-        "Abstention-Aware Eval",
+        "Significance Testing", "FWER Control", "Effect Size", "Bootstrap CI",
+        "Rank Stability", "Cryptographic Provenance", "Domain Isolation",
+        "Abstention-Aware Eval", "Cross-Domain Transfer", "Sector-Adaptive Calibration",
     ]
     approaches = ["Standard\nPractice", "Advanced\nML Eval", "DARP\n(This Work)"]
-
     # 0=absent, 1=partial, 2=full
-    matrix = np.array(
-        [
-            [2, 2, 2],  # Significance
-            [0, 1, 2],  # FWER
-            [0, 2, 2],  # Effect size
-            [0, 1, 2],  # Bootstrap CI
-            [0, 0, 2],  # Rank stability
-            [0, 0, 2],  # Crypto provenance
-            [0, 0, 2],  # Domain isolation
-            [0, 0, 2],  # Abstention-aware
-        ]
-    )
+    matrix = np.array([
+        [2, 2, 2],  # Significance
+        [0, 1, 2],  # FWER
+        [0, 2, 2],  # Effect size
+        [0, 1, 2],  # Bootstrap CI
+        [0, 0, 2],  # Rank stability
+        [0, 0, 2],  # Crypto provenance
+        [0, 0, 2],  # Domain isolation
+        [0, 0, 2],  # Abstention-aware
+        [0, 0, 2],  # Cross-domain transfer (CDTV)
+        [0, 0, 2],  # Sector-adaptive calibration (SACP)
+    ])
 
     fig, ax = plt.subplots(figsize=(8, 7))
-
     cmap = matplotlib.colors.ListedColormap([GRAY_200, AMBER_500, EMERALD_500])
     bounds = [-0.5, 0.5, 1.5, 2.5]
     norm = matplotlib.colors.BoundaryNorm(bounds, cmap.N)
-
     ax.imshow(matrix, cmap=cmap, norm=norm, aspect="auto")
 
     ax.set_xticks(range(len(approaches)))
@@ -675,44 +526,22 @@ def fig_methodology_comparison(output_dir: Path) -> None:
     ax.set_yticks(range(len(methods)))
     ax.set_yticklabels(methods, fontsize=9)
 
-    # Cell labels
-    labels = {0: "—", 1: "partial", 2: "✓"}
+    labels_map = {0: "—", 1: "partial", 2: "✓"}
     for i in range(len(methods)):
         for j in range(len(approaches)):
-            color = WHITE if matrix[i, j] == 2 else (WHITE if matrix[i, j] == 1 else GRAY_400)
-            ax.text(
-                j,
-                i,
-                labels[matrix[i, j]],
-                ha="center",
-                va="center",
-                fontsize=10,
-                fontweight="bold",
-                color=color,
-            )
+            color = WHITE if matrix[i, j] >= 1 else GRAY_400
+            ax.text(j, i, labels_map[matrix[i, j]], ha="center", va="center",
+                    fontsize=10, fontweight="bold", color=color)
 
-    ax.set_title(
-        "Methodological Comparison — DARP vs. Standard Approaches",
-        fontsize=13,
-        fontweight="bold",
-        pad=15,
-    )
-
-    # Legend
+    ax.set_title("Methodological Comparison — DARP vs. Standard Approaches",
+                 fontsize=13, fontweight="bold", pad=15, color=SLATE)
     legend_elements = [
         mpatches.Patch(facecolor=GRAY_200, label="Absent", edgecolor=GRAY_300),
         mpatches.Patch(facecolor=AMBER_500, label="Partial"),
         mpatches.Patch(facecolor=EMERALD_500, label="Full Support"),
     ]
-    ax.legend(
-        handles=legend_elements,
-        loc="upper left",
-        bbox_to_anchor=(0, -0.08),
-        ncol=3,
-        fontsize=9,
-        frameon=False,
-    )
-
+    ax.legend(handles=legend_elements, loc="upper left",
+              bbox_to_anchor=(0, -0.08), ncol=3, fontsize=9, frameon=False)
     ax.tick_params(top=True, bottom=False, labeltop=True, labelbottom=False)
     for edge in ["top", "bottom", "left", "right"]:
         ax.spines[edge].set_visible(False)
@@ -726,106 +555,27 @@ def fig_methodology_comparison(output_dir: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Figure 8: Donut — Module Architecture Distribution
-# ---------------------------------------------------------------------------
-
-
-def fig_module_donut(output_dir: Path) -> None:
-    """Donut chart of codebase distribution by functional area."""
-    labels = [
-        "API & Parsers",
-        "ML & Statistics",
-        "Contracts & Schemas",
-        "Research Modules",
-        "Data Quality",
-        "Infrastructure",
-    ]
-    sizes = [1584, 2380, 741, 1135, 502, 69]
-    colors = [BLUE_600, EMERALD_500, VIOLET_500, CYAN_500, AMBER_500, GRAY_400]
-
-    total = sum(sizes)
-
-    fig, ax = plt.subplots(figsize=(8, 8))
-
-    wedges, _texts, _autotexts = ax.pie(
-        sizes,
-        labels=None,
-        colors=colors,
-        autopct="",
-        startangle=90,
-        pctdistance=0.82,
-        wedgeprops={
-            "width": 0.35,
-            "edgecolor": WHITE,
-            "linewidth": 2,
-        },
-    )
-
-    # Custom labels outside
-    for wedge, label, size in zip(wedges, labels, sizes, strict=False):
-        angle = (wedge.theta2 - wedge.theta1) / 2 + wedge.theta1
-        x = math.cos(math.radians(angle))
-        y = math.sin(math.radians(angle))
-        ha = "left" if x >= 0 else "right"
-        ax.annotate(
-            f"{label}\n{size:,} lines ({size / total * 100:.0f}%)",
-            xy=(0.68 * x, 0.68 * y),
-            xytext=(1.15 * x, 1.15 * y),
-            ha=ha,
-            va="center",
-            fontsize=9,
-            fontweight="medium",
-            color=GRAY_700,
-            arrowprops={"arrowstyle": "-", "color": GRAY_300, "lw": 0.8},
-        )
-
-    # Center text
-    ax.text(
-        0,
-        0.05,
-        f"{total:,}",
-        ha="center",
-        va="center",
-        fontsize=24,
-        fontweight="bold",
-        color=SLATE,
-    )
-    ax.text(
-        0,
-        -0.1,
-        "total lines",
-        ha="center",
-        va="center",
-        fontsize=10,
-        color=GRAY_400,
-    )
-
-    ax.set_title("Source Architecture Distribution", fontsize=14, fontweight="bold", y=1.02)
-    _save(fig, "module_donut", output_dir)
-
-
-# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate SOVEREIGN-OPS figures")
-    parser.add_argument("--output-dir", default="docs/figures", help="Output directory for figures")
+    parser.add_argument("--output-dir", default="figures", help="Output directory for figures")
     args = parser.parse_args()
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     generators = [
-        ("Gate progress", fig_gate_progress),
-        ("Test growth", fig_test_growth),
-        ("Source architecture", fig_source_architecture),
-        ("Methodology pipeline", fig_methodology_pipeline),
-        ("Decision envelope", fig_decision_envelope),
-        ("CI pipeline", fig_ci_pipeline),
-        ("Methodology comparison", fig_methodology_comparison),
-        ("Module donut", fig_module_donut),
+        ("DARP Architecture", fig_darp_architecture),
+        ("SACP Regime Analysis", fig_sacp_regimes),
+        ("JSD Comparison", fig_jsd_comparison),
+        ("CDTV Transfer Matrix", fig_cdtv_heatmap),
+        ("Threshold Compression", fig_threshold_compression),
+        ("SEES Pipeline", fig_sees_pipeline),
+        ("Gate Progress", fig_gate_progress),
+        ("Methodology Comparison", fig_methodology_comparison),
     ]
 
     for name, func in generators:
@@ -834,7 +584,7 @@ def main() -> None:
         print("done")
 
     print(f"\n  {len(generators)} figures saved to {output_dir}/")
-    print("  Formats: SVG (web/dashboard) + PNG (print/report)")
+    print("  Formats: PDF (publication) + PNG (web/readme)")
 
 
 if __name__ == "__main__":
