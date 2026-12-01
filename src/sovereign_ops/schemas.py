@@ -27,6 +27,8 @@ __all__ = [
     "ESA_SCHEMA",
     "EDP_SCADA_SCHEMA",
     "EDP_FAILURES_SCHEMA",
+    "FRED_MARKET_SCHEMA",
+    "CICIDS_2017_SCHEMA",
 ]
 
 
@@ -318,6 +320,145 @@ EDP_FAILURES_SCHEMA = DatasetSchema(
             dtype=ColumnDtype.STRING,
             nullable=True,
             description="Root cause classification",
+        ),
+    ),
+)
+
+
+# ---------------------------------------------------------------------------
+# FRED Market Regime Data v1 -- daily series CSV schema
+# ---------------------------------------------------------------------------
+
+FRED_MARKET_SCHEMA = DatasetSchema(
+    dataset_id="FRED-MARKET-v1",
+    file_pattern="*.csv",
+    description=(
+        "Federal Reserve Economic Data market series. Each CSV contains "
+        "daily observations with OHLCV columns for a single series."
+    ),
+    timestamp_column="Date",
+    strict_columns=False,
+    min_rows=1,
+    columns=(
+        ColumnSpec(
+            name="Date",
+            dtype=ColumnDtype.DATETIME,
+            nullable=False,
+            description="Trading day date (YYYY-MM-DD format)",
+        ),
+        ColumnSpec(
+            name="Open",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            min_value=0.0,
+            description="Opening price or rate",
+        ),
+        ColumnSpec(
+            name="High",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            min_value=0.0,
+            description="Intraday high",
+        ),
+        ColumnSpec(
+            name="Low",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            min_value=0.0,
+            description="Intraday low",
+        ),
+        ColumnSpec(
+            name="Close",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            description="Closing price or rate (may be negative for rates)",
+        ),
+        ColumnSpec(
+            name="Volume",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            min_value=0.0,
+            description="Trading volume (0 for rate indices)",
+        ),
+        ColumnSpec(
+            name="AdjClose",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            description="Adjusted close (split/dividend corrected)",
+        ),
+    ),
+)
+
+
+# ---------------------------------------------------------------------------
+# CICIDS-2017 Network Intrusion Detection -- flow CSV schema
+# ---------------------------------------------------------------------------
+
+CICIDS_2017_SCHEMA = DatasetSchema(
+    dataset_id="CICIDS-2017",
+    file_pattern="*.csv",
+    description=(
+        "Bi-directional network flow records from the CICIDS-2017 "
+        "dataset.  Each row is a flow characterised by packet counts, "
+        "byte totals, inter-arrival times, and a ground-truth label."
+    ),
+    timestamp_column="timestamp",
+    strict_columns=False,
+    min_rows=1,
+    columns=(
+        ColumnSpec(
+            name="timestamp",
+            dtype=ColumnDtype.DATETIME,
+            nullable=False,
+            description="Flow start timestamp",
+        ),
+        ColumnSpec(
+            name="flow_duration",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=False,
+            min_value=0.0,
+            description="Total flow duration in microseconds",
+        ),
+        ColumnSpec(
+            name="total_fwd_packets",
+            dtype=ColumnDtype.INT64,
+            nullable=False,
+            min_value=0,
+            description="Packets in the forward direction",
+        ),
+        ColumnSpec(
+            name="total_bwd_packets",
+            dtype=ColumnDtype.INT64,
+            nullable=False,
+            min_value=0,
+            description="Packets in the backward direction",
+        ),
+        ColumnSpec(
+            name="flow_bytes_per_s",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            min_value=0.0,
+            description="Bytes per second in the flow",
+        ),
+        ColumnSpec(
+            name="flow_packets_per_s",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            min_value=0.0,
+            description="Packets per second in the flow",
+        ),
+        ColumnSpec(
+            name="flow_iat_mean",
+            dtype=ColumnDtype.FLOAT64,
+            nullable=True,
+            min_value=0.0,
+            description="Mean inter-arrival time (microseconds)",
+        ),
+        ColumnSpec(
+            name="label",
+            dtype=ColumnDtype.STRING,
+            nullable=False,
+            description="Traffic class: BENIGN or attack type",
         ),
     ),
 )
