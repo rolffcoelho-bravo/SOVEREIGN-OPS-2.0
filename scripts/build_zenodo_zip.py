@@ -20,7 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -140,7 +140,7 @@ def build_manifest(files: list[Path]) -> dict:  # type: ignore[type-arg]
     return {
         "archive": f"sovereign-ops-2.0-v{VERSION}-zenodo.zip",
         "version": VERSION,
-        "built_at": datetime.now(timezone.utc).isoformat(),
+        "built_at": datetime.now(UTC).isoformat(),
         "file_count": len(entries),
         "total_size_bytes": sum(e["size_bytes"] for e in entries),
         "files": entries,
@@ -288,7 +288,7 @@ def main() -> None:
     print(f"Files:   {len(files)} + MANIFEST.json + REPRODUCE.md")
     print()
     print("Upload this archive to Zenodo to mint the DOI.")
-    print(f"  DOI: 10.5281/zenodo.24364518")
+    print("  DOI: 10.5281/zenodo.24364518")
 
 
 if __name__ == "__main__":
