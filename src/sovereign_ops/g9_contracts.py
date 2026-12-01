@@ -106,6 +106,17 @@ class CDTVConfig(Contract):
         le=1.0,
         description="Maximum relative difference in conformal thresholds.",
     )
+    enable_spectral_normalization: bool = Field(
+        default=True,
+        description=(
+            "Enable Domain-Adaptive Spectral Normalization (DASN). "
+            "When True and spectral/conformal statistics are available, "
+            "conformal thresholds are normalised by the combined "
+            "spectral-conformal scale factor before comparison, "
+            "accounting for domain-specific noise floors induced "
+            "by the Airy wavelet (GMW β=3, γ=3) decomposition."
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -250,6 +261,20 @@ class DecisionBoundaryComparison(Contract):
     If the methodology's conformal scoring is domain-agnostic,
     thresholds calibrated independently should converge within
     a tolerance band.
+
+    When Domain-Adaptive Spectral Normalization (DASN) is enabled,
+    raw thresholds are normalised by the combined spectral-conformal
+    scale factor before comparison.  The Airy wavelet (GMW β=3, γ=3)
+    spectral divergence variance captures each domain's characteristic
+    noise floor, while the conformal score variance captures calibration
+    uncertainty.  Normalising by their sum ensures that the convergence
+    test is independent of the domain's inherent noise level.
+
+    DASN formula::
+
+        NF_i  = σ_conformal_i + σ_spectral_i + ε
+        θ̃_i   = (θ_i − μ_conformal_i) / NF_i
+        Δ_rel = |θ̃_a − θ̃_b| / max(|θ̃_a|, |θ̃_b|, 1)
     """
 
     threshold_a: NonNegFiniteFloat
@@ -263,6 +288,32 @@ class DecisionBoundaryComparison(Contract):
     significance_level_b: FiniteFloat
     n_calibration_a: PositiveInt
     n_calibration_b: PositiveInt
+
+    # --- Domain-Adaptive Spectral Normalization (DASN) fields ---
+    spectral_normalization_applied: bool = Field(
+        default=False,
+        description=(
+            "True when DASN was applied — thresholds were normalised "
+            "by the spectral-conformal scale factor before comparison."
+        ),
+    )
+    normalization_factor_a: NonNegFiniteFloat = Field(
+        default=0.0,
+        description="Spectral-conformal scale factor NF for domain A (0 if DASN not applied).",
+    )
+    normalization_factor_b: NonNegFiniteFloat = Field(
+        default=0.0,
+        description="Spectral-conformal scale factor NF for domain B (0 if DASN not applied).",
+    )
+    normalized_threshold_a: FiniteFloat = Field(
+        default=0.0,
+        description="DASN-normalised threshold for domain A (0 if DASN not applied).",
+    )
+    normalized_threshold_b: FiniteFloat = Field(
+        default=0.0,
+        description="DASN-normalised threshold for domain B (0 if DASN not applied).",
+    )
+
     result_sha256: SHA256
 
 

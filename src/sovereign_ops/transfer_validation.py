@@ -379,16 +379,88 @@ def test_decision_boundary(
     n_calibration_a: int,
     n_calibration_b: int,
     convergence_tolerance: float = 0.15,
+    # Domain-Adaptive Spectral Normalization (DASN) parameters.
+    # When all four are provided, thresholds are normalised by the
+    # combined spectral-conformal scale factor before comparison,
+    # accounting for domain-specific noise floors from the Airy
+    # wavelet (GMW β=3, γ=3) decomposition.
+    mean_spectral_divergence_a: float | None = None,
+    mean_spectral_divergence_b: float | None = None,
+    std_spectral_divergence_a: float | None = None,
+    std_spectral_divergence_b: float | None = None,
+    mean_conformal_score_a: float | None = None,
+    mean_conformal_score_b: float | None = None,
+    std_conformal_score_a: float | None = None,
+    std_conformal_score_b: float | None = None,
 ) -> DecisionBoundaryComparison:
-    """Compare conformal calibration thresholds."""
-    abs_diff = abs(threshold_a - threshold_b)
-    denom = max(abs(threshold_a), abs(threshold_b), 1e-10)
-    rel_diff = abs_diff / denom
+    """Compare conformal calibration thresholds.
+
+    When spectral and conformal statistics are provided for both domains,
+    applies **Domain-Adaptive Spectral Normalization (DASN)**:
+
+    1. Compute the spectral-conformal scale factor per domain:
+       ``NF_i = σ_conformal_i + σ_spectral_i + ε``
+    2. Normalise each threshold by its domain's calibration landscape:
+       ``θ̃_i = (θ_i − μ_conformal_i) / NF_i``
+    3. Compare normalised thresholds:
+       ``Δ_rel = |θ̃_a − θ̃_b| / max(|θ̃_a|, |θ̃_b|, 1)``
+
+    This ensures that domains with higher noise floors (e.g. financial
+    markets with volatile Airy wavelet spectral energy) are compared
+    on a structurally equivalent basis.
+
+    When statistics are not provided, falls back to raw threshold
+    comparison (backward compatible).
+    """
+    _EPS = 1e-10
+
+    # Determine whether DASN can be applied
+    dasn_params = (
+        mean_spectral_divergence_a,
+        mean_spectral_divergence_b,
+        std_spectral_divergence_a,
+        std_spectral_divergence_b,
+        mean_conformal_score_a,
+        mean_conformal_score_b,
+        std_conformal_score_a,
+        std_conformal_score_b,
+    )
+    dasn_available = all(p is not None for p in dasn_params)
+
+    # Guard: DASN requires non-degenerate scale in both domains
+    if dasn_available:
+        nf_a = std_conformal_score_a + std_spectral_divergence_a + _EPS  # type: ignore[operator]
+        nf_b = std_conformal_score_b + std_spectral_divergence_b + _EPS  # type: ignore[operator]
+        # Only apply if both normalisation factors are meaningful
+        dasn_applicable = nf_a > 2 * _EPS and nf_b > 2 * _EPS
+    else:
+        nf_a = 0.0
+        nf_b = 0.0
+        dasn_applicable = False
+
+    if dasn_applicable:
+        # Domain-Adaptive Spectral Normalization
+        # θ̃_i = (θ_i − μ_conformal_i) / NF_i
+        norm_a = (threshold_a - mean_conformal_score_a) / nf_a  # type: ignore[operator]
+        norm_b = (threshold_b - mean_conformal_score_b) / nf_b  # type: ignore[operator]
+
+        abs_diff = abs(norm_a - norm_b)
+        denom = max(abs(norm_a), abs(norm_b), 1.0)
+        rel_diff = abs_diff / denom
+    else:
+        # Fallback: raw threshold comparison (backward compatible)
+        norm_a = 0.0
+        norm_b = 0.0
+        nf_a = 0.0
+        nf_b = 0.0
+        abs_diff = abs(threshold_a - threshold_b)
+        denom = max(abs(threshold_a), abs(threshold_b), _EPS)
+        rel_diff = abs_diff / denom
 
     converged = rel_diff <= convergence_tolerance
 
     result_sha = _sha(
-        f"{threshold_a}:{threshold_b}:{rel_diff}:{converged}".encode(),
+        f"{threshold_a}:{threshold_b}:{rel_diff}:{converged}:{dasn_applicable}".encode(),
     )
 
     return DecisionBoundaryComparison(
@@ -401,6 +473,11 @@ def test_decision_boundary(
         significance_level_b=round(significance_level_b, 10),
         n_calibration_a=n_calibration_a,
         n_calibration_b=n_calibration_b,
+        spectral_normalization_applied=dasn_applicable,
+        normalization_factor_a=round(max(nf_a, 0.0), 10),
+        normalization_factor_b=round(max(nf_b, 0.0), 10),
+        normalized_threshold_a=round(norm_a, 10),
+        normalized_threshold_b=round(norm_b, 10),
         result_sha256=result_sha,
     )
 
@@ -579,7 +656,22 @@ def run_cdtv_pipeline(
         stability_tolerance=config.regime_stability_tolerance,
     )
 
-    # Pillar 4: Decision Boundary Stability
+    # Pillar 4: Decision Boundary Stability (with optional DASN)
+    _dasn_kwargs: dict[str, float] = {}
+    if config.enable_spectral_normalization:
+        # Domain-Adaptive Spectral Normalization (DASN) — pass
+        # calibration landscape stats so thresholds are compared on a
+        # structurally equivalent basis across domains.
+        _dasn_kwargs = {
+            "mean_spectral_divergence_a": profile_a.mean_spectral_divergence,
+            "mean_spectral_divergence_b": profile_b.mean_spectral_divergence,
+            "std_spectral_divergence_a": profile_a.std_spectral_divergence,
+            "std_spectral_divergence_b": profile_b.std_spectral_divergence,
+            "mean_conformal_score_a": profile_a.mean_conformal_score,
+            "mean_conformal_score_b": profile_b.mean_conformal_score,
+            "std_conformal_score_a": profile_a.std_conformal_score,
+            "std_conformal_score_b": profile_b.std_conformal_score,
+        }
     bnd = test_decision_boundary(
         threshold_a=threshold_a,
         threshold_b=threshold_b,
@@ -588,6 +680,7 @@ def run_cdtv_pipeline(
         n_calibration_a=n_calibration_a,
         n_calibration_b=n_calibration_b,
         convergence_tolerance=config.boundary_convergence_tolerance,
+        **_dasn_kwargs,
     )
 
     # Pillar 5: Provenance Chain Completeness
