@@ -205,9 +205,7 @@ def _compute_realized_volatility(
             result.append(None)
             continue
         window_vals: list[float] = [
-            v
-            for j in range(i - window + 1, i + 1)
-            if (v := log_returns[j]) is not None
+            v for j in range(i - window + 1, i + 1) if (v := log_returns[j]) is not None
         ]
         if len(window_vals) < window // 2:
             result.append(None)
