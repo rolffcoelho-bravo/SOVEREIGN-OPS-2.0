@@ -1,0 +1,116 @@
+# DARP Pipeline Configuration: Defense Sector
+# Domain: CICIDS-2017 Network Intrusion Detection
+# Sector: Cybersecurity / network threat detection
+#
+# Operational context: High-throughput network flow data with extreme
+# class imbalance (benign >> malicious).  False negatives are critical
+# (missed intrusions).  False positives are expensive (analyst fatigue).
+# Attack campaigns create distinct temporal regimes: reconnaissance,
+# exploitation, lateral movement, exfiltration.
+
+[domain]
+dataset_id = "CICIDS-2017"
+sector = "defense"
+doi = "10.1007/978-3-319-98989-1_9"
+license = "CC-BY-4.0"
+version = "2017"
+
+[domain.assets]
+capture_days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+source = "Canadian Institute for Cybersecurity, University of New Brunswick"
+attack_types = [
+    "BENIGN",
+    "FTP-Patator",
+    "SSH-Patator",
+    "DoS slowloris",
+    "DoS Slowhttptest",
+    "DoS Hulk",
+    "DoS GoldenEye",
+    "Heartbleed",
+    "Web Attack - Brute Force",
+    "Web Attack - XSS",
+    "Web Attack - SQL Injection",
+    "Infiltration",
+    "Bot",
+    "PortScan",
+    "DDoS",
+]
+
+[spectral]
+wavelet_beta = 3.0
+wavelet_gamma = 3.0
+n_scales = 32
+jsd_reference_window = 5000
+renyi_alpha_grid = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0]
+entropy_bins = 128
+
+[spectral.rationale]
+jsd_reference_window = "5000 flows: network data is high-frequency, needs large baseline"
+entropy_bins = "128 bins: network features span wide value ranges"
+n_scales = "32 scales: captures both fast scans and slow infiltrations"
+
+[decision]
+min_coverage = 0.90
+min_f1 = 0.70
+alert_confidence = 0.92
+investigate_confidence = 0.60
+max_missing_fraction = 0.05
+abstention_rate_ceiling = 0.30
+conformal_significance = 0.03
+
+[decision.rationale]
+min_coverage = "90% coverage required: gaps in network monitoring are unacceptable"
+min_f1 = "High F1: both precision and recall matter in threat detection"
+alert_confidence = "92% confidence: threat alerts trigger incident response procedures"
+investigate_confidence = "60%: suspicious flows warrant SOC analyst review"
+max_missing_fraction = "5% tolerance: packet capture should be near-complete"
+abstention_rate_ceiling = "30%: security operations cannot afford high abstention"
+conformal_significance = "3%: tighter than default for security-critical applications"
+
+[asrd]
+cusum_drift = 0.4
+cusum_threshold = 4.5
+regime_min_cluster_size = 25
+
+[asrd.rationale]
+cusum_drift = "Moderate drift: distinguishes attack campaigns from traffic fluctuation"
+cusum_threshold = "High threshold: prevents alerts during normal traffic spikes"
+regime_min_cluster_size = "25 flows minimum to establish an attack campaign pattern"
+
+[asrd.regime_semantics]
+normal = "Baseline network activity -- no threat indicators"
+reconnaissance = "Port scanning, service enumeration -- low-intensity probing"
+exploitation = "Active attack -- brute force, DoS, web attacks"
+lateral_movement = "Infiltration, bot activity -- established foothold"
+exfiltration = "Data exfiltration patterns -- outbound anomalies"
+
+[signals.primary]
+names = [
+    "flow_bytes_per_s",
+    "flow_packets_per_s",
+    "flow_duration",
+    "flow_iat_mean",
+    "fwd_packets",
+    "bwd_packets",
+]
+
+[signals.derived]
+names = ["packet_ratio", "flow_intensity", "iat_cv"]
+packet_ratio = "fwd_packets / max(bwd_packets, 1) -- asymmetry indicator"
+flow_intensity = "flow_bytes_per_s * flow_duration -- total transfer volume"
+iat_cv = "flow_iat_std / max(flow_iat_mean, 1e-6) -- burstiness coefficient"
+
+[signals.threat_indicators]
+syn_flood = "High fwd_packets with zero bwd_packets and short duration"
+slowloris = "Long flow_duration with very low flow_packets_per_s"
+port_scan = "Many short flows to sequential destination ports"
+brute_force = "Repeated flows to same destination port with similar size"
+
+[evaluation]
+chronological_splits = 5
+calibration_fraction = 0.15
+test_fraction = 0.20
+detectors = ["IsolationForest", "ZScore", "LOF"]
+
+[evaluation.rationale]
+detectors = "All three detectors: network traffic has diverse anomaly profiles"

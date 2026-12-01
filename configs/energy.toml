@@ -1,0 +1,70 @@
+# DARP Pipeline Configuration: Energy Sector
+# Domain: EDP Wind Turbine SCADA v2
+# Sector: Renewable energy -- wind turbine predictive maintenance
+#
+# Operational context: 10-minute SCADA intervals with high noise from
+# turbulent wind conditions.  False negatives are costly (undetected
+# bearing failures cause cascading damage).  Seasonal wind patterns
+# create expected regime variability.
+
+[domain]
+dataset_id = "EDP-SCADA-v2"
+sector = "energy"
+doi = "10.17632/zjxjnjp3xs.2"
+license = "CC-BY-4.0"
+version = "2"
+
+[domain.assets]
+turbines = ["T01", "T06", "T07", "T11"]
+scada_interval_minutes = 10
+failure_log = true
+meteorological_mast = true
+
+[spectral]
+wavelet_beta = 3.0
+wavelet_gamma = 3.0
+n_scales = 48
+jsd_reference_window = 720
+renyi_alpha_grid = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0]
+entropy_bins = 64
+
+[spectral.rationale]
+n_scales = "Moderate resolution balances wind variability and fault signatures"
+jsd_reference_window = "720 observations = 5 days of 10-min intervals"
+
+[decision]
+min_coverage = 0.80
+min_f1 = 0.60
+alert_confidence = 0.85
+investigate_confidence = 0.50
+max_missing_fraction = 0.10
+abstention_rate_ceiling = 0.40
+conformal_significance = 0.05
+
+[decision.rationale]
+alert_confidence = "Balanced: missed faults are expensive but inspections are routine"
+max_missing_fraction = "10% tolerance: SCADA dropouts common during storms"
+
+[asrd]
+cusum_drift = 0.5
+cusum_threshold = 4.0
+regime_min_cluster_size = 15
+
+[asrd.rationale]
+cusum_drift = "Moderate drift captures seasonal wind regime transitions"
+regime_min_cluster_size = "15 observations = 2.5 hours of SCADA data"
+
+[signals.primary]
+names = ["active_power", "wind_speed", "nacelle_temp", "rotor_speed"]
+
+[signals.derived]
+names = ["power_curve_residual", "thermal_delta", "capacity_factor"]
+power_curve_residual = "actual_power - theoretical_power(wind_speed)"
+thermal_delta = "nacelle_temp - ambient_temp"
+capacity_factor = "actual_power / rated_power"
+
+[evaluation]
+chronological_splits = 5
+calibration_fraction = 0.15
+test_fraction = 0.20
+detectors = ["IsolationForest", "ZScore", "LOF"]

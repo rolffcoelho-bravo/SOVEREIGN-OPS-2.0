@@ -62,8 +62,21 @@ SHA256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 Fraction = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 """A real number in [0, 1], used for proportions like missing-data fractions."""
 
-DatasetId = Literal["ESA-AD-v2", "EDP-SCADA-v2"]
-"""Registered dataset identifiers.  Adding a new domain requires a new literal."""
+DatasetId = Literal[
+    "ESA-AD-v2",
+    "EDP-SCADA-v2",
+    "FRED-MARKET-v1",
+    "CICIDS-2017",
+]
+"""Registered dataset identifiers.  Adding a new domain requires a new literal.
+
+Domains
+-------
+- ``ESA-AD-v2``      : ESA Spacecraft Anomaly Dataset v2 (Aerospace)
+- ``EDP-SCADA-v2``   : EDP Wind Turbine SCADA v2 (Energy)
+- ``FRED-MARKET-v1`` : Federal Reserve Economic Data market series (Financial)
+- ``CICIDS-2017``    : Canadian Institute for Cybersecurity IDS 2017 (Defense)
+"""
 
 
 # ---------------------------------------------------------------------------
@@ -147,16 +160,18 @@ class AcquisitionManifest(Contract):
     schema_version: Literal["1"] = "1"
     dataset_id: DatasetId
     doi: Identifier
-    version: Literal["2"]
+    version: Identifier
     license_id: Identifier
     rights_review_reference: Identifier
     files: Annotated[tuple[AcquiredFile, ...], Field(min_length=1)]
 
     @model_validator(mode="after")
     def validate_identity(self) -> Self:
-        expected = {
+        expected: dict[str, str] = {
             "ESA-AD-v2": "10.5281/zenodo.15237121",
             "EDP-SCADA-v2": "10.17632/zjxjnjp3xs.2",
+            "FRED-MARKET-v1": "fred.stlouisfed.org/series",
+            "CICIDS-2017": "10.1007/978-3-319-98989-1_9",
         }
         if self.doi != expected[self.dataset_id]:
             raise ValueError("DOI does not match the registered dataset version")

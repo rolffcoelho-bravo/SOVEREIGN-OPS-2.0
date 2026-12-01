@@ -1,0 +1,71 @@
+# DARP Pipeline Configuration: Aerospace Sector
+# Domain: ESA Spacecraft Anomaly Dataset v2
+# Sector: Spacecraft housekeeping telemetry -- thermal, power, attitude control
+#
+# Operational context: Mission-critical systems where false positives
+# trigger expensive anomaly investigations.  Abstention is preferred
+# over uncertain alerts.  Eclipse transitions and station-keeping
+# manoeuvres create expected regime changes.
+
+[domain]
+dataset_id = "ESA-AD-v2"
+sector = "aerospace"
+doi = "10.5281/zenodo.15237121"
+license = "CC-BY-3.0-IGO"
+version = "2"
+
+[domain.assets]
+missions = ["M1", "M2", "M3"]
+subsystems = ["thermal", "power", "attitude"]
+sampling_rate_hz = 1.0
+expected_duration_days = 365
+
+[spectral]
+wavelet_beta = 3.0
+wavelet_gamma = 3.0
+n_scales = 64
+jsd_reference_window = 1000
+renyi_alpha_grid = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0]
+entropy_bins = 64
+
+[spectral.rationale]
+n_scales = "Higher resolution needed for multi-frequency spacecraft dynamics"
+jsd_reference_window = "Long baseline captures seasonal orbital patterns"
+
+[decision]
+min_coverage = 0.85
+min_f1 = 0.65
+alert_confidence = 0.90
+investigate_confidence = 0.55
+max_missing_fraction = 0.05
+abstention_rate_ceiling = 0.40
+conformal_significance = 0.05
+
+[decision.rationale]
+alert_confidence = "High threshold: false alerts cost 10+ engineer-hours per investigation"
+max_missing_fraction = "Low tolerance: telemetry gaps may indicate communication loss"
+min_coverage = "Spacecraft subsystems require high observation coverage"
+
+[asrd]
+cusum_drift = 0.3
+cusum_threshold = 5.0
+regime_min_cluster_size = 20
+
+[asrd.rationale]
+cusum_drift = "Conservative drift: eclipse transitions are known regime boundaries"
+cusum_threshold = "High threshold prevents regime-change alerts during manoeuvres"
+
+[signals.primary]
+names = ["temperature", "voltage", "current", "wheel_speed"]
+
+[signals.derived]
+names = ["thermal_gradient", "power_ratio", "attitude_residual"]
+thermal_gradient = "diff(temperature) over sliding window"
+power_ratio = "voltage * current / rated_power"
+attitude_residual = "measured_angle - commanded_angle"
+
+[evaluation]
+chronological_splits = 5
+calibration_fraction = 0.15
+test_fraction = 0.20
+detectors = ["IsolationForest", "ZScore", "LOF"]

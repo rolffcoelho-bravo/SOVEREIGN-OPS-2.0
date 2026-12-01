@@ -1,0 +1,92 @@
+# DARP Pipeline Configuration: Financial Sector
+# Domain: FRED Market Regime Detection v1
+# Sector: Macroeconomic regime detection and market surveillance
+#
+# Operational context: Daily market data with structural breaks driven
+# by monetary policy shifts, liquidity crises, and geopolitical events.
+# The pipeline detects regime transitions (bull/bear, low-vol/crisis,
+# tightening/easing) rather than individual trade anomalies.
+# Weekend/holiday gaps are structurally expected.
+
+[domain]
+dataset_id = "FRED-MARKET-v1"
+sector = "financial"
+doi = "fred.stlouisfed.org/series"
+license = "public-domain"
+version = "1"
+
+[domain.assets]
+series = ["SP500", "VIXCLS", "DFF", "DGS10"]
+frequency = "daily"
+source = "Federal Reserve Bank of St. Louis"
+coverage_start = "2000-01-01"
+
+[domain.assets.descriptions]
+SP500 = "S&P 500 Index -- broad US equity market"
+VIXCLS = "CBOE Volatility Index -- implied equity volatility"
+DFF = "Effective Federal Funds Rate -- overnight interbank rate"
+DGS10 = "10-Year Treasury Constant Maturity Rate -- term structure anchor"
+
+[spectral]
+wavelet_beta = 3.0
+wavelet_gamma = 3.0
+n_scales = 32
+jsd_reference_window = 252
+renyi_alpha_grid = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0]
+entropy_bins = 32
+
+[spectral.rationale]
+n_scales = "32 scales sufficient for daily frequency with ~252 trading days/year"
+jsd_reference_window = "252 trading days = 1 calendar year reference baseline"
+entropy_bins = "Lower bins: financial returns have heavy tails, too many bins overfit"
+
+[decision]
+min_coverage = 0.75
+min_f1 = 0.55
+alert_confidence = 0.80
+investigate_confidence = 0.45
+max_missing_fraction = 0.15
+abstention_rate_ceiling = 0.50
+conformal_significance = 0.05
+
+[decision.rationale]
+min_coverage = "Lower coverage acceptable: weekends and holidays create structural gaps"
+alert_confidence = "Lower threshold than aerospace: regime shifts are gradual, not binary"
+max_missing_fraction = "15% tolerance: market holidays, early closes, data vendor gaps"
+abstention_rate_ceiling = "50% ceiling: financial data is inherently noisier than physical"
+min_f1 = "Lower F1: regime transitions have fuzzy boundaries by nature"
+
+[asrd]
+cusum_drift = 0.8
+cusum_threshold = 3.5
+regime_min_cluster_size = 10
+
+[asrd.rationale]
+cusum_drift = "Higher drift: market volatility fluctuates more than physical systems"
+cusum_threshold = "Lower threshold: early detection of regime shifts is more valuable"
+regime_min_cluster_size = "10 trading days = 2 calendar weeks minimum regime"
+
+[signals.primary]
+names = ["close", "volume", "vix", "fed_funds_rate", "treasury_10y"]
+
+[signals.derived]
+names = ["log_return", "realized_volatility", "volume_ratio", "yield_spread"]
+log_return = "ln(close_t / close_{t-1})"
+realized_volatility = "std(log_return, window=20) * sqrt(252)"
+volume_ratio = "volume_t / sma(volume, 20)"
+yield_spread = "treasury_10y - fed_funds_rate"
+
+[signals.regime_indicators]
+names = ["vix_regime", "rate_regime", "spread_regime"]
+vix_regime = "VIX < 15: calm | 15-25: normal | 25-35: elevated | >35: crisis"
+rate_regime = "Based on CUSUM detection of federal funds rate inflection points"
+spread_regime = "Yield curve inversion (spread < 0) is a recession indicator"
+
+[evaluation]
+chronological_splits = 5
+calibration_fraction = 0.15
+test_fraction = 0.20
+detectors = ["IsolationForest", "ZScore"]
+
+[evaluation.rationale]
+detectors = "LOF excluded: market returns violate local density assumptions"
