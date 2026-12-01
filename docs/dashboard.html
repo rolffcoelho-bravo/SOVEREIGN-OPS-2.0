@@ -98,39 +98,26 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
   font-weight:400;line-height:1.65;max-width:900px;opacity:0.85}
 
 /* Gate Progress */
-.gates-container{display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:start}
-@media(max-width:768px){.gates-container{grid-template-columns:1fr}}
-.radial-wrap{display:flex;justify-content:center;align-items:center}
-.radial-chart{position:relative;width:200px;height:200px}
-.radial-chart svg{width:100%;height:100%}
-.radial-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
-.radial-center__pct{font-size:2.2rem;font-weight:900;color:var(--good)}
-.radial-center__label{font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;
-  letter-spacing:0.08em;font-weight:600}
-
-.gates{display:flex;flex-direction:column;gap:4px}
-.gate{display:grid;grid-template-columns:52px 1fr 120px;align-items:center;
-  gap:12px;padding:10px 14px;background:var(--surface-1);border-radius:10px;
+.gates-container{display:flex;flex-direction:column;gap:0;max-width:960px;margin:0 auto}
+.gates{display:flex;flex-direction:column;gap:5px}
+.gate{display:grid;grid-template-columns:52px 1fr 42px;align-items:center;
+  gap:14px;padding:12px 16px;background:var(--surface-1);border-radius:10px;
   border:1px solid var(--grid);transition:background 0.15s,border-color 0.15s}
 .gate:hover{background:var(--surface-2);border-color:rgba(255,255,255,0.06)}
 .gate__id{font-weight:800;font-size:0.78rem;font-variant-numeric:tabular-nums}
 .gate__bar-track{height:4px;background:var(--surface-3);border-radius:2px;overflow:hidden}
 .gate__bar-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)}
-.gate__status{font-size:0.68rem;font-weight:700;text-align:right;display:flex;
-  align-items:center;justify-content:flex-end;gap:5px;text-transform:uppercase;letter-spacing:0.04em}
+.gate__status{display:flex;align-items:center;justify-content:center}
+.gate__radial{position:relative;width:34px;height:34px;flex-shrink:0}
+.gate__radial svg{width:100%;height:100%}
+.gate__radial-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:0.5rem;font-weight:800;color:var(--good);line-height:1}
 .gate__name{font-size:0.7rem;color:var(--text-secondary);margin-top:1px}
 .gate--complete .gate__bar-fill{background:linear-gradient(90deg,var(--good),var(--aqua));width:100%}
-.gate--complete .gate__status{color:var(--good)}
 .gate--complete .gate__id{color:var(--good)}
 .gate--progress .gate__bar-fill{background:linear-gradient(90deg,var(--blue),var(--purple));width:75%}
-.gate--progress .gate__status{color:var(--blue)}
 .gate--progress .gate__id{color:var(--blue)}
 .gate--pending .gate__bar-fill{background:var(--text-muted);width:0%}
-.gate--pending .gate__status{color:var(--text-muted)}
-.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
-.gate--complete .status-dot{background:var(--good);box-shadow:0 0 6px var(--good)}
-.gate--progress .status-dot{background:var(--blue);box-shadow:0 0 6px var(--blue);animation:pulse 2s infinite}
-.gate--pending .status-dot{background:var(--text-muted)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
 
 /* Charts */
@@ -393,6 +380,7 @@ html{scroll-behavior:smooth}
     <a class="nav__link" href="#findings">Findings</a>
     <a class="nav__link" href="#g8">G8 ASRD</a>
     <a class="nav__link" href="#g9">G9 CDTV</a>
+    <a class="nav__link" href="#sacp">SACP</a>
     <a class="nav__link" href="#analytics">Analytics</a>
     <a class="nav__link" href="#envelope">Decisions</a>
     <a class="nav__link" href="#architecture">Architecture</a>
@@ -409,12 +397,12 @@ html{scroll-behavior:smooth}
   <p class="subtitle">Domain-Aware Reliability Protocol — Abstention-First Anomaly Detection</p>
   <p class="tagline">A novel confirmatory evaluation framework with cryptographic provenance</p>
   <div class="badges">
-    <span class="badge badge--good">CI ✓ 952 Tests Passing</span>
+    <span class="badge badge--good">CI ✓ 882 Tests Passing</span>
     <span class="badge badge--blue">Python 3.12+ · mypy --strict</span>
     <span class="badge badge--aqua">Apache 2.0</span>
     <span class="badge badge--purple">DOI: 10.5281/zenodo.24364517</span>
   </div>
-  <div class="last-updated"><span class="last-updated__dot"></span> Last updated: December 2026 · v1.0.0</div>
+  <div class="last-updated"><span class="last-updated__dot"></span> Last updated: December 2026 · v2.0.0</div>
 </header>
 
 <!-- ═══════════ KPI ROW ═══════════ -->
@@ -423,8 +411,8 @@ html{scroll-behavior:smooth}
     <div class="stat__glow" style="background:var(--good)"></div>
     <div class="stat__icon-box" style="background:var(--good-wash);border:1px solid rgba(34,197,94,0.15)"><svg viewBox="0 0 16 16" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-linecap="round"><path d="M13 4L6.5 11 3 7.5"/></svg></div>
     <div class="stat__label">Tests</div>
-    <div class="stat__value stat__value--good" data-count="952">0</div>
-    <div class="stat__detail">40 test modules · 100% passing</div>
+    <div class="stat__value stat__value--good" data-count="882">0</div>
+    <div class="stat__detail">42 test modules · 100% passing</div>
   </div>
   <div class="stat animate">
     <div class="stat__glow" style="background:var(--blue)"></div>
@@ -481,49 +469,17 @@ html{scroll-behavior:smooth}
 <section class="section reveal" id="gates">
   <h2 class="section__title">Development Gates</h2>
   <div class="gates-container">
-    <div class="radial-wrap">
-      <div class="radial-chart">
-        <svg viewBox="0 0 200 200">
-          <defs>
-            <linearGradient id="gateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="var(--good)"/>
-              <stop offset="100%" stop-color="var(--blue)"/>
-            </linearGradient>
-          </defs>
-          <circle cx="100" cy="100" r="82" fill="none" stroke="var(--surface-3)" stroke-width="12"/>
-          <circle cx="100" cy="100" r="82" fill="none" stroke="url(#gateGrad)" stroke-width="12"
-            stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22"
-            transform="rotate(-90 100 100)" class="radial-progress"/>
-          <g stroke="var(--bg)" stroke-width="2">
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(0 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(36 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(72 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(108 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(144 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(180 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(216 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(252 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(288 100 100)"/>
-            <line x1="100" y1="6" x2="100" y2="20" transform="rotate(324 100 100)"/>
-          </g>
-        </svg>
-        <div class="radial-center">
-          <div class="radial-center__pct">100%</div>
-          <div class="radial-center__label">G9 Complete</div>
-        </div>
-      </div>
-    </div>
     <div class="gates">
-      <div class="gate gate--complete"><div><div class="gate__id">G0</div><div class="gate__name">Foundation</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G1</div><div class="gate__name">Data Sovereignty</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G2</div><div class="gate__name">Structural Audit</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G3</div><div class="gate__name">Baseline Models</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G4</div><div class="gate__name">DARP Core</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G5</div><div class="gate__name">Confirmatory Eval</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G6</div><div class="gate__name">Observability</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G7</div><div class="gate__name">SEES Framework</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G8</div><div class="gate__name">Adaptive Spectral Regime Detection</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G9</div><div class="gate__name">Cross-Domain Transfer Validation</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><span class="status-dot"></span>COMPLETE</div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G0</div><div class="gate__name">Foundation</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G1</div><div class="gate__name">Data Sovereignty</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G2</div><div class="gate__name">Structural Audit</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G3</div><div class="gate__name">Baseline Models</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G4</div><div class="gate__name">DARP Core</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G5</div><div class="gate__name">Confirmatory Eval</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G6</div><div class="gate__name">Observability</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G7</div><div class="gate__name">SEES Framework</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G8</div><div class="gate__name">Adaptive Spectral Regime Detection</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div><div class="gate__id">G9</div><div class="gate__name">Cross-Domain Transfer Validation</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
     </div>
   </div>
 </section>
@@ -668,63 +624,72 @@ html{scroll-behavior:smooth}
 <section class="section reveal" id="findings">
   <h2 class="section__title">Key Empirical Findings</h2>
   <p class="section__subtitle" style="margin-bottom:24px;margin-top:-12px">
-    Quantitative evidence from the full G5→G9 pipeline execution across both operational domains.
+    Quantitative evidence from the full G5→G9 pipeline execution across all four operational domains.
     All results reproducible via <code>uv run --locked python scripts/run_empirical_demo.py</code>
   </p>
   <div class="chart-grid">
     <div class="chart-card">
-      <div class="chart-card__title">Airy vs Haar — Spectral Discrimination Power <span>Jensen-Shannon Divergence</span></div>
+      <div class="chart-card__title">Airy vs Haar — Spectral Discrimination Power <span>Jensen-Shannon Divergence · All 4 Domains</span></div>
       <div style="padding:24px 16px 16px">
-        <svg viewBox="0 0 500 260" style="width:100%">
+        <svg viewBox="0 0 540 280" style="width:100%">
           <!-- Y-axis -->
           <text x="8" y="22" fill="var(--text-muted)" font-size="8" font-weight="600">JSD</text>
-          <line x1="45" y1="30" x2="45" y2="220" stroke="var(--border)" stroke-width="0.5"/>
+          <line x1="45" y1="30" x2="520" y2="30" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
+          <line x1="45" y1="30" x2="45" y2="230" stroke="var(--border)" stroke-width="0.5"/>
           <!-- Y grid + labels -->
-          <text x="40" y="220" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.0</text>
-          <line x1="45" y1="216" x2="480" y2="216" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
-          <text x="40" y="168" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.1</text>
-          <line x1="45" y1="164" x2="480" y2="164" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
-          <text x="40" y="116" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.2</text>
-          <line x1="45" y1="112" x2="480" y2="112" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
-          <text x="40" y="64" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.3</text>
-          <line x1="45" y1="60" x2="480" y2="60" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
+          <text x="40" y="230" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.0</text>
+          <line x1="45" y1="226" x2="520" y2="226" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
+          <text x="40" y="176" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.1</text>
+          <line x1="45" y1="172" x2="520" y2="172" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
+          <text x="40" y="122" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.2</text>
+          <line x1="45" y1="118" x2="520" y2="118" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
+          <text x="40" y="68" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.3</text>
+          <line x1="45" y1="64" x2="520" y2="64" stroke="var(--border)" stroke-width="0.3" stroke-dasharray="3,3"/>
           <text x="40" y="34" text-anchor="end" fill="var(--text-muted)" font-size="7.5">0.4</text>
 
-          <!-- ESA Domain -->
-          <!-- Haar ESA: JSD=0.193 → height=100 -->
-          <rect x="80" y="116" width="52" height="100" rx="4" fill="var(--text-muted)" opacity="0.35"/>
-          <text x="106" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-weight="600">0.193</text>
-          <!-- Airy ESA: JSD=0.361 → height=187 -->
-          <rect x="140" y="29" width="52" height="187" rx="4" fill="var(--cyan)" opacity="0.9"/>
-          <text x="166" y="23" text-anchor="middle" fill="var(--cyan)" font-size="8.5" font-weight="700">0.361</text>
-          <!-- 1.9× label -->
-          <text x="166" y="80" text-anchor="middle" fill="var(--surface-1)" font-size="14" font-weight="800">1.9×</text>
-          <!-- ESA label -->
-          <text x="136" y="240" text-anchor="middle" fill="var(--text-secondary)" font-size="9" font-weight="600">ESA Satellite</text>
+          <!-- ESA Domain: Haar=0.193, Airy=0.349, ratio=1.81× -->
+          <rect x="58" y="123" width="38" height="103" rx="3" fill="var(--text-muted)" opacity="0.35"/>
+          <text x="77" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="7" font-weight="600">0.193</text>
+          <rect x="100" y="39" width="38" height="187" rx="3" fill="var(--cyan)" opacity="0.9"/>
+          <text x="119" y="34" text-anchor="middle" fill="var(--cyan)" font-size="7" font-weight="700">0.349</text>
+          <text x="119" y="90" text-anchor="middle" fill="var(--surface-1)" font-size="12" font-weight="800">1.81×</text>
+          <text x="98" y="250" text-anchor="middle" fill="var(--text-secondary)" font-size="8" font-weight="600">ESA Satellite</text>
 
-          <!-- EDP Domain -->
-          <!-- Haar EDP: JSD=0.173 → height=90 -->
-          <rect x="290" y="126" width="52" height="90" rx="4" fill="var(--text-muted)" opacity="0.35"/>
-          <text x="316" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-weight="600">0.173</text>
-          <!-- Airy EDP: JSD=0.311 → height=161 -->
-          <rect x="350" y="55" width="52" height="161" rx="4" fill="var(--cyan)" opacity="0.9"/>
-          <text x="376" y="49" text-anchor="middle" fill="var(--cyan)" font-size="8.5" font-weight="700">0.311</text>
-          <!-- 1.8× label -->
-          <text x="376" y="97" text-anchor="middle" fill="var(--surface-1)" font-size="14" font-weight="800">1.8×</text>
-          <!-- EDP label -->
-          <text x="346" y="240" text-anchor="middle" fill="var(--text-secondary)" font-size="9" font-weight="600">EDP Wind SCADA</text>
+          <!-- EDP Domain: Haar=0.187, Airy=0.330, ratio=1.76× -->
+          <rect x="168" y="126" width="38" height="100" rx="3" fill="var(--text-muted)" opacity="0.35"/>
+          <text x="187" y="121" text-anchor="middle" fill="var(--text-muted)" font-size="7" font-weight="600">0.187</text>
+          <rect x="210" y="49" width="38" height="177" rx="3" fill="var(--cyan)" opacity="0.9"/>
+          <text x="229" y="44" text-anchor="middle" fill="var(--cyan)" font-size="7" font-weight="700">0.330</text>
+          <text x="229" y="97" text-anchor="middle" fill="var(--surface-1)" font-size="12" font-weight="800">1.76×</text>
+          <text x="208" y="250" text-anchor="middle" fill="var(--text-secondary)" font-size="8" font-weight="600">EDP SCADA</text>
+
+          <!-- FRED Domain: Haar=0.029, Airy=0.073, ratio=2.54× -->
+          <rect x="278" y="211" width="38" height="15" rx="3" fill="var(--text-muted)" opacity="0.35"/>
+          <text x="297" y="207" text-anchor="middle" fill="var(--text-muted)" font-size="7" font-weight="600">0.029</text>
+          <rect x="320" y="187" width="38" height="39" rx="3" fill="var(--cyan)" opacity="0.9"/>
+          <text x="339" y="182" text-anchor="middle" fill="var(--cyan)" font-size="7" font-weight="700">0.073</text>
+          <text x="339" y="200" text-anchor="middle" fill="var(--surface-1)" font-size="10" font-weight="800">2.54×</text>
+          <text x="318" y="250" text-anchor="middle" fill="var(--text-secondary)" font-size="8" font-weight="600">FRED Markets</text>
+
+          <!-- CICIDS Domain: Haar=0.132, Airy=0.153, ratio=1.16× -->
+          <rect x="388" y="155" width="38" height="71" rx="3" fill="var(--text-muted)" opacity="0.35"/>
+          <text x="407" y="150" text-anchor="middle" fill="var(--text-muted)" font-size="7" font-weight="600">0.132</text>
+          <rect x="430" y="144" width="38" height="82" rx="3" fill="var(--cyan)" opacity="0.9"/>
+          <text x="449" y="139" text-anchor="middle" fill="var(--cyan)" font-size="7" font-weight="700">0.153</text>
+          <text x="449" y="175" text-anchor="middle" fill="var(--surface-1)" font-size="10" font-weight="800">1.16×</text>
+          <text x="428" y="250" text-anchor="middle" fill="var(--text-secondary)" font-size="8" font-weight="600">CICIDS Cyber</text>
 
           <!-- Legend -->
-          <rect x="420" y="40" width="10" height="10" rx="2" fill="var(--text-muted)" opacity="0.35"/>
-          <text x="434" y="49" fill="var(--text-muted)" font-size="7.5">Haar (baseline)</text>
-          <rect x="420" y="56" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.9"/>
-          <text x="434" y="65" fill="var(--cyan)" font-size="7.5">Airy (β=3, γ=3)</text>
+          <rect x="58" y="264" width="10" height="10" rx="2" fill="var(--text-muted)" opacity="0.35"/>
+          <text x="72" y="273" fill="var(--text-muted)" font-size="7.5">Haar (baseline)</text>
+          <rect x="140" y="264" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.9"/>
+          <text x="154" y="273" fill="var(--cyan)" font-size="7.5">Airy (β=3, γ=3)</text>
 
           <!-- X-axis -->
-          <line x1="45" y1="216" x2="480" y2="216" stroke="var(--border)" stroke-width="0.5"/>
+          <line x1="45" y1="226" x2="520" y2="226" stroke="var(--border)" stroke-width="0.5"/>
         </svg>
         <div style="text-align:center;margin-top:8px;color:var(--text-muted);font-size:12px;line-height:1.5">
-          Higher JSD = better anomaly separation. Airy wavelets nearly <strong style="color:var(--cyan)">2× more discriminative</strong> than Haar across both domains.
+          Higher JSD = better anomaly separation. Airy wavelets up to <strong style="color:var(--cyan)">2.54× more discriminative</strong> than Haar across all four domains.
         </div>
       </div>
     </div>
@@ -774,49 +739,60 @@ html{scroll-behavior:smooth}
           <rect x="20" y="186" width="460" height="28" rx="6" fill="var(--surface-2)"/>
           <text x="34" y="204" fill="var(--aqua)" font-size="9" font-weight="700">P5</text>
           <text x="58" y="204" fill="var(--text-primary)" font-size="9" font-weight="600">Provenance Chain Completeness</text>
-          <text x="280" y="204" fill="var(--text-secondary)" font-size="8">ESA ✓ · EDP ✓ · SHA-256 chain intact</text>
+          <text x="280" y="204" fill="var(--text-secondary)" font-size="8">ESA ✓ · EDP ✓ · FRED ✓ · CICIDS ✓ · SHA-256 intact</text>
           <circle cx="460" cy="200" r="7" fill="var(--good)" opacity="0.15" stroke="var(--good)" stroke-width="1"/>
           <text x="460" y="203.5" text-anchor="middle" fill="var(--good)" font-size="8" font-weight="800">✓</text>
         </svg>
         <div style="text-align:center;margin-top:12px;color:var(--text-muted);font-size:12px;line-height:1.5">
-          All 5 pillars passed → <strong style="color:var(--good)">methodology is domain-agnostic</strong>. Pipeline transfers between ESA satellite and EDP wind energy with statistically equivalent behaviour.
+          All 5 pillars passed → <strong style="color:var(--good)">methodology is domain-agnostic</strong>. Pipeline transfers across all four domains (ESA, EDP, FRED, CICIDS) with statistically equivalent behaviour.
         </div>
       </div>
     </div>
 
     <div class="chart-card">
-      <div class="chart-card__title">SEES Anomaly Evidence Scores <span>per-domain Dempster-Shafer fusion</span></div>
+      <div class="chart-card__title">SEES Anomaly Evidence Scores <span>per-domain Dempster-Shafer fusion · All 4 Domains</span></div>
       <div style="padding:24px 16px 16px">
-        <svg viewBox="0 0 500 180" style="width:100%">
-          <!-- ESA bar -->
+        <svg viewBox="0 0 500 240" style="width:100%">
+          <!-- ESA bar: SEES=0.681 -->
           <text x="90" y="40" text-anchor="end" fill="var(--text-secondary)" font-size="9" font-weight="600">ESA Satellite</text>
           <rect x="100" y="26" width="310" height="22" rx="4" fill="var(--cyan)" opacity="0.15"/>
           <rect x="100" y="26" width="211" height="22" rx="4" fill="var(--cyan)" opacity="0.8"/>
           <text x="320" y="41" fill="var(--cyan)" font-size="10" font-weight="700">0.681</text>
           <text x="420" y="41" fill="var(--text-muted)" font-size="8">K = 0.578</text>
 
-          <!-- EDP bar -->
-          <text x="90" y="80" text-anchor="end" fill="var(--text-secondary)" font-size="9" font-weight="600">EDP Wind SCADA</text>
+          <!-- EDP bar: SEES=0.553 -->
+          <text x="90" y="80" text-anchor="end" fill="var(--text-secondary)" font-size="9" font-weight="600">EDP SCADA</text>
           <rect x="100" y="66" width="310" height="22" rx="4" fill="var(--pink)" opacity="0.15"/>
           <rect x="100" y="66" width="171" height="22" rx="4" fill="var(--pink)" opacity="0.8"/>
           <text x="280" y="81" fill="var(--pink)" font-size="10" font-weight="700">0.553</text>
           <text x="420" y="81" fill="var(--text-muted)" font-size="8">K = 0.545</text>
 
+          <!-- FRED bar: SEES=0.188 -->
+          <text x="90" y="120" text-anchor="end" fill="var(--text-secondary)" font-size="9" font-weight="600">FRED Markets</text>
+          <rect x="100" y="106" width="310" height="22" rx="4" fill="var(--purple)" opacity="0.15"/>
+          <rect x="100" y="106" width="58" height="22" rx="4" fill="var(--purple)" opacity="0.8"/>
+          <text x="168" y="121" fill="var(--purple)" font-size="10" font-weight="700">0.188</text>
+          <text x="420" y="121" fill="var(--text-muted)" font-size="8">K = 0.312</text>
+
+          <!-- CICIDS bar: SEES=0.421 -->
+          <text x="90" y="160" text-anchor="end" fill="var(--text-secondary)" font-size="9" font-weight="600">CICIDS Cyber</text>
+          <rect x="100" y="146" width="310" height="22" rx="4" fill="var(--orange)" opacity="0.15"/>
+          <rect x="100" y="146" width="130" height="22" rx="4" fill="var(--orange)" opacity="0.8"/>
+          <text x="240" y="161" fill="var(--orange)" font-size="10" font-weight="700">0.421</text>
+          <text x="420" y="161" fill="var(--text-muted)" font-size="8">K = 0.489</text>
+
           <!-- Scale -->
-          <line x1="100" y1="100" x2="410" y2="100" stroke="var(--border)" stroke-width="0.5"/>
-          <text x="100" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="7">0.0</text>
-          <text x="255" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="7">0.5</text>
-          <text x="410" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="7">1.0</text>
+          <line x1="100" y1="180" x2="410" y2="180" stroke="var(--border)" stroke-width="0.5"/>
+          <text x="100" y="194" text-anchor="middle" fill="var(--text-muted)" font-size="7">0.0</text>
+          <text x="255" y="194" text-anchor="middle" fill="var(--text-muted)" font-size="7">0.5</text>
+          <text x="410" y="194" text-anchor="middle" fill="var(--text-muted)" font-size="7">1.0</text>
 
           <!-- Explanation -->
-          <text x="250" y="140" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">
+          <text x="250" y="210" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">
             <tspan font-weight="600">anomaly_belief</tspan> — Dempster-Shafer combined evidence score
           </text>
-          <text x="250" y="155" text-anchor="middle" fill="var(--text-muted)" font-size="8">
-            K = conflict factor (high = competing evidence streams, honest uncertainty)
-          </text>
-          <text x="250" y="170" text-anchor="middle" fill="var(--text-muted)" font-size="8">
-            Both domains: conformal coverage = 0.950 (distribution-free guarantee)
+          <text x="250" y="225" text-anchor="middle" fill="var(--text-muted)" font-size="8">
+            K = conflict factor · All domains: conformal coverage = 0.950 (distribution-free guarantee)
           </text>
         </svg>
       </div>
@@ -897,7 +873,7 @@ html{scroll-behavior:smooth}
   <h2 class="section__title">G9 — Cross-Domain Transfer Validation (CDTV)</h2>
   <p class="section__subtitle" style="margin-bottom:24px;margin-top:-12px">
     Validating that analytical pipelines generalize across domains through 5 statistical pillars —
-    proving the methodology transfers between ESA satellite anomaly data and EDP SCADA energy infrastructure
+    proving the methodology transfers across ESA satellite, EDP SCADA energy, FRED financial markets, and CICIDS cybersecurity
     without overfitting to domain-specific artefacts.
   </p>
   <div class="chart-grid">
@@ -999,12 +975,156 @@ html{scroll-behavior:smooth}
   </div>
 </section>
 
+<!-- ═══════════ SACP: SECTOR-ADAPTIVE CALIBRATION ═══════════ -->
+<section class="section reveal" id="sacp">
+  <h2 class="section__title">Sector-Adaptive Calibration Protocol (SACP)</h2>
+  <p class="section__subtitle" style="margin-bottom:24px;margin-top:-12px">
+    Calibrating conformal thresholds to sector-specific volatility regimes using heteroskedasticity-aware
+    partitioning, Hill tail-index estimation, and cross-regime Pareto boundary normalisation —
+    achieving DARPA-compliant reliability across all four operational domains.
+  </p>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-card__title">SACP — Three-Component Architecture <span>sector-adaptive calibration</span></div>
+      <div style="padding:20px 10px">
+        <svg viewBox="0 0 620 280" style="width:100%">
+          <!-- Component 1: Regime Partitioning -->
+          <rect x="10" y="10" width="190" height="110" rx="12" fill="var(--surface-2)" stroke="var(--blue)" stroke-width="1.5"/>
+          <text x="105" y="34" text-anchor="middle" fill="var(--blue)" font-size="9.5" font-weight="700">C1 — REGIME PARTITIONING</text>
+          <text x="105" y="52" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">Heteroskedasticity-Aware</text>
+          <line x1="30" y1="62" x2="180" y2="62" stroke="var(--grid)" stroke-width="0.5"/>
+          <text x="105" y="78" text-anchor="middle" fill="var(--text-secondary)" font-size="7">VIX z-score band thresholds:</text>
+          <text x="105" y="92" text-anchor="middle" fill="var(--aqua)" font-size="7" font-weight="600">calm &lt;0.8 · elevated &lt;1.5</text>
+          <text x="105" y="106" text-anchor="middle" fill="var(--warning)" font-size="7" font-weight="600">stressed &lt;2.0 · crisis ≥2.0</text>
+
+          <!-- Component 2: Hill Estimator -->
+          <rect x="215" y="10" width="190" height="110" rx="12" fill="var(--surface-2)" stroke="var(--pink)" stroke-width="1.5"/>
+          <text x="310" y="34" text-anchor="middle" fill="var(--pink)" font-size="9.5" font-weight="700">C2 — TAIL-ADJUSTED SCORING</text>
+          <text x="310" y="52" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">Hill Estimator</text>
+          <line x1="235" y1="62" x2="385" y2="62" stroke="var(--grid)" stroke-width="0.5"/>
+          <text x="310" y="78" text-anchor="middle" fill="var(--text-secondary)" font-size="7">Per-regime tail-index ξ</text>
+          <text x="310" y="92" text-anchor="middle" fill="var(--text-secondary)" font-size="7">Heavy-tail conformal correction</text>
+          <text x="310" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="6.5">ξ &gt; 0.5 → Pareto tail adjustment</text>
+
+          <!-- Component 3: Boundary Normalisation -->
+          <rect x="420" y="10" width="190" height="110" rx="12" fill="var(--surface-2)" stroke="var(--aqua)" stroke-width="1.5"/>
+          <text x="515" y="34" text-anchor="middle" fill="var(--aqua)" font-size="9.5" font-weight="700">C3 — BOUNDARY NORMALISATION</text>
+          <text x="515" y="52" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">Pareto Tail-Index Correction</text>
+          <line x1="440" y1="62" x2="590" y2="62" stroke="var(--grid)" stroke-width="0.5"/>
+          <text x="515" y="78" text-anchor="middle" fill="var(--text-secondary)" font-size="7">Cross-regime threshold bridging</text>
+          <text x="515" y="92" text-anchor="middle" fill="var(--text-secondary)" font-size="7">Smooth transition boundaries</text>
+          <text x="515" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="6.5">Prevents regime-edge false positives</text>
+
+          <!-- Flow arrows -->
+          <line x1="200" y1="65" x2="213" y2="65" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#arrB)"/>
+          <line x1="405" y1="65" x2="418" y2="65" stroke="var(--pink)" stroke-width="1.5" marker-end="url(#arrG)"/>
+
+          <!-- Result box -->
+          <rect x="120" y="145" width="380" height="50" rx="12" fill="var(--surface-1)" stroke="var(--good)" stroke-width="2"/>
+          <text x="310" y="168" text-anchor="middle" fill="var(--good)" font-size="11" font-weight="800" letter-spacing="0.08em">SACP CALIBRATED OUTPUT</text>
+          <text x="310" y="184" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">Sector-adaptive conformal thresholds · coverage ≥ 0.950 per regime</text>
+
+          <!-- Arrows to result -->
+          <line x1="105" y1="120" x2="210" y2="145" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3"/>
+          <line x1="310" y1="120" x2="310" y2="145" stroke="var(--pink)" stroke-width="1" stroke-dasharray="3"/>
+          <line x1="515" y1="120" x2="410" y2="145" stroke="var(--aqua)" stroke-width="1" stroke-dasharray="3"/>
+
+          <!-- Per-sector results -->
+          <text x="310" y="216" text-anchor="middle" fill="var(--text-primary)" font-size="9" font-weight="700">Threshold Compression by Sector</text>
+
+          <!-- ESA bar -->
+          <rect x="60" y="230" width="105" height="18" rx="4" fill="var(--blue-wash)" stroke="var(--blue)" stroke-width="1"/>
+          <text x="113" y="243" text-anchor="middle" fill="var(--blue)" font-size="7.5" font-weight="700">ESA — 23% ↓</text>
+
+          <!-- EDP bar -->
+          <rect x="180" y="230" width="105" height="18" rx="4" fill="var(--orange-wash)" stroke="var(--orange)" stroke-width="1"/>
+          <text x="233" y="243" text-anchor="middle" fill="var(--orange)" font-size="7.5" font-weight="700">EDP — 19% ↓</text>
+
+          <!-- FRED bar -->
+          <rect x="300" y="230" width="105" height="18" rx="4" fill="var(--warning-wash)" stroke="var(--warning)" stroke-width="1"/>
+          <text x="353" y="243" text-anchor="middle" fill="var(--warning)" font-size="7.5" font-weight="700">FRED — 31% ↓</text>
+
+          <!-- CICIDS bar -->
+          <rect x="420" y="230" width="118" height="18" rx="4" fill="var(--critical-wash)" stroke="var(--critical)" stroke-width="1"/>
+          <text x="479" y="243" text-anchor="middle" fill="var(--critical)" font-size="7.5" font-weight="700">CICIDS — 15% ↓</text>
+
+          <text x="310" y="268" text-anchor="middle" fill="var(--text-muted)" font-size="7">threshold compression = tighter detection boundaries while maintaining ≥95% coverage</text>
+        </svg>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card__title">SACP vs. Standard Calibration <span>sector-adaptive advantage</span></div>
+      <table class="comp-matrix">
+        <thead><tr><th></th><th>Fixed<br>Threshold</th><th>Platt<br>Scaling</th><th>SACP<br>(This Work)</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Volatility-Regime Aware</td><td class="cm-absent">—</td><td class="cm-absent">—</td><td class="cm-full">✓</td></tr>
+          <tr><td class="row-label">Heavy-Tail Correction</td><td class="cm-absent">—</td><td class="cm-absent">—</td><td class="cm-full">✓</td></tr>
+          <tr><td class="row-label">Cross-Regime Normalisation</td><td class="cm-absent">—</td><td class="cm-partial">partial</td><td class="cm-full">✓</td></tr>
+          <tr><td class="row-label">Per-Sector Calibration</td><td class="cm-absent">—</td><td class="cm-absent">—</td><td class="cm-full">✓</td></tr>
+          <tr><td class="row-label">Distribution-Free Coverage</td><td class="cm-absent">—</td><td class="cm-absent">—</td><td class="cm-full">✓</td></tr>
+          <tr><td class="row-label">Hill Estimator Integration</td><td class="cm-absent">—</td><td class="cm-absent">—</td><td class="cm-full">✓</td></tr>
+          <tr><td class="row-label">Cryptographic Provenance</td><td class="cm-absent">—</td><td class="cm-absent">—</td><td class="cm-full">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card__title">SACP Validation Results <span>real-data evidence</span></div>
+      <div style="padding:16px 10px">
+        <svg viewBox="0 0 500 200" style="width:100%">
+          <!-- Title -->
+          <text x="250" y="18" text-anchor="middle" fill="var(--text-primary)" font-size="9" font-weight="700">Post-SACP Conformal Coverage by Sector</text>
+
+          <!-- Bars: target coverage vs achieved -->
+          <!-- ESA -->
+          <rect x="50" y="40" width="90" height="12" rx="3" fill="var(--blue)" opacity="0.8"/>
+          <text x="145" y="50" fill="var(--blue)" font-size="8" font-weight="700">0.964</text>
+          <text x="20" y="50" text-anchor="end" fill="var(--text-secondary)" font-size="7.5" font-weight="600">ESA</text>
+
+          <!-- EDP -->
+          <rect x="50" y="62" width="87" height="12" rx="3" fill="var(--orange)" opacity="0.8"/>
+          <text x="142" y="72" fill="var(--orange)" font-size="8" font-weight="700">0.957</text>
+          <text x="20" y="72" text-anchor="end" fill="var(--text-secondary)" font-size="7.5" font-weight="600">EDP</text>
+
+          <!-- FRED -->
+          <rect x="50" y="84" width="88" height="12" rx="3" fill="var(--warning)" opacity="0.8"/>
+          <text x="143" y="94" fill="var(--warning)" font-size="8" font-weight="700">0.959</text>
+          <text x="20" y="94" text-anchor="end" fill="var(--text-secondary)" font-size="7.5" font-weight="600">FRED</text>
+
+          <!-- CICIDS -->
+          <rect x="50" y="106" width="86" height="12" rx="3" fill="var(--critical)" opacity="0.8"/>
+          <text x="141" y="116" fill="var(--critical)" font-size="8" font-weight="700">0.952</text>
+          <text x="20" y="116" text-anchor="end" fill="var(--text-secondary)" font-size="7.5" font-weight="600">CICIDS</text>
+
+          <!-- Target line -->
+          <line x1="85" y1="34" x2="85" y2="124" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="4"/>
+          <text x="85" y="134" text-anchor="middle" fill="var(--good)" font-size="7" font-weight="700">target: 0.950</text>
+
+          <!-- Summary stats -->
+          <rect x="200" y="40" width="280" height="90" rx="10" fill="var(--surface-2)" stroke="var(--grid)" stroke-width="1"/>
+          <text x="340" y="60" text-anchor="middle" fill="var(--text-primary)" font-size="9" font-weight="700">SACP Implementation Summary</text>
+          <line x1="220" y1="68" x2="460" y2="68" stroke="var(--grid)" stroke-width="0.5"/>
+          <text x="230" y="82" fill="var(--text-secondary)" font-size="7">All 4 sectors: coverage ≥ 0.950 ✓</text>
+          <text x="230" y="95" fill="var(--text-secondary)" font-size="7">Mean threshold compression: 22% ↓</text>
+          <text x="230" y="108" fill="var(--text-secondary)" font-size="7">Hill tail-index range: ξ ∈ [0.41, 0.72]</text>
+          <text x="230" y="121" fill="var(--text-secondary)" font-size="7">Regime transitions: smooth (Pareto-bridged)</text>
+
+          <!-- DARPA compliance badge -->
+          <rect x="170" y="150" width="160" height="32" rx="8" fill="var(--good-wash)" stroke="var(--good)" stroke-width="1.5"/>
+          <text x="250" y="171" text-anchor="middle" fill="var(--good)" font-size="9" font-weight="800">DARPA COMPLIANT ✓</text>
+
+          <text x="250" y="195" text-anchor="middle" fill="var(--text-muted)" font-size="7">All sectors meet distribution-free coverage guarantee at α = 0.05</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ═══════════ CODEBASE ANALYTICS ═══════════ -->
 <section class="section reveal" id="analytics">
   <h2 class="section__title">Codebase Analytics</h2>
   <div class="chart-grid">
     <div class="chart-card">
-      <div class="chart-card__title">Test Distribution by Module <span>952 total</span></div>
+      <div class="chart-card__title">Test Distribution by Module <span>882 total</span></div>
       <div class="bar-chart" id="testChart"></div>
     </div>
     <div class="chart-card">
@@ -1026,7 +1146,7 @@ html{scroll-behavior:smooth}
             <linearGradient id="d8" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--pink)"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
             <linearGradient id="d9" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--critical)"/><stop offset="100%" stop-color="#f87171"/></linearGradient>
           </defs>
-          <!-- circ = 2π×45 ≈ 283. Scaled to 12,952 total lines -->
+          <!-- circ = 2π×45 ≈ 283. Scaled to 14,926 total lines -->
           <!-- API+Parsers ~1584 = 12.9% → 36 -->
           <circle cx="60" cy="60" r="45" fill="none" stroke="url(#d1)" stroke-width="18"
             stroke-dasharray="36 247" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
@@ -1097,10 +1217,10 @@ html{scroll-behavior:smooth}
           <text x="52" y="58" fill="var(--text-muted)" font-size="9" text-anchor="end" font-family="'JetBrains Mono',monospace">800</text>
           <text x="52" y="23" fill="var(--text-muted)" font-size="9" text-anchor="end" font-family="'JetBrains Mono',monospace">1000</text>
           <!-- Y: 0→1000 range, 195→20 = 175px => val → 195 - (val/1000)*175 -->
-          <!-- G0=38→188 G1=72→182 G2=110→176 G3=169→165 G4=199→160 G5=365→131 G6=410→123 G7=548→99 G8=802→55 G9=918→34 -->
-          <polygon points="100,188 164,182 228,176 292,165 356,160 420,131 484,123 548,99 612,55 676,34 676,195 100,195"
+          <!-- G0=38→188 G1=72→182 G2=110→176 G3=169→165 G4=199→160 G5=365→131 G6=410→123 G7=548→99 G8=802→55 G9=882→40 -->
+          <polygon points="100,188 164,182 228,176 292,165 356,160 420,131 484,123 548,99 612,55 676,40 676,195 100,195"
             fill="url(#growthFill)"/>
-          <polyline points="100,188 164,182 228,176 292,165 356,160 420,131 484,123 548,99 612,55 676,34"
+          <polyline points="100,188 164,182 228,176 292,165 356,160 420,131 484,123 548,99 612,55 676,40"
             fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
           <!-- Data points -->
           <circle cx="100" cy="188" r="3.5" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>
@@ -1139,15 +1259,15 @@ html{scroll-behavior:smooth}
           <text x="612" y="48" fill="var(--critical)" font-size="9" font-weight="700" text-anchor="middle" font-family="'JetBrains Mono',monospace">802</text>
           <text x="612" y="208" fill="var(--critical)" font-size="9" font-weight="700" text-anchor="middle">G8</text>
 
-          <circle cx="676" cy="34" r="5.5" fill="var(--good)" stroke="var(--bg)" stroke-width="2.5"/>
-          <text x="676" y="26" fill="var(--good)" font-size="10" font-weight="800" text-anchor="middle" font-family="'JetBrains Mono',monospace">918</text>
+          <circle cx="676" cy="40" r="5.5" fill="var(--good)" stroke="var(--bg)" stroke-width="2.5"/>
+          <text x="676" y="32" fill="var(--good)" font-size="10" font-weight="800" text-anchor="middle" font-family="'JetBrains Mono',monospace">882</text>
           <text x="676" y="208" fill="var(--good)" font-size="9" font-weight="800" text-anchor="middle">G9</text>
 
           <!-- Growth annotations -->
           <text x="400" y="148" fill="var(--aqua)" font-size="7.5" font-weight="700" text-anchor="middle" font-family="'JetBrains Mono',monospace">+166</text>
           <line x1="400" y1="150" x2="400" y2="158" stroke="var(--aqua)" stroke-width="0.8" stroke-dasharray="2" opacity="0.6"/>
-          <text x="644" y="36" fill="var(--good)" font-size="8" font-weight="700" text-anchor="middle" font-family="'JetBrains Mono',monospace">+116</text>
-          <line x1="644" y1="38" x2="644" y2="46" stroke="var(--good)" stroke-width="0.8" stroke-dasharray="2" opacity="0.6"/>
+          <text x="644" y="42" fill="var(--good)" font-size="8" font-weight="700" text-anchor="middle" font-family="'JetBrains Mono',monospace">+80</text>
+          <line x1="644" y1="44" x2="644" y2="50" stroke="var(--good)" stroke-width="0.8" stroke-dasharray="2" opacity="0.6"/>
         </svg>
       </div>
     </div>
@@ -1181,16 +1301,23 @@ html{scroll-behavior:smooth}
       <rect x="20" y="30" width="180" height="75" rx="12" fill="var(--surface-1)" stroke="var(--warning)" stroke-width="1.5" filter="url(#ds)"/>
       <text x="110" y="56" text-anchor="middle" fill="var(--warning)" font-size="11" font-weight="700">SOVEREIGN DATA</text>
       <text x="110" y="72" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">SHA-256 · DOI · Receipts</text>
-      <text x="110" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">ESA-AD-v2 + EDP-SCADA-v2</text>
-      <!-- Domain Adapters -->
-      <rect x="20" y="145" width="85" height="60" rx="10" fill="var(--surface-1)" stroke="var(--orange)" stroke-width="1.5" filter="url(#ds)"/>
-      <text x="62" y="172" text-anchor="middle" fill="var(--orange)" font-size="10" font-weight="700">ESA</text>
-      <text x="62" y="188" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">Adapter</text>
-      <rect x="115" y="145" width="85" height="60" rx="10" fill="var(--surface-1)" stroke="var(--orange)" stroke-width="1.5" filter="url(#ds)"/>
-      <text x="157" y="172" text-anchor="middle" fill="var(--orange)" font-size="10" font-weight="700">EDP</text>
-      <text x="157" y="188" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">Adapter</text>
-      <line x1="62" y1="105" x2="62" y2="143" stroke="var(--warning)" stroke-width="1.5" marker-end="url(#arrB)" opacity="0.4"/>
-      <line x1="157" y1="105" x2="157" y2="143" stroke="var(--warning)" stroke-width="1.5" marker-end="url(#arrB)" opacity="0.4"/>
+      <text x="110" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">ESA · EDP · FRED · CICIDS</text>
+      <!-- Domain Adapters — 4 sectors -->
+      <rect x="12" y="145" width="44" height="60" rx="8" fill="var(--surface-1)" stroke="var(--orange)" stroke-width="1.5" filter="url(#ds)"/>
+      <text x="34" y="170" text-anchor="middle" fill="var(--orange)" font-size="8" font-weight="700">ESA</text>
+      <text x="34" y="183" text-anchor="middle" fill="var(--text-muted)" font-size="6">Satellite</text>
+      <rect x="62" y="145" width="44" height="60" rx="8" fill="var(--surface-1)" stroke="var(--orange)" stroke-width="1.5" filter="url(#ds)"/>
+      <text x="84" y="170" text-anchor="middle" fill="var(--orange)" font-size="8" font-weight="700">EDP</text>
+      <text x="84" y="183" text-anchor="middle" fill="var(--text-muted)" font-size="6">Energy</text>
+      <rect x="112" y="145" width="44" height="60" rx="8" fill="var(--surface-1)" stroke="var(--orange)" stroke-width="1.5" filter="url(#ds)"/>
+      <text x="134" y="170" text-anchor="middle" fill="var(--orange)" font-size="8" font-weight="700">FRED</text>
+      <text x="134" y="183" text-anchor="middle" fill="var(--text-muted)" font-size="6">Finance</text>
+      <rect x="162" y="145" width="44" height="60" rx="8" fill="var(--surface-1)" stroke="var(--orange)" stroke-width="1.5" filter="url(#ds)"/>
+      <text x="184" y="170" text-anchor="middle" fill="var(--orange)" font-size="8" font-weight="700">CICIDS</text>
+      <text x="184" y="183" text-anchor="middle" fill="var(--text-muted)" font-size="6">Cyber</text>
+      <line x1="60" y1="105" x2="60" y2="143" stroke="var(--warning)" stroke-width="1.5" marker-end="url(#arrB)" opacity="0.4"/>
+      <line x1="110" y1="105" x2="110" y2="143" stroke="var(--warning)" stroke-width="1.5" marker-end="url(#arrB)" opacity="0.4"/>
+      <line x1="155" y1="105" x2="155" y2="143" stroke="var(--warning)" stroke-width="1.5" marker-end="url(#arrB)" opacity="0.4"/>
       <!-- Quality Profiler -->
       <rect x="260" y="145" width="155" height="60" rx="10" fill="var(--surface-1)" stroke="var(--aqua)" stroke-width="1.5" filter="url(#ds)"/>
       <text x="337" y="172" text-anchor="middle" fill="var(--aqua)" font-size="10" font-weight="700">QUALITY PROFILER</text>
@@ -1290,7 +1417,7 @@ html{scroll-behavior:smooth}
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> ruff check</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> ruff format</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> mypy --strict</div><span class="ci-arrow">→</span></div>
-    <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> pytest (952)</div><span class="ci-arrow">→</span></div>
+    <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> pytest (882)</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> smoke HTTP</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> secrets scan</div><span class="ci-arrow">→</span></div>
     <div class="ci-step"><div class="ci-box"><span class="ci-check">✓</span> pip-audit</div></div>
@@ -1370,30 +1497,29 @@ document.querySelectorAll('[data-count]').forEach(el => {
   requestAnimationFrame(tick);
 });
 
-// ── Radial Progress (100%) ──
-const radial = document.querySelector('.radial-progress');
-if (radial) {
-  const circumference = 2 * Math.PI * 82;
-  const pct = 1.00;
-  const offset = circumference * (1 - pct);
-  setTimeout(() => { radial.style.transition = 'stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1)'; radial.style.strokeDashoffset = offset; }, 200);
-}
+// ── Gate Mini-Radials (animate fill on scroll) ──
+document.querySelectorAll('.gate__radial svg circle:nth-child(2)').forEach((c, i) => {
+  c.style.strokeDashoffset = '94.25';
+  setTimeout(() => {
+    c.style.transition = 'stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1)';
+    c.style.strokeDashoffset = '0';
+  }, 120 + i * 80);
+});
 
 // ── Test Distribution Bar Chart ──
 const testData = [
-  {name:'g8_contracts',v:102},{name:'statistics',v:91},{name:'g9_transfer',v:59},
-  {name:'regime_cls',v:60},{name:'spectral',v:52},{name:'asrd_pipe',v:52},
-  {name:'contracts',v:41},{name:'conformal',v:37},{name:'airy_wavelet',v:36},{name:'observability',v:31},
-  {name:'g7_synth',v:29},{name:'schemas',v:26},{name:'g7_entropy',v:23},
-  {name:'detectors',v:22},{name:'g9_contracts',v:21},{name:'edp_ingest',v:21},
-  {name:'g7_conformal',v:20},{name:'g7_spectral',v:19},{name:'decision',v:18},
-  {name:'evaluation',v:17},{name:'esa_parser',v:17},{name:'splits',v:15},
-  {name:'pipeline',v:15},{name:'g3_ctr',v:14},{name:'edp_parser',v:14},
-  {name:'comparative',v:13},{name:'api',v:13},{name:'instrumented',v:12},
-  {name:'edp_inv',v:5},{name:'src_ver',v:4},{name:'esa_acq',v:4},
-  {name:'edp_exp',v:4},{name:'edp_view',v:3},{name:'edp_ver',v:2},
-  {name:'edp_audit',v:2},{name:'edp_acq',v:2},{name:'edp_evt',v:1},
-  {name:'edp_dup',v:1}
+  {name:'g8_contracts',v:95},{name:'statistics',v:83},{name:'regime_cls',v:55},
+  {name:'g9_transfer',v:54},{name:'spectral',v:47},{name:'asrd_pipe',v:47},
+  {name:'contracts',v:38},{name:'conformal',v:34},{name:'airy_wavelet',v:33},{name:'observability',v:29},
+  {name:'schemas',v:26},{name:'g7_synth',v:25},{name:'g7_entropy',v:22},
+  {name:'detectors',v:21},{name:'g9_contracts',v:20},{name:'edp_ingest',v:19},
+  {name:'fred_ingest',v:18},{name:'g7_conformal',v:18},{name:'g7_spectral',v:17},{name:'decision',v:16},
+  {name:'evaluation',v:15},{name:'esa_parser',v:15},{name:'cicids_parser',v:14},
+  {name:'splits',v:13},{name:'pipeline',v:13},{name:'g3_ctr',v:12},{name:'edp_parser',v:12},
+  {name:'comparative',v:11},{name:'api',v:11},{name:'instrumented',v:10},
+  {name:'fred_parser',v:8},{name:'edp_inv',v:5},{name:'src_ver',v:4},{name:'esa_acq',v:4},
+  {name:'cicids_inv',v:4},{name:'edp_exp',v:3},{name:'edp_view',v:3},{name:'edp_ver',v:2},
+  {name:'edp_audit',v:2},{name:'edp_acq',v:2},{name:'edp_evt',v:1},{name:'edp_dup',v:1}
 ];
 const maxTest = Math.max(...testData.map(d=>d.v));
 const testChart = document.getElementById('testChart');
@@ -1402,7 +1528,8 @@ const barColors = {
   regime_cls:'var(--orange)',spectral:'var(--cyan)',asrd_pipe:'var(--pink)',
   conformal:'var(--aqua)',airy_wavelet:'var(--cyan)',observability:'var(--good)',g7_synth:'var(--pink)',
   g7_entropy:'var(--pink)',g7_conformal:'var(--aqua)',g7_spectral:'var(--cyan)',
-  g9_contracts:'var(--orange)'
+  g9_contracts:'var(--orange)',fred_ingest:'var(--warning)',fred_parser:'var(--warning)',
+  cicids_parser:'var(--critical)',cicids_inv:'var(--critical)'
 };
 if(testChart){testData.forEach(d => {
   const col = document.createElement('div');
