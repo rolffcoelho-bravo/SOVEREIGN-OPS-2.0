@@ -20,6 +20,7 @@
 [**Live Dashboard**](https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html) ·
 [**Technical Report**](docs/TECHNICAL_REPORT.md) ·
 [**Quick Start**](#quick-start) ·
+[**Docker**](#docker-deployment) ·
 [**Key Findings**](#key-findings)
 
 </div>
@@ -336,6 +337,32 @@ uv run --locked mypy --strict src/            # Strict type checking
 uv run --locked ruff check .                  # Lint
 uv run --locked ruff format --check .         # Format verification
 ```
+
+## Docker Deployment
+
+```bash
+# Build and start the DARP API
+docker compose up --build
+
+# Or run detached
+docker compose up --build -d
+
+# Check health
+curl http://localhost:8000/health/live
+curl http://localhost:8000/health/ready
+
+# View logs
+docker compose logs -f darp-api
+
+# Run the test suite in a container
+docker compose --profile testing run --rm test-runner
+
+# Stop
+docker compose down
+```
+
+The API starts in `RESEARCH_ONLY` mode — historical replay, no live telemetry connections.
+To mount local datasets, uncomment the volume mappings in `docker-compose.yml`.
 
 ## Repository Structure
 

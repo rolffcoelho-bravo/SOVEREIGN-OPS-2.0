@@ -1,0 +1,68 @@
+# ── Git & CI ──────────────────────────────────────────────
+.git/
+.github/
+
+# ── Python build artifacts ────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# ── IDE / OS ──────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Sensitive / private ───────────────────────────────────
+CODEX_MASTER_PROMPT_V2.md
+SHOCKBRIDGE_SOVEREIGN_OPS_V2_BLUEPRINT.md
+private/
+.env
+.env.*
+!.env.example
+
+# ── Raw data (never baked into image) ─────────────────────
+data/
+evidence/
+artifacts/
+models/
+*.parquet
+*.arrow
+*.xlsx
+*.csv
+*.pkl
+*.pickle
+*.pt
+*.safetensors
+
+# ── Archives / certs / databases ──────────────────────────
+*.zip
+*.tar*
+*.pem
+*.key
+*.sqlite*
+*.db
+
+# ── R package (not needed in API image) ───────────────────
+R/
+r_package/
+
+# ── Build outputs ─────────────────────────────────────────
+test-results.xml
+audit-requirements.txt
+htmlcov/
+.coverage
+
+# ── Paper & docs (not needed in runtime) ──────────────────
+paper/
+notebooks/
+docs/
