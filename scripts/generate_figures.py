@@ -19,9 +19,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from pathlib import Path
-from typing import Final, TypedDict
+from typing import Final
 
 import matplotlib
 import matplotlib.colors
@@ -65,13 +64,19 @@ REGIME_ELEV: Final = "#fdd835"
 REGIME_STRESS: Final = "#ff9800"
 REGIME_CRISIS: Final = "#e53935"
 
-PASS_GREEN: Final = "#0d904f"
+PASS_GREEN: Final = "#0d904f"  # noqa: S105
 FAIL_RED: Final = "#d32f2f"
 
 # Categorical palette (8 hues, colorblind-safe ordering)
 CAT_PALETTE: Final = [
-    BLUE_600, EMERALD_500, AMBER_500, ROSE_500,
-    VIOLET_500, CYAN_500, "#d97706", "#6366f1",
+    BLUE_600,
+    EMERALD_500,
+    AMBER_500,
+    ROSE_500,
+    VIOLET_500,
+    CYAN_500,
+    "#d97706",
+    "#6366f1",
 ]
 
 EVIDENCE: Final = Path(__file__).resolve().parent.parent / "evidence"
@@ -120,14 +125,25 @@ def fig_darp_architecture(output_dir: Path) -> None:
     fig.patch.set_facecolor(WHITE)
 
     phases = [
-        ("Phase I\nData Integrity", [("G0", "Schema"), ("G1", "Source"), ("G2", "Hash")],
-         "#e3f2fd", SECT_AERO),
-        ("Phase II\nSpectral Analysis", [("G3", "Wavelet"), ("G4", "Entropy"), ("G5", "SEES")],
-         "#e8f5e9", SECT_ENRG),
-        ("Phase III\nTemporal Tracking", [("G6", "CUSUM"), ("G7", "PAM"), ("G8", "ASRD")],
-         "#fff3e0", SECT_FIN),
-        ("Phase IV\nTransfer Validation", [("G9", "CDTV")],
-         "#f3e5f5", SECT_CYB),
+        (
+            "Phase I\nData Integrity",
+            [("G0", "Schema"), ("G1", "Source"), ("G2", "Hash")],
+            "#e3f2fd",
+            SECT_AERO,
+        ),
+        (
+            "Phase II\nSpectral Analysis",
+            [("G3", "Wavelet"), ("G4", "Entropy"), ("G5", "SEES")],
+            "#e8f5e9",
+            SECT_ENRG,
+        ),
+        (
+            "Phase III\nTemporal Tracking",
+            [("G6", "CUSUM"), ("G7", "PAM"), ("G8", "ASRD")],
+            "#fff3e0",
+            SECT_FIN,
+        ),
+        ("Phase IV\nTransfer Validation", [("G9", "CDTV")], "#f3e5f5", SECT_CYB),
     ]
 
     gw = 1.2  # gate box width
@@ -139,31 +155,66 @@ def fig_darp_architecture(output_dir: Path) -> None:
     for idx, (phase_name, gates, bg_color, border_color) in enumerate(phases):
         w = len(gates) * gw + (len(gates) - 1) * gs + 2 * phase_pad
         rect = FancyBboxPatch(
-            (x, 0.5), w, 3.8,
+            (x, 0.5),
+            w,
+            3.8,
             boxstyle="round,pad=0.15",
-            facecolor=bg_color, edgecolor=border_color, linewidth=1.5,
+            facecolor=bg_color,
+            edgecolor=border_color,
+            linewidth=1.5,
         )
         ax.add_patch(rect)
-        ax.text(x + w / 2, 4.0, phase_name, ha="center", va="center",
-                fontsize=9, fontweight="bold", color=border_color)
+        ax.text(
+            x + w / 2,
+            4.0,
+            phase_name,
+            ha="center",
+            va="center",
+            fontsize=9,
+            fontweight="bold",
+            color=border_color,
+        )
         for i, (gate_id, gate_name) in enumerate(gates):
             gx = x + phase_pad + i * (gw + gs)
             gate_rect = FancyBboxPatch(
-                (gx, 1.0), gw, 2.2, boxstyle="round,pad=0.1",
-                facecolor=WHITE, edgecolor=border_color, linewidth=1.0,
+                (gx, 1.0),
+                gw,
+                2.2,
+                boxstyle="round,pad=0.1",
+                facecolor=WHITE,
+                edgecolor=border_color,
+                linewidth=1.0,
             )
             ax.add_patch(gate_rect)
-            ax.text(gx + gw / 2, 2.5, gate_id, ha="center", va="center",
-                    fontsize=11, fontweight="bold", color=border_color)
-            ax.text(gx + gw / 2, 1.5, gate_name, ha="center", va="center",
-                    fontsize=8, color=GRAY_700)
+            ax.text(
+                gx + gw / 2,
+                2.5,
+                gate_id,
+                ha="center",
+                va="center",
+                fontsize=11,
+                fontweight="bold",
+                color=border_color,
+            )
+            ax.text(
+                gx + gw / 2, 1.5, gate_name, ha="center", va="center", fontsize=8, color=GRAY_700
+            )
         if idx < len(phases) - 1:
-            ax.annotate("", xy=(x + w + 0.2, 2.4), xytext=(x + w, 2.4),
-                        arrowprops={"arrowstyle": "->", "color": GRAY_400, "lw": 1.5})
+            ax.annotate(
+                "",
+                xy=(x + w + 0.2, 2.4),
+                xytext=(x + w, 2.4),
+                arrowprops={"arrowstyle": "->", "color": GRAY_400, "lw": 1.5},
+            )
         x += w + phase_gap
 
-    ax.set_title("DARP: Domain-Aware Reliability Protocol — 10-Gate Architecture",
-                 fontsize=13, fontweight="bold", pad=10, color=SLATE)
+    ax.set_title(
+        "DARP: Domain-Aware Reliability Protocol — 10-Gate Architecture",
+        fontsize=13,
+        fontweight="bold",
+        pad=10,
+        color=SLATE,
+    )
     _save(fig, "darp_architecture", output_dir)
 
 
@@ -180,10 +231,10 @@ def fig_sacp_regimes(output_dir: Path) -> None:
 
     regimes = sacp["regime_partition"]
     labels = regimes["labels"]
-    counts = [regimes["counts"][l] for l in labels]
-    fractions = [regimes["fractions"][l] for l in labels]
-    thresholds = [sacp["regime_thresholds"].get(l, 0) for l in labels]
-    hills = [sacp["regime_hill_indices"].get(l, 0) for l in labels]
+    counts = [regimes["counts"][lbl] for lbl in labels]
+    fractions = [regimes["fractions"][lbl] for lbl in labels]
+    thresholds = [sacp["regime_thresholds"].get(lbl, 0) for lbl in labels]
+    hills = [sacp["regime_hill_indices"].get(lbl, 0) for lbl in labels]
     colors = [REGIME_CALM, REGIME_ELEV, REGIME_STRESS, REGIME_CRISIS]
 
     fig, axes = plt.subplots(1, 3, figsize=(14, 4.5))
@@ -192,9 +243,16 @@ def fig_sacp_regimes(output_dir: Path) -> None:
     ax = axes[0]
     bars = ax.bar(labels, counts, color=colors, edgecolor=WHITE, linewidth=1.2)
     for bar, frac in zip(bars, fractions, strict=False):
-        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 10,
-                f"{100 * frac:.1f}%", ha="center", va="bottom",
-                fontsize=9, fontweight="bold", color=SLATE)
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 10,
+            f"{100 * frac:.1f}%",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            fontweight="bold",
+            color=SLATE,
+        )
     ax.set_ylabel("Sample Count")
     ax.set_title("(a) VIX Regime Distribution", fontweight="bold", color=SLATE)
     ax.set_facecolor(BG_LIGHT)
@@ -205,12 +263,26 @@ def fig_sacp_regimes(output_dir: Path) -> None:
     bars = ax.bar(labels, thresholds, color=colors, edgecolor=WHITE, linewidth=1.2)
     ax.axhline(y=1.3089, color=SECT_AERO, linestyle="--", linewidth=1, alpha=0.7, label="ESA thr.")
     ax.axhline(y=1.5084, color=SECT_ENRG, linestyle="--", linewidth=1, alpha=0.7, label="EDP thr.")
-    ax.axhline(y=1.4093, color=SECT_CYB, linestyle="--", linewidth=1, alpha=0.7, label="CICIDS thr.")
+    ax.axhline(
+        y=1.4093,
+        color=SECT_CYB,
+        linestyle="--",
+        linewidth=1,
+        alpha=0.7,
+        label="CICIDS thr.",
+    )
     for bar, thr in zip(bars, thresholds, strict=False):
         if thr > 0:
-            ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.05,
-                    f"{thr:.2f}", ha="center", va="bottom", fontsize=8,
-                    fontweight="bold", color=SLATE)
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height() + 0.05,
+                f"{thr:.2f}",
+                ha="center",
+                va="bottom",
+                fontsize=8,
+                fontweight="bold",
+                color=SLATE,
+            )
     ax.set_ylabel("Conformal Threshold")
     ax.set_title("(b) Per-Regime Thresholds", fontweight="bold", color=SLATE)
     ax.legend(fontsize=7, loc="upper left")
@@ -221,20 +293,38 @@ def fig_sacp_regimes(output_dir: Path) -> None:
     ax = axes[2]
     hills_display = [min(h, 15) for h in hills]
     bars = ax.bar(labels, hills_display, color=colors, edgecolor=WHITE, linewidth=1.2)
-    ax.axhline(y=sacp["mean_infrastructure_alpha"], color=GRAY_700, linestyle="--",
-               linewidth=1.5, label=f"Infra. mean α={sacp['mean_infrastructure_alpha']:.1f}")
-    for bar, h, hd in zip(bars, hills, hills_display, strict=False):
+    ax.axhline(
+        y=sacp["mean_infrastructure_alpha"],
+        color=GRAY_700,
+        linestyle="--",
+        linewidth=1.5,
+        label=f"Infra. mean α={sacp['mean_infrastructure_alpha']:.1f}",
+    )
+    for bar, h, _hd in zip(bars, hills, hills_display, strict=False):
         label = f"{h:.1f}" if h < 15 else f"{h:.0f}+"
-        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.2,
-                label, ha="center", va="bottom", fontsize=8, fontweight="bold", color=SLATE)
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 0.2,
+            label,
+            ha="center",
+            va="bottom",
+            fontsize=8,
+            fontweight="bold",
+            color=SLATE,
+        )
     ax.set_ylabel("Hill Tail Index (α)")
     ax.set_title("(c) Tail-Index Characterisation", fontweight="bold", color=SLATE)
     ax.legend(fontsize=8)
     ax.set_facecolor(BG_LIGHT)
     ax.grid(axis="y", color=GRAY_200, linewidth=0.5)
 
-    fig.suptitle("SACP: Sector-Adaptive Calibration Protocol — FRED Market Data",
-                 fontsize=13, fontweight="bold", y=1.02, color=SLATE)
+    fig.suptitle(
+        "SACP: Sector-Adaptive Calibration Protocol — FRED Market Data",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+        color=SLATE,
+    )
     fig.tight_layout()
     _save(fig, "sacp_regime_analysis", output_dir)
 
@@ -253,31 +343,62 @@ def fig_jsd_comparison(output_dir: Path) -> None:
     sectors = ["FRED\n(Real Data)", "ESA-AD v2", "EDP-SCADA v2", "CICIDS-2017"]
     airy_jsds = [orig["fred_airy_jsd"], 0.3494, 0.3296, 0.1532]
     haar_jsds = [orig["fred_haar_jsd"], 0.1930, 0.1874, 0.1322]
-    ratios = [a / max(h, 1e-10) for a, h in zip(airy_jsds, haar_jsds)]
+    ratios = [a / max(h, 1e-10) for a, h in zip(airy_jsds, haar_jsds, strict=False)]
     sector_colors = [SECT_FIN, SECT_AERO, SECT_ENRG, SECT_CYB]
 
     x = np.arange(len(sectors))
     width = 0.35
 
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.bar(x - width / 2, airy_jsds, width, label="Airy Wavelet (GMW β=3, γ=3)",
-           color=BLUE_600, edgecolor=WHITE, linewidth=1)
-    ax.bar(x + width / 2, haar_jsds, width, label="Haar Wavelet",
-           color=GRAY_400, edgecolor=WHITE, linewidth=1)
+    ax.bar(
+        x - width / 2,
+        airy_jsds,
+        width,
+        label="Airy Wavelet (GMW β=3, γ=3)",
+        color=BLUE_600,
+        edgecolor=WHITE,
+        linewidth=1,
+    )
+    ax.bar(
+        x + width / 2,
+        haar_jsds,
+        width,
+        label="Haar Wavelet",
+        color=GRAY_400,
+        edgecolor=WHITE,
+        linewidth=1,
+    )
 
     for i, r in enumerate(ratios):
         y_max = max(airy_jsds[i], haar_jsds[i])
-        ax.text(x[i], y_max + 0.015, f"{r:.2f}×", ha="center", va="bottom",
-                fontsize=10, fontweight="bold", color=sector_colors[i])
+        ax.text(
+            x[i],
+            y_max + 0.015,
+            f"{r:.2f}×",
+            ha="center",
+            va="bottom",
+            fontsize=10,
+            fontweight="bold",
+            color=sector_colors[i],
+        )
 
     ax.axvspan(-0.5, 0.5, alpha=0.08, color=SECT_FIN)
-    ax.text(0, max(airy_jsds[0], haar_jsds[0]) + 0.045, "REAL DATA",
-            ha="center", va="bottom", fontsize=8, fontweight="bold",
-            color=SECT_FIN, style="italic")
+    ax.text(
+        0,
+        max(airy_jsds[0], haar_jsds[0]) + 0.045,
+        "REAL DATA",
+        ha="center",
+        va="bottom",
+        fontsize=8,
+        fontweight="bold",
+        color=SECT_FIN,
+        style="italic",
+    )
 
     ax.set_ylabel("Jensen-Shannon Divergence (JSD)")
-    ax.set_title("Airy vs Haar Wavelet Spectral Sensitivity Across Domains",
-                 fontweight="bold", color=SLATE)
+    ax.set_title(
+        "Airy vs Haar Wavelet Spectral Sensitivity Across Domains", fontweight="bold", color=SLATE
+    )
     ax.set_xticks(x)
     ax.set_xticklabels(sectors)
     ax.legend(loc="upper right")
@@ -301,30 +422,34 @@ def fig_cdtv_heatmap(output_dir: Path) -> None:
     domain_colors = [SECT_FIN, SECT_AERO, SECT_ENRG, SECT_CYB]
 
     # Pre-SACP: from evidence/real_fred
-    pre_sacp = np.array([
-        [5, 4, 4, 4],  # FRED
-        [4, 5, 5, 4],  # ESA
-        [4, 5, 5, 5],  # EDP
-        [4, 4, 5, 5],  # CICIDS
-    ], dtype=float)
+    pre_sacp = np.array(
+        [
+            [5, 4, 4, 4],  # FRED
+            [4, 5, 5, 4],  # ESA
+            [4, 5, 5, 5],  # EDP
+            [4, 4, 5, 5],  # CICIDS
+        ],
+        dtype=float,
+    )
 
     # Post-SACP: from evidence/sacp
-    post_sacp = np.array([
-        [5, 5, 4, 4],  # FRED (SACP) — ESA now 5/5
-        [5, 5, 4, 4],  # ESA
-        [4, 4, 5, 4],  # EDP
-        [4, 4, 4, 5],  # CICIDS
-    ], dtype=float)
+    post_sacp = np.array(
+        [
+            [5, 5, 4, 4],  # FRED (SACP) — ESA now 5/5
+            [5, 5, 4, 4],  # ESA
+            [4, 4, 5, 4],  # EDP
+            [4, 4, 4, 5],  # CICIDS
+        ],
+        dtype=float,
+    )
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     for ax, data, title in [
         (axes[0], pre_sacp, "(a) Before SACP"),
         (axes[1], post_sacp, "(b) After SACP"),
     ]:
-        cmap = matplotlib.colors.ListedColormap([GRAY_200, AMBER_500, EMERALD_500])
-        bounds = [3.5, 4.5, 5.5]
         # Custom: 4=partial(amber), 5=full(green)
-        im = ax.imshow(data, cmap="RdYlGn", vmin=3, vmax=5, aspect="equal")
+        ax.imshow(data, cmap="RdYlGn", vmin=3, vmax=5, aspect="equal")
         ax.set_xticks(range(4))
         ax.set_yticks(range(4))
         ax.set_xticklabels(domains, fontsize=9)
@@ -334,18 +459,31 @@ def fig_cdtv_heatmap(output_dir: Path) -> None:
                 val = int(data[i, j])
                 color = WHITE if val == 5 else "black"
                 verdict = "✓" if val == 5 else "△"
-                ax.text(j, i, f"{verdict}\n{val}/5", ha="center", va="center",
-                        fontsize=10, fontweight="bold", color=color)
+                ax.text(
+                    j,
+                    i,
+                    f"{verdict}\n{val}/5",
+                    ha="center",
+                    va="center",
+                    fontsize=10,
+                    fontweight="bold",
+                    color=color,
+                )
         ax.set_title(title, fontweight="bold", fontsize=11, color=SLATE)
-        for tick, c in zip(ax.get_xticklabels(), domain_colors):
+        for tick, c in zip(ax.get_xticklabels(), domain_colors, strict=False):
             tick.set_color(c)
             tick.set_fontweight("bold")
-        for tick, c in zip(ax.get_yticklabels(), domain_colors):
+        for tick, c in zip(ax.get_yticklabels(), domain_colors, strict=False):
             tick.set_color(c)
             tick.set_fontweight("bold")
 
-    fig.suptitle("CDTV Cross-Domain Transfer Validation Matrix",
-                 fontsize=13, fontweight="bold", color=SLATE, y=1.02)
+    fig.suptitle(
+        "CDTV Cross-Domain Transfer Validation Matrix",
+        fontsize=13,
+        fontweight="bold",
+        color=SLATE,
+        y=1.02,
+    )
     fig.subplots_adjust(wspace=0.4)
     _save(fig, "cdtv_transfer_matrix", output_dir)
 
@@ -382,29 +520,67 @@ def fig_threshold_compression(output_dir: Path) -> None:
         1.4093,
     ]
     colors = [
-        "#ffcdd2", REGIME_CALM, SECT_FIN,
-        SECT_AERO, SECT_ENRG, SECT_CYB,
+        "#ffcdd2",
+        REGIME_CALM,
+        SECT_FIN,
+        SECT_AERO,
+        SECT_ENRG,
+        SECT_CYB,
     ]
-    bars = ax.barh(domain_labels, thresholds, color=colors, edgecolor=WHITE,
-                   linewidth=1.2, height=0.6)
+    bars = ax.barh(
+        domain_labels, thresholds, color=colors, edgecolor=WHITE, linewidth=1.2, height=0.6
+    )
     for bar, thr in zip(bars, thresholds, strict=False):
-        ax.text(thr + 0.05, bar.get_y() + bar.get_height() / 2,
-                f"{thr:.4f}", va="center", fontsize=9, fontweight="bold", color=SLATE)
+        ax.text(
+            thr + 0.05,
+            bar.get_y() + bar.get_height() / 2,
+            f"{thr:.4f}",
+            va="center",
+            fontsize=9,
+            fontweight="bold",
+            color=SLATE,
+        )
 
     ax.axvspan(1.2, 1.8, alpha=0.1, color=PASS_GREEN)
-    ax.text(1.5, -0.6, "Convergence\nZone", ha="center", va="top",
-            fontsize=8, color=PASS_GREEN, fontweight="bold", style="italic")
+    ax.text(
+        1.5,
+        -0.6,
+        "Convergence\nZone",
+        ha="center",
+        va="top",
+        fontsize=8,
+        color=PASS_GREEN,
+        fontweight="bold",
+        style="italic",
+    )
 
-    ax.annotate("", xy=(sacp["sacp_effective_threshold"], 1.5),
-                xytext=(orig["fred_conformal_threshold"], 0.5),
-                arrowprops={"arrowstyle": "->", "color": FAIL_RED, "lw": 2,
-                            "connectionstyle": "arc3,rad=-0.2"})
-    ax.text(2.3, 1.2, f"SACP\n{sacp['sacp_compression_ratio']:.1f}× compression",
-            fontsize=9, color=FAIL_RED, fontweight="bold", ha="center")
+    ax.annotate(
+        "",
+        xy=(sacp["sacp_effective_threshold"], 1.5),
+        xytext=(orig["fred_conformal_threshold"], 0.5),
+        arrowprops={
+            "arrowstyle": "->",
+            "color": FAIL_RED,
+            "lw": 2,
+            "connectionstyle": "arc3,rad=-0.2",
+        },
+    )
+    ax.text(
+        2.3,
+        1.2,
+        f"SACP\n{sacp['sacp_compression_ratio']:.1f}× compression",
+        fontsize=9,
+        color=FAIL_RED,
+        fontweight="bold",
+        ha="center",
+    )
 
     ax.set_xlabel("Conformal Decision Threshold")
-    ax.set_title("SACP Threshold Normalisation: Financial → Infrastructure Convergence",
-                 fontweight="bold", color=SLATE)
+    ax.set_title(
+        "SACP Threshold Normalisation: Financial → Infrastructure Convergence",
+        fontweight="bold",
+        color=SLATE,
+    )
     ax.set_facecolor(BG_LIGHT)
     ax.grid(axis="x", color=GRAY_200, linewidth=0.5)
     ax.invert_yaxis()
@@ -434,30 +610,73 @@ def fig_sees_pipeline(output_dir: Path) -> None:
     ]
     for label, color, x_pos in pillars:
         rect = FancyBboxPatch(
-            (x_pos, 1.5), 2.0, 2.2, boxstyle="round,pad=0.1",
-            facecolor=color, edgecolor="none", linewidth=1.5, alpha=0.85,
+            (x_pos, 1.5),
+            2.0,
+            2.2,
+            boxstyle="round,pad=0.1",
+            facecolor=color,
+            edgecolor="none",
+            linewidth=1.5,
+            alpha=0.85,
         )
         ax.add_patch(rect)
-        ax.text(x_pos + 1.0, 2.6, label, ha="center", va="center",
-                fontsize=8, fontweight="bold", color=WHITE)
+        ax.text(
+            x_pos + 1.0,
+            2.6,
+            label,
+            ha="center",
+            va="center",
+            fontsize=8,
+            fontweight="bold",
+            color=WHITE,
+        )
 
     fusion_rect = FancyBboxPatch(
-        (9.5, 1.0), 2.0, 2.8, boxstyle="round,pad=0.15",
-        facecolor="#ff6f00", edgecolor="none", linewidth=2,
+        (9.5, 1.0),
+        2.0,
+        2.8,
+        boxstyle="round,pad=0.15",
+        facecolor="#ff6f00",
+        edgecolor="none",
+        linewidth=2,
     )
     ax.add_patch(fusion_rect)
-    ax.text(10.5, 2.8, "Dempster–Shafer\nFusion", ha="center", va="center",
-            fontsize=9, fontweight="bold", color=WHITE)
-    ax.text(10.5, 1.8, "SEES\nScore", ha="center", va="center",
-            fontsize=10, fontweight="bold", color=WHITE)
+    ax.text(
+        10.5,
+        2.8,
+        "Dempster–Shafer\nFusion",
+        ha="center",
+        va="center",
+        fontsize=9,
+        fontweight="bold",
+        color=WHITE,
+    )
+    ax.text(
+        10.5,
+        1.8,
+        "SEES\nScore",
+        ha="center",
+        va="center",
+        fontsize=10,
+        fontweight="bold",
+        color=WHITE,
+    )
 
     for x_start in [3.0, 6.0, 9.0]:
-        ax.annotate("", xy=(min(x_start + 0.5, 9.5), 2.4),
-                    xytext=(x_start, 2.4),
-                    arrowprops={"arrowstyle": "->", "color": GRAY_400, "lw": 1.5})
+        ax.annotate(
+            "",
+            xy=(min(x_start + 0.5, 9.5), 2.4),
+            xytext=(x_start, 2.4),
+            arrowprops={"arrowstyle": "->", "color": GRAY_400, "lw": 1.5},
+        )
 
-    ax.set_title("SEES: Spectral-Entropic Evidence Synthesis Pipeline",
-                 fontsize=13, fontweight="bold", pad=10, color=SLATE)
+    ax.set_title(
+        "SEES: Spectral-Entropic Evidence Synthesis Pipeline",
+        fontsize=13,
+        fontweight="bold",
+        pad=10,
+        color=SLATE,
+    )
     _save(fig, "sees_pipeline", output_dir)
 
 
@@ -472,16 +691,29 @@ def fig_gate_progress(output_dir: Path) -> None:
     tests = [38, 72, 110, 169, 199, 365, 410, 548, 802, 882]
 
     fig, ax = plt.subplots(figsize=(10, 5))
-    bars = ax.barh(gates[::-1], tests[::-1], color=EMERALD_500,
-                   height=0.6, edgecolor=WHITE, linewidth=0.5)
+    bars = ax.barh(
+        gates[::-1], tests[::-1], color=EMERALD_500, height=0.6, edgecolor=WHITE, linewidth=0.5
+    )
     for bar_obj, t in zip(bars, tests[::-1], strict=False):
-        ax.text(bar_obj.get_width() + 5, bar_obj.get_y() + bar_obj.get_height() / 2,
-                f"{t} tests", va="center", ha="left", fontsize=9,
-                color=GRAY_700, fontweight="medium")
+        ax.text(
+            bar_obj.get_width() + 5,
+            bar_obj.get_y() + bar_obj.get_height() / 2,
+            f"{t} tests",
+            va="center",
+            ha="left",
+            fontsize=9,
+            color=GRAY_700,
+            fontweight="medium",
+        )
 
     ax.set_xlabel("Cumulative Test Count", fontsize=10, fontweight="medium")
-    ax.set_title("DARP Gated Development Progress — All 10 Gates Complete",
-                 fontsize=14, fontweight="bold", pad=15, color=SLATE)
+    ax.set_title(
+        "DARP Gated Development Progress — All 10 Gates Complete",
+        fontsize=14,
+        fontweight="bold",
+        pad=15,
+        color=SLATE,
+    )
     ax.set_xlim(0, max(tests) * 1.2)
 
     _apply_style(fig)
@@ -496,24 +728,33 @@ def fig_gate_progress(output_dir: Path) -> None:
 def fig_methodology_comparison(output_dir: Path) -> None:
     """Heatmap comparing DARP statistical approach vs. standard practices."""
     methods = [
-        "Significance Testing", "FWER Control", "Effect Size", "Bootstrap CI",
-        "Rank Stability", "Cryptographic Provenance", "Domain Isolation",
-        "Abstention-Aware Eval", "Cross-Domain Transfer", "Sector-Adaptive Calibration",
+        "Significance Testing",
+        "FWER Control",
+        "Effect Size",
+        "Bootstrap CI",
+        "Rank Stability",
+        "Cryptographic Provenance",
+        "Domain Isolation",
+        "Abstention-Aware Eval",
+        "Cross-Domain Transfer",
+        "Sector-Adaptive Calibration",
     ]
     approaches = ["Standard\nPractice", "Advanced\nML Eval", "DARP\n(This Work)"]
     # 0=absent, 1=partial, 2=full
-    matrix = np.array([
-        [2, 2, 2],  # Significance
-        [0, 1, 2],  # FWER
-        [0, 2, 2],  # Effect size
-        [0, 1, 2],  # Bootstrap CI
-        [0, 0, 2],  # Rank stability
-        [0, 0, 2],  # Crypto provenance
-        [0, 0, 2],  # Domain isolation
-        [0, 0, 2],  # Abstention-aware
-        [0, 0, 2],  # Cross-domain transfer (CDTV)
-        [0, 0, 2],  # Sector-adaptive calibration (SACP)
-    ])
+    matrix = np.array(
+        [
+            [2, 2, 2],  # Significance
+            [0, 1, 2],  # FWER
+            [0, 2, 2],  # Effect size
+            [0, 1, 2],  # Bootstrap CI
+            [0, 0, 2],  # Rank stability
+            [0, 0, 2],  # Crypto provenance
+            [0, 0, 2],  # Domain isolation
+            [0, 0, 2],  # Abstention-aware
+            [0, 0, 2],  # Cross-domain transfer (CDTV)
+            [0, 0, 2],  # Sector-adaptive calibration (SACP)
+        ]
+    )
 
     fig, ax = plt.subplots(figsize=(8, 7))
     cmap = matplotlib.colors.ListedColormap([GRAY_200, AMBER_500, EMERALD_500])
@@ -530,18 +771,37 @@ def fig_methodology_comparison(output_dir: Path) -> None:
     for i in range(len(methods)):
         for j in range(len(approaches)):
             color = WHITE if matrix[i, j] >= 1 else GRAY_400
-            ax.text(j, i, labels_map[matrix[i, j]], ha="center", va="center",
-                    fontsize=10, fontweight="bold", color=color)
+            ax.text(
+                j,
+                i,
+                labels_map[matrix[i, j]],
+                ha="center",
+                va="center",
+                fontsize=10,
+                fontweight="bold",
+                color=color,
+            )
 
-    ax.set_title("Methodological Comparison — DARP vs. Standard Approaches",
-                 fontsize=13, fontweight="bold", pad=15, color=SLATE)
+    ax.set_title(
+        "Methodological Comparison — DARP vs. Standard Approaches",
+        fontsize=13,
+        fontweight="bold",
+        pad=15,
+        color=SLATE,
+    )
     legend_elements = [
         mpatches.Patch(facecolor=GRAY_200, label="Absent", edgecolor=GRAY_300),
         mpatches.Patch(facecolor=AMBER_500, label="Partial"),
         mpatches.Patch(facecolor=EMERALD_500, label="Full Support"),
     ]
-    ax.legend(handles=legend_elements, loc="upper left",
-              bbox_to_anchor=(0, -0.08), ncol=3, fontsize=9, frameon=False)
+    ax.legend(
+        handles=legend_elements,
+        loc="upper left",
+        bbox_to_anchor=(0, -0.08),
+        ncol=3,
+        fontsize=9,
+        frameon=False,
+    )
     ax.tick_params(top=True, bottom=False, labeltop=True, labelbottom=False)
     for edge in ["top", "bottom", "left", "right"]:
         ax.spines[edge].set_visible(False)
