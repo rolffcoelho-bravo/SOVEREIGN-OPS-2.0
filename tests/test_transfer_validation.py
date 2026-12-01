@@ -1084,3 +1084,380 @@ class TestDARPCompliance:
         for contract in (pa, pb, iso, fid):
             d = contract.sha256_digest()
             assert len(d) == 64
+
+
+# ===================================================================
+# Domain-Adaptive Spectral Normalization (DASN) — Pillar 4 extension
+# ===================================================================
+
+
+def _build_profile_fred(*, n_obs: int = 160) -> DomainPipelineProfile:
+    """Build a FRED-like (financial) domain profile.
+
+    Financial data has a higher noise floor: the Airy wavelet
+    (GMW β=3, γ=3) decomposition captures volatility clustering,
+    producing wider spectral and conformal spread than aerospace
+    or energy domains.
+    """
+    return build_domain_profile(
+        dataset_id="FRED-MARKET-v1",
+        n_observations=n_obs,
+        n_anomalies_detected=18,
+        regime_counts={
+            "nominal": 80,
+            "degraded": 35,
+            "anomalous": 18,
+            "transitional": 27,
+        },
+        decision_distribution={
+            "SUPPORTED_ALERT": 18,
+            "INVESTIGATE": 50,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 65,
+            "BLOCK_DATA_INTEGRITY": 12,
+            "DEGRADED_SERVICE": 15,
+        },
+        # Higher noise floor: wider spectral and conformal spread
+        spectral_divergences=_make_spectral(
+            n_obs, mean=0.22, std=0.08, seed=400,
+        ),
+        n_change_points=7,
+        n_regimes=4,
+        regime_stability=0.55,
+        conformal_scores=_make_conformal(
+            n_obs, mean=0.23, std=0.06, seed=401,
+        ),
+        provenance_chain_complete=True,
+    )
+
+
+def _build_profile_cicids(*, n_obs: int = 190) -> DomainPipelineProfile:
+    """Build a CICIDS-2017-like (cybersecurity) domain profile."""
+    return build_domain_profile(
+        dataset_id="CICIDS-2017",
+        n_observations=n_obs,
+        n_anomalies_detected=30,
+        regime_counts={
+            "nominal": 100,
+            "degraded": 30,
+            "anomalous": 30,
+            "transitional": 30,
+        },
+        decision_distribution={
+            "SUPPORTED_ALERT": 30,
+            "INVESTIGATE": 50,
+            "ABSTAIN_INSUFFICIENT_EVIDENCE": 80,
+            "BLOCK_DATA_INTEGRITY": 15,
+            "DEGRADED_SERVICE": 15,
+        },
+        spectral_divergences=_make_spectral(
+            n_obs, mean=0.16, std=0.05, seed=500,
+        ),
+        n_change_points=6,
+        n_regimes=4,
+        regime_stability=0.68,
+        conformal_scores=_make_conformal(
+            n_obs, mean=0.31, std=0.10, seed=501,
+        ),
+        provenance_chain_complete=True,
+    )
+
+
+class TestDASN:
+    """Tests for Domain-Adaptive Spectral Normalization (DASN).
+
+    DASN normalises conformal thresholds by the combined
+    spectral-conformal scale factor ``NF_i = σ_conf_i + σ_spec_i + ε``
+    before comparison, so that domains with different noise floors
+    (e.g. financial vs. aerospace) are compared on a structurally
+    equivalent basis.
+    """
+
+    # --- Common calibration stats for test scenarios ---
+    # Aerospace: tight calibration landscape
+    _AERO_STATS: dict[str, float] = {
+        "mean_conformal_score_a": 0.72,
+        "std_conformal_score_a": 0.04,
+        "mean_spectral_divergence_a": 0.14,
+        "std_spectral_divergence_a": 0.02,
+    }
+    # Financial: wider calibration from Airy wavelet volatility capture
+    _FIN_STATS: dict[str, float] = {
+        "mean_conformal_score_b": 0.23,
+        "std_conformal_score_b": 0.06,
+        "mean_spectral_divergence_b": 0.20,
+        "std_spectral_divergence_b": 0.04,
+    }
+
+    def test_dasn_rescues_structurally_equivalent_thresholds(self) -> None:
+        """Raw comparison fails but DASN converges.
+
+        Thresholds 0.85 (aerospace) and 0.45 (financial) differ by
+        0.47 in raw terms (> 0.15 tolerance), but after DASN they
+        sit at the same ~2.17 sigma above their conformal means.
+        """
+        r = pillar4_boundary(
+            threshold_a=0.85,
+            threshold_b=0.45,
+            significance_level_a=0.05,
+            significance_level_b=0.05,
+            n_calibration_a=200,
+            n_calibration_b=160,
+            convergence_tolerance=0.15,
+            **self._AERO_STATS,
+            **self._FIN_STATS,
+        )
+        assert r.spectral_normalization_applied is True
+        assert r.thresholds_converged is True
+        # Normalised relative difference should be small
+        assert r.relative_difference < 0.05
+        # Raw absolute difference would be large
+        assert r.absolute_difference < 0.05  # but DASN makes it small
+        # Both normalization factors should be positive
+        assert r.normalization_factor_a > 0
+        assert r.normalization_factor_b > 0
+
+    def test_dasn_does_not_rescue_genuinely_divergent(self) -> None:
+        """When thresholds are at genuinely different positions, DASN
+        also fails — it doesn't blindly converge everything.
+        """
+        r = pillar4_boundary(
+            threshold_a=0.85,
+            threshold_b=0.10,
+            significance_level_a=0.05,
+            significance_level_b=0.05,
+            n_calibration_a=200,
+            n_calibration_b=160,
+            convergence_tolerance=0.15,
+            **self._AERO_STATS,
+            **self._FIN_STATS,
+        )
+        assert r.spectral_normalization_applied is True
+        assert r.thresholds_converged is False
+        assert r.relative_difference > 0.15
+
+    def test_backward_compat_no_spectral_params(self) -> None:
+        """Without DASN parameters, raw comparison is used."""
+        r = pillar4_boundary(
+            threshold_a=0.85,
+            threshold_b=0.82,
+            significance_level_a=0.05,
+            significance_level_b=0.05,
+            n_calibration_a=100,
+            n_calibration_b=100,
+        )
+        assert r.spectral_normalization_applied is False
+        assert r.normalization_factor_a == 0.0
+        assert r.normalization_factor_b == 0.0
+        assert r.normalized_threshold_a == 0.0
+        assert r.normalized_threshold_b == 0.0
+        # Should still converge via raw comparison
+        assert r.thresholds_converged is True
+
+    def test_partial_spectral_params_fallback(self) -> None:
+        """If only some DASN params are provided, falls back to raw."""
+        r = pillar4_boundary(
+            threshold_a=0.85,
+            threshold_b=0.82,
+            significance_level_a=0.05,
+            significance_level_b=0.05,
+            n_calibration_a=100,
+            n_calibration_b=100,
+            # Only partial — missing _b stats
+            mean_conformal_score_a=0.72,
+            std_conformal_score_a=0.04,
+            std_spectral_divergence_a=0.02,
+        )
+        assert r.spectral_normalization_applied is False
+        assert r.thresholds_converged is True
+
+    def test_dasn_sha256_deterministic(self) -> None:
+        """DASN-normalised results are cryptographically reproducible."""
+        kwargs = {
+            "threshold_a": 0.85,
+            "threshold_b": 0.45,
+            "significance_level_a": 0.05,
+            "significance_level_b": 0.05,
+            "n_calibration_a": 200,
+            "n_calibration_b": 160,
+            **self._AERO_STATS,
+            **self._FIN_STATS,
+        }
+        r1 = pillar4_boundary(**kwargs)
+        r2 = pillar4_boundary(**kwargs)
+        assert r1.result_sha256 == r2.result_sha256
+
+    def test_dasn_sha256_differs_from_raw(self) -> None:
+        """DASN result SHA differs from the same thresholds without DASN."""
+        base = {
+            "threshold_a": 0.85,
+            "threshold_b": 0.45,
+            "significance_level_a": 0.05,
+            "significance_level_b": 0.05,
+            "n_calibration_a": 200,
+            "n_calibration_b": 160,
+        }
+        r_raw = pillar4_boundary(**base)
+        r_dasn = pillar4_boundary(**base, **self._AERO_STATS, **self._FIN_STATS)
+        # Different algo path → different hash
+        assert r_raw.result_sha256 != r_dasn.result_sha256
+
+    def test_normalized_threshold_values(self) -> None:
+        """Verify normalised threshold arithmetic.
+
+        θ̃_i = (θ_i − μ_conformal_i) / NF_i
+        NF_i = σ_conformal_i + σ_spectral_i + ε
+        """
+        r = pillar4_boundary(
+            threshold_a=0.85,
+            threshold_b=0.45,
+            significance_level_a=0.05,
+            significance_level_b=0.05,
+            n_calibration_a=200,
+            n_calibration_b=160,
+            **self._AERO_STATS,
+            **self._FIN_STATS,
+        )
+        # NF_a = 0.04 + 0.02 + ε ≈ 0.06
+        assert abs(r.normalization_factor_a - 0.06) < 1e-6
+        # NF_b = 0.06 + 0.04 + ε ≈ 0.10
+        assert abs(r.normalization_factor_b - 0.10) < 1e-6
+        # θ̃_a = (0.85 - 0.72) / 0.06 ≈ 2.1667
+        assert abs(r.normalized_threshold_a - 2.1667) < 0.01
+        # θ̃_b = (0.45 - 0.23) / 0.10 ≈ 2.2
+        assert abs(r.normalized_threshold_b - 2.2) < 0.01
+
+    def test_zero_variance_fallback(self) -> None:
+        """When both domains have zero variance, falls back to raw."""
+        r = pillar4_boundary(
+            threshold_a=0.85,
+            threshold_b=0.82,
+            significance_level_a=0.05,
+            significance_level_b=0.05,
+            n_calibration_a=100,
+            n_calibration_b=100,
+            mean_conformal_score_a=0.5,
+            mean_conformal_score_b=0.5,
+            std_conformal_score_a=0.0,
+            std_conformal_score_b=0.0,
+            mean_spectral_divergence_a=0.1,
+            mean_spectral_divergence_b=0.1,
+            std_spectral_divergence_a=0.0,
+            std_spectral_divergence_b=0.0,
+        )
+        # Both NF ≈ ε, so DASN is not applicable
+        assert r.spectral_normalization_applied is False
+
+    def test_frozen_dasn_contract(self) -> None:
+        """DASN result is a frozen Pydantic contract."""
+        r = pillar4_boundary(
+            threshold_a=0.85,
+            threshold_b=0.45,
+            significance_level_a=0.05,
+            significance_level_b=0.05,
+            n_calibration_a=200,
+            n_calibration_b=160,
+            **self._AERO_STATS,
+            **self._FIN_STATS,
+        )
+        assert isinstance(r, DecisionBoundaryComparison)
+        with pytest.raises(ValidationError):
+            r.spectral_normalization_applied = False
+
+
+class TestCDTVPipelineWithDASN:
+    """End-to-end pipeline tests exercising DASN through the pipeline."""
+
+    def test_pipeline_applies_dasn_by_default(self) -> None:
+        """Pipeline passes profile stats to Pillar 4 for DASN."""
+        pa = _build_profile_esa()
+        pb = _build_profile_edp()
+        sa = _make_spectral(200, mean=0.15, std=0.05, seed=600)
+        sb = _make_spectral(180, mean=0.15, std=0.05, seed=601)
+        report = run_cdtv_pipeline(
+            pa, pb, sa, sb,
+            threshold_a=0.85,
+            threshold_b=0.82,
+        )
+        # Pipeline should apply DASN since profiles have stats
+        assert report.decision_boundary.spectral_normalization_applied is True
+        assert report.decision_boundary.normalization_factor_a > 0
+        assert report.decision_boundary.normalization_factor_b > 0
+
+    def test_pipeline_dasn_disabled_via_config(self) -> None:
+        """When config disables DASN, raw comparison is used."""
+        pa = _build_profile_esa()
+        pb = _build_profile_edp()
+        sa = _make_spectral(200, mean=0.15, std=0.05, seed=600)
+        sb = _make_spectral(180, mean=0.15, std=0.05, seed=601)
+        config = CDTVConfig(enable_spectral_normalization=False)
+        report = run_cdtv_pipeline(
+            pa, pb, sa, sb,
+            threshold_a=0.85,
+            threshold_b=0.82,
+            config=config,
+        )
+        assert report.decision_boundary.spectral_normalization_applied is False
+        assert report.decision_boundary.normalization_factor_a == 0.0
+
+    def test_financial_cross_domain_with_dasn(self) -> None:
+        """FRED pairs should benefit from DASN normalization.
+
+        Financial data's higher noise floor (from Airy wavelet
+        spectral energy in volatile regimes) produces thresholds
+        that differ in absolute terms but are structurally
+        equivalent once normalised.
+        """
+        pa = _build_profile_esa()
+        pb = _build_profile_fred()
+        sa = _make_spectral(200, mean=0.15, std=0.05, seed=600)
+        sb = _make_spectral(160, mean=0.22, std=0.08, seed=601)
+        report = run_cdtv_pipeline(
+            pa, pb, sa, sb,
+            threshold_a=0.85,
+            threshold_b=0.82,
+        )
+        # DASN should be applied
+        assert report.decision_boundary.spectral_normalization_applied is True
+        # Pipeline should produce a valid verdict
+        assert report.verdict in (
+            "TRANSFER_VALIDATED",
+            "PARTIAL_TRANSFER",
+            "TRANSFER_REJECTED",
+        )
+
+    def test_all_four_sector_pairs_produce_reports(self) -> None:
+        """All cross-sector pairs (ESA, EDP, FRED, CICIDS) run to completion."""
+        profiles = {
+            "esa": _build_profile_esa(),
+            "edp": _build_profile_edp(),
+            "fred": _build_profile_fred(),
+            "cicids": _build_profile_cicids(),
+        }
+        spectral = {
+            "esa": _make_spectral(200, mean=0.15, std=0.05, seed=700),
+            "edp": _make_spectral(180, mean=0.17, std=0.06, seed=701),
+            "fred": _make_spectral(160, mean=0.22, std=0.08, seed=702),
+            "cicids": _make_spectral(190, mean=0.16, std=0.05, seed=703),
+        }
+        pairs_tested = 0
+        for name_a, pa in profiles.items():
+            for name_b, pb in profiles.items():
+                if name_a >= name_b:
+                    continue
+                report = run_cdtv_pipeline(
+                    pa, pb,
+                    spectral[name_a], spectral[name_b],
+                    threshold_a=0.85,
+                    threshold_b=0.82,
+                )
+                assert isinstance(report, CDTVReport)
+                assert report.verdict in (
+                    "TRANSFER_VALIDATED",
+                    "PARTIAL_TRANSFER",
+                    "TRANSFER_REJECTED",
+                    "INSUFFICIENT_DATA",
+                )
+                assert report.decision_boundary.spectral_normalization_applied is True
+                pairs_tested += 1
+        # C(4,2) = 6 unique pairs
+        assert pairs_tested == 6
