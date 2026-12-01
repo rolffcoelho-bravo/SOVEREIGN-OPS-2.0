@@ -18,7 +18,9 @@ abstract: >-
   5-pillar cross-domain transfer validation (CDTV). 99 frozen Pydantic contracts
   with SHA-256 cryptographic provenance ensure full auditability from source
   bytes through every decision. Empirically validated with real DOI-pinned
-  datasets across all four sectors.
+  datasets across all four sectors. Includes sector-adaptive calibration
+  protocol (SACP) with Hill-estimator tail correction for heteroskedastic
+  financial data.
 keywords:
   - anomaly-detection
   - reliability-engineering
@@ -38,8 +40,11 @@ keywords:
   - pydantic
   - scada
   - data-sovereignty
+  - sector-adaptive-calibration
+  - hill-estimator
+  - regime-detection
 license: Apache-2.0
-version: 1.0.0
+version: 2.0.0
 date-released: "2026-12-01"
 doi: "10.5281/zenodo.24364518"
 identifiers:
