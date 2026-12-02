@@ -12,6 +12,8 @@ Organised into classes by pillar for clarity.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pytest
 from pydantic import ValidationError
@@ -1186,14 +1188,14 @@ class TestDASN:
 
     # --- Common calibration stats for test scenarios ---
     # Aerospace: tight calibration landscape
-    _AERO_STATS: dict[str, float] = {
+    _AERO_STATS: dict[str, Any] = {
         "mean_conformal_score_a": 0.72,
         "std_conformal_score_a": 0.04,
         "mean_spectral_divergence_a": 0.14,
         "std_spectral_divergence_a": 0.02,
     }
     # Financial: wider calibration from Airy wavelet volatility capture
-    _FIN_STATS: dict[str, float] = {
+    _FIN_STATS: dict[str, Any] = {
         "mean_conformal_score_b": 0.23,
         "std_conformal_score_b": 0.06,
         "mean_spectral_divergence_b": 0.20,
@@ -1300,7 +1302,7 @@ class TestDASN:
 
     def test_dasn_sha256_differs_from_raw(self) -> None:
         """DASN result SHA differs from the same thresholds without DASN."""
-        base = {
+        base: dict[str, Any] = {
             "threshold_a": 0.85,
             "threshold_b": 0.45,
             "significance_level_a": 0.05,
