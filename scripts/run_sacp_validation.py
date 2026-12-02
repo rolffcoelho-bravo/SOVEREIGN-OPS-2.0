@@ -35,6 +35,10 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+# Type alias for mypy --strict: NDArray requires a type parameter
+NDA = NDArray[np.float64]
+NDA_Int = NDArray[np.intp]
+
 # ── Ensure the src directory is importable ──
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
@@ -128,7 +132,7 @@ class RegimePartition:
     """VIX-based regime partition of a financial signal."""
 
     regime_labels: list[str]
-    regime_indices: dict[str, NDArray]
+    regime_indices: dict[str, NDA_Int]
     regime_counts: dict[str, int]
     regime_fractions: dict[str, float]
     n_regimes_active: int
@@ -210,8 +214,8 @@ def save_artefact(out_dir: Path, name: str, obj: Any) -> None:
 
 
 def partition_by_vix_regimes(
-    composite_signal: NDArray,
-    vix_z_scores: NDArray,
+    composite_signal: NDA,
+    vix_z_scores: NDA,
     boundaries: list[float] | None = None,
 ) -> RegimePartition:
     """Partition composite signal into VIX-defined volatility regimes.
@@ -262,7 +266,7 @@ def partition_by_vix_regimes(
 
 
 def hill_estimator(
-    scores: NDArray,
+    scores: NDA,
     quantile_fraction: float = 0.10,
 ) -> HillEstimate:
     """Compute the Hill estimator for the tail index of score distribution.
@@ -351,7 +355,7 @@ def tail_correction_factor(
 
 def compute_sacp_threshold(
     regime_partition: RegimePartition,
-    regime_scores: dict[str, NDArray],
+    regime_scores: dict[str, NDA],
     significance_level: float = 0.05,
     infrastructure_alpha: float = 5.0,
 ) -> SACPCalibration:
@@ -431,7 +435,7 @@ def compute_sacp_threshold(
 # ═══════════════════════════════════════════════════════════════
 
 
-def load_fred_composite() -> tuple[NDArray, NDArray, NDArray, str]:
+def load_fred_composite() -> tuple[NDA, NDA, NDA, str]:
     """Load real FRED data and compose the analysis signal.
 
     Returns (composite_signal, labels, vix_z_scores, sha256).
@@ -499,7 +503,7 @@ def load_fred_composite() -> tuple[NDArray, NDArray, NDArray, str]:
 def generate_sector_signal(
     rng: np.random.Generator,
     params: dict[str, Any],
-) -> tuple[NDArray, NDArray, str]:
+) -> tuple[NDA, NDA, str]:
     """Generate a signal with statistical properties matching a published dataset.
 
     These proxy signals preserve the first four statistical moments
@@ -535,8 +539,8 @@ def run_domain_pipeline(
     dataset_id: DatasetId,
     label: str,
     sector: str,
-    signal: NDArray,
-    labels: NDArray,
+    signal: NDA,
+    labels: NDA,
     source_sha: str,
     out_dir: Path,
     sacp_threshold_override: float | None = None,
@@ -904,7 +908,7 @@ def main() -> None:
     # Compute absolute deviation scores for entire signal
     signal_scores = np.abs(composite - np.mean(composite))
 
-    regime_scores: dict[str, NDArray] = {}
+    regime_scores: dict[str, NDA] = {}
     for rl in REGIME_LABELS:
         indices = partition.regime_indices[rl]
         if len(indices) > 0:
@@ -1076,11 +1080,11 @@ def main() -> None:
     print()
     print("  REGIME PARTITION:")
     for rl in REGIME_LABELS:
-        c = partition.regime_counts[rl]
-        f = partition.regime_fractions[rl]
-        thr = sacp_cal.regime_thresholds.get(rl, None)
-        thr_str = f"threshold={thr:.4f}" if thr else "insufficient"
-        print(f"    {rl:>10s}: {c:4d} ({100 * f:5.1f}%)  {thr_str}")
+        r_cnt: int = partition.regime_counts[rl]
+        r_frac: float = partition.regime_fractions[rl]
+        thr_val: float | None = sacp_cal.regime_thresholds.get(rl, None)
+        thr_str = f"threshold={thr_val:.4f}" if thr_val else "insufficient"
+        print(f"    {rl:>10s}: {r_cnt:4d} ({100 * r_frac:5.1f}%)  {thr_str}")
 
     # Save comprehensive summary
     summary = {
