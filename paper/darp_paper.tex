@@ -17,6 +17,7 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{multirow}
+\usepackage{adjustbox}
 \usepackage{tikz}
 \usepackage{pgfplots}
 \usepackage{pgfplotstable}
@@ -509,8 +510,8 @@ where $\kappa = \sum_{B \cap C = \emptyset} m_1(B) \cdot m_2(C)$ is
 the conflict mass.  The SEES score is the plausibility of anomaly:
 
 \begin{equation}
-  \text{SEES} = \mathrm{Pl}(\text{anomalous}) =
-    m(\{\text{anomalous}\}) + m(\Theta)
+  \text{SEES} = \mathrm{Pl}(\text{anom.}) =
+    m(\{\text{anom.}\}) + m(\Theta)
 \end{equation}
 
 % ============================================================
@@ -615,16 +616,18 @@ claim.
 \centering
 \caption{Evaluation datasets across four sectors.}
 \label{tab:datasets}
+\adjustbox{max width=\columnwidth}{%
+\footnotesize
 \begin{tabular}{@{}llrll@{}}
 \toprule
-Sector & Dataset & Size & Source & License \\
+Sector & Dataset & Size & Source & Licence \\
 \midrule
-Aerospace & ESA-AD v2 & 11.6\,GB & Zenodo & CC BY 3.0 IGO \\
+Aerospace & ESA-AD v2 & 11.6\,GB & Zenodo & CC BY 3.0 \\
 Energy & EDP SCADA v2 & 188.8\,MB & Mendeley & CC BY 4.0 \\
 Financial & FRED Series & 12\,MB & FRED & Public \\
-Defense & CICIDS-2017 & 6.4\,GB & UNB & Public \\
+Defence & CICIDS-2017 & 6.4\,GB & UNB & Public \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \textbf{Aerospace (ESA-AD v2).}  Housekeeping telemetry from three ESA
@@ -683,13 +686,15 @@ Jensen--Shannon divergence results across all four sectors.
   its native data: ESA orbital telemetry, EDP SCADA vibration, CICIDS
   network flows, and FRED S\&P~500 + VIX composite signals.}
 \label{tab:jsd}
-\begin{tabular}{@{}lccc@{}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccr@{}}
 \toprule
-Sector & Airy & Haar & Ratio \\
+Sector & Airy JSD & Haar JSD & Ratio \\
 \midrule
 Aerospace (ESA) & 0.349 & 0.193 & $1.81\times$ \\
 Energy (EDP) & 0.330 & 0.187 & $1.76\times$ \\
-Defense (CICIDS) & 0.153 & 0.132 & $1.16\times$ \\
+Defence (CICIDS) & 0.153 & 0.132 & $1.16\times$ \\
 Financial (FRED) & 0.073 & 0.029 & $\mathbf{2.54\times}$ \\
 \bottomrule
 \end{tabular}
@@ -741,19 +746,21 @@ domain pairs.
   tolerance~0.15).  Post-SACP results are reported in
   \Cref{tab:cdtv-post-sacp}.}
 \label{tab:cdtv}
+\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Pair & Pillars & $\Delta_{\mathrm{rel}}$ & Verdict \\
+Domain Pair & Pass & $\Delta_{\mathrm{rel}}$ & Verdict \\
 \midrule
-ESA $\leftrightarrow$ EDP & 5/5 & 0.066 & \textcolor{passgreen}{\textsc{validated}} \\
-ESA $\leftrightarrow$ CICIDS & 4/5 & 0.178 & \textcolor{warnAmber}{\textsc{partial}} \\
-EDP $\leftrightarrow$ CICIDS & 5/5 & 0.121 & \textcolor{passgreen}{\textsc{validated}} \\
+ESA--EDP & 5/5 & 0.066 & \textcolor{passgreen}{\textsc{valid.}} \\
+ESA--CICIDS & 4/5 & 0.178 & \textcolor{warnAmber}{\textsc{partial}} \\
+EDP--CICIDS & 5/5 & 0.121 & \textcolor{passgreen}{\textsc{valid.}} \\
 \rowcolor{airyblue!8}
-\textbf{FRED} $\leftrightarrow$ \textbf{ESA} & \textbf{4/5} & \textbf{0.924} & \textcolor{warnAmber}{\textsc{partial}} \\
+\textbf{FRED--ESA} & \textbf{4/5} & \textbf{0.924} & \textcolor{warnAmber}{\textsc{partial}} \\
 \rowcolor{airyblue!8}
-\textbf{FRED} $\leftrightarrow$ \textbf{EDP} & \textbf{4/5} & \textbf{0.919} & \textcolor{warnAmber}{\textsc{partial}} \\
+\textbf{FRED--EDP} & \textbf{4/5} & \textbf{0.919} & \textcolor{warnAmber}{\textsc{partial}} \\
 \rowcolor{airyblue!8}
-\textbf{FRED} $\leftrightarrow$ \textbf{CICIDS} & \textbf{4/5} & \textbf{0.908} & \textcolor{warnAmber}{\textsc{partial}} \\
+\textbf{FRED--CICIDS} & \textbf{4/5} & \textbf{0.908} & \textcolor{warnAmber}{\textsc{partial}} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -969,16 +976,18 @@ per-regime calibration results.
   by~10.7\%, bringing the financial sector into alignment with the
   telemetry cluster ($\theta \in [1.31, 1.51]$).}
 \label{tab:sacp-regimes}
-\begin{tabular}{@{}lcccc@{}}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrcr@{}}
 \toprule
-Regime & Observations & Fraction & $\theta$ & Hill~$\hat{\alpha}$ \\
+Regime & $n$ & Frac. & $\theta$ & Hill~$\hat{\alpha}$ \\
 \midrule
-Calm & 844 & 82.5\% & 1.175 & 7.528 \\
-Elevated & 87 & 8.5\% & 1.455 & 26.353 \\
-Stressed & 23 & 2.2\% & 1.978 & 204.705 \\
-Crisis & 69 & 6.7\% & 3.534 & 6.454 \\
+Calm & 844 & 82.5\% & 1.175 & 7.53 \\
+Elevated & 87 & 8.5\% & 1.455 & 26.35 \\
+Stressed & 23 & 2.2\% & 1.978 & 204.71 \\
+Crisis & 69 & 6.7\% & 3.534 & 6.45 \\
 \midrule
-\textbf{SACP effective} & \textbf{1{,}023} & --- &
+\textbf{Effective} & \textbf{1{,}023} & --- &
   $\mathbf{1.541}$ & --- \\
 \bottomrule
 \end{tabular}
@@ -1019,16 +1028,19 @@ structural differences in noise-floor dynamics that SACP
 \caption{Post-SACP CDTV transfer results for FRED financial pairs.
   SACP upgrades FRED--ESA to full 5/5 validation.}
 \label{tab:cdtv-post-sacp}
+\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Pair & Pillars & $\Delta_{\mathrm{rel}}$ & Verdict \\
+Domain Pair & Pass & $\Delta_{\mathrm{rel}}$ & Verdict \\
 \midrule
-\textbf{FRED} $\leftrightarrow$ \textbf{ESA} & \textbf{5/5} &
+\rowcolor{airyblue!8}
+\textbf{FRED--ESA} & \textbf{5/5} &
   \textbf{0.089} &
-  \textcolor{passgreen}{\textsc{validated}} \\
-FRED $\leftrightarrow$ EDP & 4/5 & 0.512 &
+  \textcolor{passgreen}{\textsc{valid.}} \\
+FRED--EDP & 4/5 & 0.512 &
   \textcolor{warnAmber}{\textsc{partial}} \\
-FRED $\leftrightarrow$ CICIDS & 4/5 & 0.634 &
+FRED--CICIDS & 4/5 & 0.634 &
   \textcolor{warnAmber}{\textsc{partial}} \\
 \bottomrule
 \end{tabular}
