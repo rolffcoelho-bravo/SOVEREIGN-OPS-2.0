@@ -35,6 +35,16 @@ private/
 *.sqlite*
 *.db
 
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
 # Private specifications — local only, never published
 CODEX_MASTER_PROMPT_V2.md
 SHOCKBRIDGE_SOVEREIGN_OPS_V2_BLUEPRINT.md
