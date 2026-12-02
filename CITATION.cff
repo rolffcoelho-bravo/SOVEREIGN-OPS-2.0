@@ -44,8 +44,8 @@ keywords:
   - hill-estimator
   - regime-detection
 license: Apache-2.0
-version: 2.0.0
-date-released: "2026-12-01"
+version: 2.1.0
+date-released: "2026-12-02"
 doi: "10.5281/zenodo.24364518"
 identifiers:
   - type: doi
