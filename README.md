@@ -617,8 +617,4 @@ Dataset licenses are separate and documented in [DATA_RIGHTS.md](DATA_RIGHTS.md)
 
 ---
 
-<div align="center">
-
-*ShockBridge Pulse Research Lab · [shockbridgepulse.com](https://shockbridgepulse.com)*
-
-</div>
+*Rodolfo Pereira — ShockBridge Pulse Research Lab · [shockbridgepulse.com](https://shockbridgepulse.com)*
