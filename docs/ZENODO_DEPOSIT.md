@@ -1,4 +1,4 @@
-# Zenodo Deposit Guide: SOVEREIGN-OPS v2.1.0
+# Zenodo Deposit Guide: SOVEREIGN-OPS v2.1.1
 
 > **Purpose:** Archive the DARP software on Zenodo to obtain a citable DOI
 > for the research paper and ensure long-term reproducibility.
@@ -10,7 +10,7 @@
 | Item | Status |
 |------|--------|
 | `.zenodo.json` | Configured (metadata, keywords, related DOIs) |
-| `CITATION.cff` | Updated to v2.1.0, date 2026-12-02 |
+| `CITATION.cff` | Updated to v2.1.1, date 2026-12-02 |
 | `RELEASE_NOTES.md` | Strategic release notes for full DARP framework |
 | GitHub repo | `rolffcoelho-bravo/SOVEREIGN-OPS-2.0` |
 | Zenodo account | [zenodo.org](https://zenodo.org): sign in with GitHub |
@@ -33,9 +33,9 @@ archives each GitHub Release as a versioned deposit.
 ### Step 2: Create the GitHub Release
 
 1. Go to [github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/releases/new](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/releases/new)
-2. **Tag:** Create a new tag `v2.1.0` on publish (or select it if it exists)
+2. **Tag:** Create a new tag `v2.1.1` on publish (or select it if it exists)
 3. **Target branch:** `main`
-4. **Release title:** `v2.1.0: Domain-Aware Reliability Protocol (DARP)`
+4. **Release title:** `v2.1.1: Domain-Aware Reliability Protocol (DARP)`
 5. **Description:** Copy the contents of `RELEASE_NOTES.md`: it contains:
    - Full DARP framework overview (not just the SACP extension)
    - Core innovations: SEES, ASRD, CDTV, SACP
@@ -76,7 +76,7 @@ In `paper/darp_paper.tex`, update the software citation with the Zenodo DOI:
 @software{pereira2026darp,
   author    = {Pereira, Rodolfo},
   title     = {SOVEREIGN-OPS: Domain-Aware Reliability Protocol},
-  version   = {2.1.0},
+  version   = {2.1.1},
   year      = {2026},
   doi       = {10.5281/zenodo.XXXXXXX},
   publisher = {Zenodo}
@@ -96,10 +96,10 @@ If you prefer a one-time deposit without GitHub integration:
 ./scripts/build_zenodo_archive.sh
 ```
 
-This creates `dist/sovereign-ops-2.0-v2.1.0-zenodo.zip` containing:
+This creates `dist/sovereign-ops-2.0-v2.1.1-zenodo.zip` containing:
 
 ```
-sovereign-ops-2.0-v2.1.0/
+sovereign-ops-2.0-v2.1.1/
 ├── src/              Python modules (DARP core, 4 parsers, 10 gates)
 ├── tests/            Test suite (965 tests)
 ├── scripts/          Build, visualization, and analysis scripts
@@ -113,7 +113,7 @@ sovereign-ops-2.0-v2.1.0/
 ├── DATASET_REGISTRY.json  DOI-pinned provenance for all 4 datasets
 ├── MANIFEST.json     SHA-256 hashes of every file in the archive
 ├── REPRODUCE.md      Step-by-step replication instructions
-├── RELEASE_NOTES.md  Strategic release notes for v2.1.0
+├── RELEASE_NOTES.md  Strategic release notes for v2.1.1
 ├── CITATION.cff      Machine-readable citation metadata
 ├── .zenodo.json      Zenodo deposit metadata
 ├── pyproject.toml    Build configuration
@@ -125,14 +125,14 @@ sovereign-ops-2.0-v2.1.0/
 ### Step 2: Upload to Zenodo
 
 1. Go to [zenodo.org/uploads/new](https://zenodo.org/uploads/new)
-2. **Upload** the archive file (`dist/sovereign-ops-2.0-v2.1.0-zenodo.zip`)
+2. **Upload** the archive file (`dist/sovereign-ops-2.0-v2.1.1-zenodo.zip`)
 3. Fill in metadata (matches `.zenodo.json`):
 
 | Field | Value |
 |-------|-------|
 | **Title** | Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection |
 | **Upload type** | Software |
-| **Version** | 2.1.0 |
+| **Version** | 2.1.1 |
 | **Creators** | Pereira, Rodolfo: ShockBridge Pulse Research Lab |
 | **License** | Apache-2.0 |
 | **Description** | DARP is a reliability framework for cross-domain operational assurance spanning aerospace (ESA), energy (EDP SCADA), financial (FRED), and defense (CICIDS-2017) sectors. Core innovations: Spectral-Entropic Evidence Synthesis (SEES) using Airy wavelets (GMW β=3, γ=3), Adaptive Spectral Regime Detection (ASRD), Cross-Domain Transfer Validation (CDTV), and Sector-Adaptive Calibration Protocol (SACP). 6/6 TRANSFER_VALIDATED after bidirectional SACP. Validated with 965 tests under mypy --strict type checking. |
@@ -165,8 +165,8 @@ The reviewer can then reproduce the results:
 
 ```bash
 # Download and extract
-unzip sovereign-ops-2.0-v2.1.0-zenodo.zip
-cd sovereign-ops-2.0-v2.1.0
+unzip sovereign-ops-2.0-v2.1.1-zenodo.zip
+cd sovereign-ops-2.0-v2.1.1
 
 # Option 1: Python
 uv sync --locked

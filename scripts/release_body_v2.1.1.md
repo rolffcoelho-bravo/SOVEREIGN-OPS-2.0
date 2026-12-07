@@ -1,4 +1,4 @@
-## SOVEREIGN-OPS 2.0: Release v2.1.0
+## SOVEREIGN-OPS 2.0: Release v2.1.1
 
 **Domain-Aware Reliability Protocol (DARP)**: a novel reliability framework for cross-domain operational assurance that unifies spectral analysis, information-theoretic evidence synthesis, and conformal inference under a rigorous 10-gate development framework.
 

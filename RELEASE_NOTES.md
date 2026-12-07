@@ -1,6 +1,6 @@
-# SOVEREIGN-OPS 2.1.0: Domain-Aware Reliability Protocol
+# SOVEREIGN-OPS 2.1.1: Domain-Aware Reliability Protocol
 
-> Full-system research software for cross-domain anomaly detection.
+> Full-system research software for cross-domain operational reliability.
 > 10-gate gated development pipeline validated across four critical
 > infrastructure sectors using only real, DOI-pinned datasets.
 
@@ -127,7 +127,7 @@ uv run --locked python scripts/generate_figures.py       # publication figures
   author    = {Pereira, Rodolfo},
   title     = {Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection},
   year      = {2026},
-  version   = {2.1.0},
+  version   = {2.1.1},
   doi       = {10.5281/zenodo.24364518},
   url       = {https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0},
   publisher = {Zenodo}

@@ -107,7 +107,7 @@ zip ../darp_arxiv_submission.zip \
 | **Cross-list categories** | `stat.ML` (Statistics: Machine Learning), `cs.AI` (Artificial Intelligence) |
 
 > **Why `cs.LG`:** The paper presents a novel computational methodology
-> for anomaly detection with machine learning components (wavelets,
+> for operational reliability with machine learning components (wavelets,
 > conformal prediction, Dempster-Shafer). This is the standard category
 > for ML methodology papers.
 

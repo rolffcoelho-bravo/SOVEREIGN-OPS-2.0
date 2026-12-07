@@ -1,17 +1,16 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection"
+title: "Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Domain Operational Assurance"
 authors:
   - family-names: Pereira
     given-names: Rodolfo
-    orcid: ""
     affiliation: "ShockBridge Pulse Research Lab"
 repository-code: "https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0"
 url: "https://shockbridgepulse.com"
 abstract: >-
   Research software implementing the Domain-Aware Reliability Protocol (DARP)
-  for cross-sector anomaly detection across aerospace (ESA), energy (EDP SCADA),
+  for cross-domain operational reliability across aerospace (ESA), energy (EDP SCADA),
   financial markets (FRED), and defense/cybersecurity (CICIDS-2017). Features
   Airy wavelet spectral analysis, Rényi entropy profiling, conformal prediction,
   Dempster-Shafer fusion, adaptive spectral regime detection (ASRD), and
@@ -22,7 +21,7 @@ abstract: >-
   protocol (SACP) with Hill-estimator tail correction for heteroskedastic
   financial data.
 keywords:
-  - anomaly-detection
+  - operational-reliability
   - reliability-engineering
   - abstention
   - domain-aware
@@ -44,8 +43,8 @@ keywords:
   - hill-estimator
   - regime-detection
 license: Apache-2.0
-version: 2.1.0
-date-released: "2026-12-02"
+version: 2.1.1
+date-released: "2026-12-07"
 doi: "10.5281/zenodo.24364518"
 identifiers:
   - type: doi
