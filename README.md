@@ -197,7 +197,7 @@ All five layers produce immutable Pydantic contracts with SHA-256 provenance cha
 
 ### II. Spectral-Entropic Evidence Synthesis (SEES, G7)
 
-A four-component framework for multi-domain anomaly characterisation that fuses signal-theoretic, information-theoretic, and uncertainty-aware evidence into a single auditable score.
+A four-component evidence synthesis framework that fuses signal-theoretic, information-theoretic, and uncertainty-aware evidence into a single auditable reliability score.
 
 <div align="center">
 
@@ -449,6 +449,95 @@ uv run --locked ruff check .                  # Lint
 uv run --locked ruff format --check .         # Format verification
 ```
 
+## Python SDK
+
+Sovereign Ops exposes a clean Python SDK for programmatic use. All public symbols are available from the top-level `sovereign_ops` package via lazy imports.
+
+### Installation
+
+```bash
+# From source (recommended)
+git clone https://github.com/rolffcoelho-bravo/sovereign-ops-2.0.git
+cd sovereign-ops-2.0
+uv sync --locked
+
+# Or install directly from GitHub
+pip install git+https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0.git
+```
+
+### SDK Usage: SEES Pipeline
+
+```python
+import numpy as np
+from sovereign_ops import SEES, SEESConfig, SEESReport
+
+# Configure the SEES pipeline
+config = SEESConfig()  # defaults: beta=3.0, gamma=3.0 (Airy wavelet)
+
+# Analyse a signal against a reference baseline
+sees = SEES(config=config)
+report: SEESReport = sees.analyse(signal, reference)
+
+print(report.verdict)          # 'normal' | 'anomalous' | 'uncertain'
+print(report.belief_anomaly)   # Dempster-Shafer belief in [0, 1]
+print(report.conflict_mass)    # Evidence conflict (kappa < 0.15 = concordant)
+```
+
+### SDK Usage: Individual Pillars
+
+```python
+from sovereign_ops import airy_cwt, renyi_spectrum, conformal_threshold, dempster_combine
+
+# P1: Airy Wavelet spectral analysis (GMW beta=3, gamma=3)
+scales = np.geomspace(1.0, 64.0, num=32)
+scalogram = airy_cwt(signal, scales=scales, beta=3.0, gamma=3.0)
+
+# P2: Renyi entropy divergence profiling
+spectrum = renyi_spectrum(signal, dataset_id="ESA-AD-v2", alphas=(0.5, 1.0, 2.0, 3.0))
+
+# P3: Conformal prediction with distribution-free coverage guarantee
+threshold = conformal_threshold(calibration_scores, significance_level=0.05)
+
+# P4: Dempster-Shafer evidence fusion
+fused = dempster_combine(mass_spectral, mass_entropy)
+```
+
+### SDK Usage: Cross-Domain Transfer Validation
+
+```python
+from sovereign_ops import run_cdtv_pipeline, CDTVConfig
+
+config = CDTVConfig(significance_level=0.05, boundary_convergence_tolerance=0.15)
+report = run_cdtv_pipeline(profile_a, profile_b, config=config)
+
+print(report.verdict)       # TRANSFER_VALIDATED | PARTIAL_TRANSFER | TRANSFER_REJECTED
+print(report.pillars_passed)  # 5/5 for full validation
+```
+
+### Public API Surface
+
+| Symbol | Module | Description |
+|---|---|---|
+| `SEES` | `synthesis` | Main entry point: full 4-pillar evidence synthesis pipeline |
+| `SEESConfig` | `g7_contracts` | Airy wavelet configuration (beta, gamma, scales) |
+| `SEESReport` | `g7_contracts` | Immutable result: verdict, belief, conflict mass, per-pillar evidence |
+| `run_pipeline` | `pipeline` | Single-domain DARP pipeline with cryptographic provenance |
+| `PipelineResult` | `pipeline` | Pipeline output: decision envelope + evidence chain |
+| `airy_cwt` | `spectral` | Airy wavelet continuous wavelet transform |
+| `renyi_spectrum` | `entropy` | Renyi alpha-spectrum construction |
+| `renyi_divergence` | `entropy` | Divergence profile between reference and test distributions |
+| `conformal_threshold` | `conformal` | Distribution-free conformal calibration |
+| `dempster_combine` | `synthesis` | Dempster-Shafer pairwise evidence fusion |
+| `run_cdtv_pipeline` | `transfer_validation` | Cross-domain transfer validation (5-pillar) |
+| `CDTVConfig` | `g9_contracts` | CDTV configuration: significance, tolerance, min observations |
+| `DatasetId` | `contracts` | Type-safe domain identifier |
+
+All 13 public symbols are importable from `sovereign_ops` directly. Each function returns frozen Pydantic contracts with SHA-256 provenance.
+
+<br>
+
+---
+
 ## Docker Deployment
 
 ```bash
@@ -605,7 +694,7 @@ This repository (`SOVEREIGN-OPS-2.0`) contains the open research platform. Propr
   organization = {ShockBridge Pulse Research Lab},
   url          = {https://github.com/rolffcoelho-bravo/sovereign-ops-2.0},
   doi          = {10.5281/zenodo.24364517},
-  version      = {2.0.0},
+  version      = {2.1.0},
   note         = {DARP, SEES, ASRD, CDTV, SACP, Airy wavelets, conformal prediction,
                   Dempster-Shafer fusion, Hill-estimator tail correction,
                   5-layer confirmatory evaluation, 4-sector cross-domain validation}
