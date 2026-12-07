@@ -2,7 +2,7 @@
 
 GATE: **G0**
 
-STATUS: **PASS_WITH_LIMITATIONS** — local software checks pass. Hosted CI has
+STATUS: **PASS_WITH_LIMITATIONS**: local software checks pass. Hosted CI has
 not run; ESA v2 rights remain unresolved. This is not a claim that G1 is cleared
 or that the final product is implemented.
 

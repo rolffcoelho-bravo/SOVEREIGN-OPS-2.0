@@ -13,7 +13,7 @@ Statistical tests
 - Pillar 4: Relative threshold difference
 - Pillar 5: Boolean chain-completeness verification
 
-No raw data crosses this module — only the ``DomainPipelineProfile``
+No raw data crosses this module: only the ``DomainPipelineProfile``
 summaries and score arrays for the statistical tests.
 """
 
@@ -131,7 +131,7 @@ def build_domain_profile(
 
 
 # ---------------------------------------------------------------------------
-# Pillar 1 — Structural Isomorphism
+# Pillar 1: Structural Isomorphism
 # ---------------------------------------------------------------------------
 
 
@@ -161,7 +161,7 @@ def test_structural_isomorphism(
     k = contingency.shape[1]
 
     if k < 2:
-        # Degenerate: all in one category — trivially isomorphic
+        # Degenerate: all in one category: trivially isomorphic
         result_sha = _sha(b"degenerate_isomorphism")
         return StructuralIsomorphismResult(
             chi_squared_statistic=0.0,
@@ -228,7 +228,7 @@ def test_structural_isomorphism(
 
 
 # ---------------------------------------------------------------------------
-# Pillar 2 — Pipeline Fidelity
+# Pillar 2: Pipeline Fidelity
 # ---------------------------------------------------------------------------
 
 
@@ -252,7 +252,7 @@ def test_pipeline_fidelity(
     else:
         u_stat = 0.0
         u_p = 1.0
-        spec_compatible = True  # Insufficient data — not enough to reject
+        spec_compatible = True  # Insufficient data: not enough to reject
 
     # Change-point density comparison
     cpd_a = profile_a.change_point_density
@@ -260,7 +260,7 @@ def test_pipeline_fidelity(
     if cpd_b > 0:
         cpd_ratio = cpd_a / cpd_b
     elif cpd_a > 0:
-        cpd_ratio = 10.0  # One has CPs, other doesn't — large ratio
+        cpd_ratio = 10.0  # One has CPs, other doesn't: large ratio
     else:
         cpd_ratio = 1.0  # Neither has CPs
 
@@ -294,7 +294,7 @@ def test_pipeline_fidelity(
 
 
 # ---------------------------------------------------------------------------
-# Pillar 3 — Regime Transfer Coherence
+# Pillar 3: Regime Transfer Coherence
 # ---------------------------------------------------------------------------
 
 
@@ -366,7 +366,7 @@ def test_regime_transfer(
 
 
 # ---------------------------------------------------------------------------
-# Pillar 4 — Decision Boundary Stability
+# Pillar 4: Decision Boundary Stability
 # ---------------------------------------------------------------------------
 
 
@@ -483,7 +483,7 @@ def test_decision_boundary(
 
 
 # ---------------------------------------------------------------------------
-# Pillar 5 — Provenance Chain Completeness
+# Pillar 5: Provenance Chain Completeness
 # ---------------------------------------------------------------------------
 
 
@@ -659,7 +659,7 @@ def run_cdtv_pipeline(
     # Pillar 4: Decision Boundary Stability (with optional DASN)
     _dasn_kwargs: dict[str, float] = {}
     if config.enable_spectral_normalization:
-        # Domain-Adaptive Spectral Normalization (DASN) — pass
+        # Domain-Adaptive Spectral Normalization (DASN): pass
         # calibration landscape stats so thresholds are compared on a
         # structurally equivalent basis across domains.
         _dasn_kwargs = {

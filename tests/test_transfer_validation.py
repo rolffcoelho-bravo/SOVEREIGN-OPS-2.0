@@ -49,7 +49,7 @@ from sovereign_ops.transfer_validation import (
 )
 
 # ---------------------------------------------------------------------------
-# Test fixtures — reusable profile builders
+# Test fixtures: reusable profile builders
 # ---------------------------------------------------------------------------
 
 
@@ -242,7 +242,7 @@ class TestBuildDomainProfile:
 
 
 # ===================================================================
-# Pillar 1 — Structural Isomorphism
+# Pillar 1: Structural Isomorphism
 # ===================================================================
 
 
@@ -393,7 +393,7 @@ class TestStructuralIsomorphism:
 
 
 # ===================================================================
-# Pillar 2 — Pipeline Fidelity
+# Pillar 2: Pipeline Fidelity
 # ===================================================================
 
 
@@ -501,7 +501,7 @@ class TestPipelineFidelity:
 
 
 # ===================================================================
-# Pillar 3 — Regime Transfer Coherence
+# Pillar 3: Regime Transfer Coherence
 # ===================================================================
 
 
@@ -590,7 +590,7 @@ class TestRegimeTransfer:
 
 
 # ===================================================================
-# Pillar 4 — Decision Boundary Stability
+# Pillar 4: Decision Boundary Stability
 # ===================================================================
 
 
@@ -681,7 +681,7 @@ class TestDecisionBoundary:
 
 
 # ===================================================================
-# Pillar 5 — Provenance Chain Completeness
+# Pillar 5: Provenance Chain Completeness
 # ===================================================================
 
 
@@ -1018,7 +1018,7 @@ class TestRunCDTVPipeline:
 
 
 # ===================================================================
-# DARP compliance — cross-cutting
+# DARP compliance: cross-cutting
 # ===================================================================
 
 
@@ -1089,7 +1089,7 @@ class TestDARPCompliance:
 
 
 # ===================================================================
-# Domain-Adaptive Spectral Normalization (DASN) — Pillar 4 extension
+# Domain-Adaptive Spectral Normalization (DASN): Pillar 4 extension
 # ===================================================================
 
 
@@ -1232,7 +1232,7 @@ class TestDASN:
 
     def test_dasn_does_not_rescue_genuinely_divergent(self) -> None:
         """When thresholds are at genuinely different positions, DASN
-        also fails — it doesn't blindly converge everything.
+        also fails: it doesn't blindly converge everything.
         """
         r = pillar4_boundary(
             threshold_a=0.85,
@@ -1276,7 +1276,7 @@ class TestDASN:
             significance_level_b=0.05,
             n_calibration_a=100,
             n_calibration_b=100,
-            # Only partial — missing _b stats
+            # Only partial: missing _b stats
             mean_conformal_score_a=0.72,
             std_conformal_score_a=0.04,
             std_spectral_divergence_a=0.02,

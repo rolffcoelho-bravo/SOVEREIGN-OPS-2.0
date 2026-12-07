@@ -1,9 +1,9 @@
 """Single-domain anomaly detectors with abstention support.
 
 Every detector follows the same protocol:
-  1. ``fit(values)`` — learn the distribution from training data.
-  2. ``score(values)`` — compute anomaly scores (higher → more anomalous).
-  3. ``predict(values, config)`` — produce ``DetectorPrediction`` contracts
+  1. ``fit(values)``: learn the distribution from training data.
+  2. ``score(values)``: compute anomaly scores (higher → more anomalous).
+  3. ``predict(values, config)``: produce ``DetectorPrediction`` contracts
      with binary calls and optional abstention.
 
 Abstention is first-class: when a detector's score falls within the
@@ -11,7 +11,7 @@ Abstention is first-class: when a detector's score falls within the
 forcing a noisy binary decision.  This maps directly to the DARP
 ``ABSTAIN_INSUFFICIENT_EVIDENCE`` outcome.
 
-**No live telemetry** — detectors operate on historical arrays only.
+**No live telemetry**: detectors operate on historical arrays only.
 """
 
 from __future__ import annotations

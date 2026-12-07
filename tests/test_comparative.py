@@ -1,4 +1,4 @@
-"""Comparative evaluation runner tests — G5 integration.
+"""Comparative evaluation runner tests: G5 integration.
 
 Tests the full comparative evaluation flow: multiple detectors run
 on multiple chronological splits, then statistically compared with
@@ -105,7 +105,7 @@ class TestRunComparativeEvaluation:
     """Full comparative evaluation integration."""
 
     def test_basic_two_detectors(self) -> None:
-        """Two detectors, 3 splits — basic smoke test."""
+        """Two detectors, 3 splits: basic smoke test."""
         points, labels = _make_points(100)
         result = run_comparative_evaluation(
             points=points,

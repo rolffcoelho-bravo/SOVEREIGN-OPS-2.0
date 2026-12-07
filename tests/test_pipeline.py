@@ -1,4 +1,4 @@
-"""Pipeline orchestrator tests — synthetic fixtures only.
+"""Pipeline orchestrator tests: synthetic fixtures only.
 
 Tests the full provenance chain: points → split → fit → predict → evaluate → evidence.
 """

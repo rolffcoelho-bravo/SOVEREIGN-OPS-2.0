@@ -1,4 +1,4 @@
-name: CI — lint, type-check, test, audit
+name: CI: lint, type-check, test, audit
 on:
   push:
     branches: [main]

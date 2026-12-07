@@ -1,9 +1,9 @@
-"""G2 ESA Anomaly Dataset v2 adapter — structural audit and telemetry parsing.
+"""G2 ESA Anomaly Dataset v2 adapter: structural audit and telemetry parsing.
 
 Reads CSV telemetry files from ZIP archives (one ZIP per mission), validates
 them against the declared ESA schema, and emits ``TelemetryPoint`` contracts.
 
-The parser never downloads data — it operates on files already acquired and
+The parser never downloads data: it operates on files already acquired and
 verified by the G1 acquisition pipeline.  Source integrity is enforced by
 requiring a valid ``AcquisitionManifest`` whose SHA-256 is threaded into every
 quality report and telemetry point.
@@ -402,7 +402,7 @@ class ESATelemetryParser:
                 start=anchor.downloaded_at,
                 end=anchor.downloaded_at + timedelta(seconds=1),
             )
-            issues.append("No parseable timestamps found — window derived from manifest")
+            issues.append("No parseable timestamps found: window derived from manifest")
 
         return DataQualityReport(
             dataset_id=self.dataset_id,

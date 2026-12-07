@@ -285,7 +285,7 @@ class TestDataQualityReport:
 
 
 # ---------------------------------------------------------------------------
-# DecisionEnvelope — the core of DARP
+# DecisionEnvelope: the core of DARP
 # ---------------------------------------------------------------------------
 
 _EVIDENCE_FIXTURE = {

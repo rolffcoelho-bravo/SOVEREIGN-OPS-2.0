@@ -3,20 +3,20 @@
 This module implements statistical machinery for G5. Its outputs are
 exploratory until the source data and evaluation protocol are frozen. It provides:
 
-1. **Paired statistical tests** — Wilcoxon signed-rank test for
+1. **Paired statistical tests**: Wilcoxon signed-rank test for
    comparing two detectors on the same held-out chronological splits.
-2. **Holm-Bonferroni correction** — family-wise error rate control
+2. **Holm-Bonferroni correction**: family-wise error rate control
    across all pairwise comparisons in a detector ensemble.
-3. **Effect-size quantification** — Cliff's delta (non-parametric,
+3. **Effect-size quantification**: Cliff's delta (non-parametric,
    ordinal-safe) with bootstrap confidence intervals, providing both
    statistical significance *and* practical significance.
-4. **Bootstrap confidence intervals** — BCa (bias-corrected and
+4. **Bootstrap confidence intervals**: BCa (bias-corrected and
    accelerated) bootstrap for metric point estimates.
-5. **Rank stability analysis** — Kendall's W (coefficient of
+5. **Rank stability analysis**: Kendall's W (coefficient of
    concordance) measuring how consistently detectors rank across
    chronological splits, distinguishing stable superiority from
    split-dependent artefacts.
-6. **Immutable result containers** — deterministic, hashable, auditable.
+6. **Immutable result containers**: deterministic, hashable, auditable.
 
 The statistical workflow:
 
@@ -69,7 +69,7 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# Result containers — immutable, deterministic
+# Result containers: immutable, deterministic
 # ---------------------------------------------------------------------------
 
 
@@ -318,7 +318,7 @@ def wilcoxon_signed_rank(
     nonzero = [(i, d) for i, d in enumerate(diffs) if abs(d) > 1e-15]
 
     if len(nonzero) == 0:
-        # All tied — no evidence of difference
+        # All tied: no evidence of difference
         return PairwiseTest(
             model_a=model_a,
             model_b=model_b,
@@ -503,7 +503,7 @@ def holm_bonferroni(
 
 
 # ---------------------------------------------------------------------------
-# Cliff's delta — non-parametric effect size
+# Cliff's delta: non-parametric effect size
 # ---------------------------------------------------------------------------
 
 
@@ -772,7 +772,7 @@ def bootstrap_confidence_interval(
 
 
 # ---------------------------------------------------------------------------
-# Kendall's W — rank stability (concordance) across splits
+# Kendall's W: rank stability (concordance) across splits
 # ---------------------------------------------------------------------------
 
 
@@ -985,11 +985,11 @@ def compare_detectors(
     This is the top-level orchestrator that integrates all five layers
     of the DARP confirmatory evaluation:
 
-    1. **Hypothesis testing** — pairwise Wilcoxon signed-rank tests.
-    2. **FWER control** — Holm-Bonferroni step-down correction.
-    3. **Effect-size quantification** — Cliff's delta with BCa CIs.
-    4. **Rank stability** — Kendall's W concordance coefficient.
-    5. **Summary statistics** — per-detector mean metric ± BCa CI.
+    1. **Hypothesis testing**: pairwise Wilcoxon signed-rank tests.
+    2. **FWER control**: Holm-Bonferroni step-down correction.
+    3. **Effect-size quantification**: Cliff's delta with BCa CIs.
+    4. **Rank stability**: Kendall's W concordance coefficient.
+    5. **Summary statistics**: per-detector mean metric ± BCa CI.
 
     Parameters
     ----------

@@ -4,20 +4,20 @@ Gate 9 proves that the DARP methodology generalises across domains.
 Given two independent pipelines (ESA satellite anomaly detection,
 EDP SCADA power-grid monitoring), CDTV tests five invariants:
 
-  1. **Structural Isomorphism** — decision-outcome distributions
+  1. **Structural Isomorphism**: decision-outcome distributions
      are consistent (chi-squared + Cramér's V).
-  2. **Pipeline Fidelity** — intermediate-stage statistics
+  2. **Pipeline Fidelity**: intermediate-stage statistics
      (spectral divergence, change-point density, regime counts)
      fall within expected bands.
-  3. **Regime Transfer Coherence** — regime stability metrics
+  3. **Regime Transfer Coherence**: regime stability metrics
      and transition patterns are statistically comparable.
-  4. **Decision Boundary Stability** — conformal thresholds
+  4. **Decision Boundary Stability**: conformal thresholds
      calibrated independently converge to compatible regions.
-  5. **Provenance Chain Completeness** — SHA-256 chains are
+  5. **Provenance Chain Completeness**: SHA-256 chains are
      unbroken from source bytes through final decision.
 
 Every contract is frozen, forbid-extra, and carries SHA-256
-provenance — identical to all other SOVEREIGN-OPS contracts.
+provenance: identical to all other SOVEREIGN-OPS contracts.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 FiniteFloat = Annotated[float, Field(allow_inf_nan=False)]
-"""Finite float — no NaN or ±Inf."""
+"""Finite float: no NaN or ±Inf."""
 
 PositiveFiniteFloat = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 """Strictly positive finite float."""
@@ -120,7 +120,7 @@ class CDTVConfig(Contract):
 
 
 # ---------------------------------------------------------------------------
-# Domain pipeline profile — per-domain summary
+# Domain pipeline profile: per-domain summary
 # ---------------------------------------------------------------------------
 
 
@@ -158,7 +158,7 @@ class DomainPipelineProfile(Contract):
 
 
 # ---------------------------------------------------------------------------
-# Pillar 1 — Structural Isomorphism
+# Pillar 1: Structural Isomorphism
 # ---------------------------------------------------------------------------
 
 
@@ -185,7 +185,7 @@ class StructuralIsomorphismResult(Contract):
 
 
 # ---------------------------------------------------------------------------
-# Pillar 2 — Pipeline Fidelity
+# Pillar 2: Pipeline Fidelity
 # ---------------------------------------------------------------------------
 
 
@@ -217,7 +217,7 @@ class PipelineFidelityResult(Contract):
 
 
 # ---------------------------------------------------------------------------
-# Pillar 3 — Regime Transfer Coherence
+# Pillar 3: Regime Transfer Coherence
 # ---------------------------------------------------------------------------
 
 
@@ -251,7 +251,7 @@ class RegimeTransferResult(Contract):
 
 
 # ---------------------------------------------------------------------------
-# Pillar 4 — Decision Boundary Stability
+# Pillar 4: Decision Boundary Stability
 # ---------------------------------------------------------------------------
 
 
@@ -293,7 +293,7 @@ class DecisionBoundaryComparison(Contract):
     spectral_normalization_applied: bool = Field(
         default=False,
         description=(
-            "True when DASN was applied — thresholds were normalised "
+            "True when DASN was applied: thresholds were normalised "
             "by the spectral-conformal scale factor before comparison."
         ),
     )
@@ -318,7 +318,7 @@ class DecisionBoundaryComparison(Contract):
 
 
 # ---------------------------------------------------------------------------
-# Pillar 5 — Provenance Chain Completeness
+# Pillar 5: Provenance Chain Completeness
 # ---------------------------------------------------------------------------
 
 
@@ -351,10 +351,10 @@ TransferVerdict = Literal[
     "INSUFFICIENT_DATA",
 ]
 """
-TRANSFER_VALIDATED — All 5 pillars pass. Methodology generalises.
-PARTIAL_TRANSFER  — 3-4 pillars pass. Conditional generalisation.
-TRANSFER_REJECTED — ≤2 pillars pass. Domain-specific limitations found.
-INSUFFICIENT_DATA — One or both domains lack minimum observations.
+TRANSFER_VALIDATED: All 5 pillars pass. Methodology generalises.
+PARTIAL_TRANSFER : 3-4 pillars pass. Conditional generalisation.
+TRANSFER_REJECTED: ≤2 pillars pass. Domain-specific limitations found.
+INSUFFICIENT_DATA: One or both domains lack minimum observations.
 """
 
 

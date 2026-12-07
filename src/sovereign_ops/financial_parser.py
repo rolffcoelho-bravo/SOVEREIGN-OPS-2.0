@@ -1,10 +1,10 @@
-"""G2 Financial (FRED Market) adapter — structural audit and market data parsing.
+"""G2 Financial (FRED Market) adapter: structural audit and market data parsing.
 
 Reads CSV files containing Federal Reserve Economic Data market series,
 validates them against the declared FRED schema, and emits ``TelemetryPoint``
 contracts with derived features (log returns, realized volatility).
 
-The parser never downloads data — it operates on files already acquired and
+The parser never downloads data: it operates on files already acquired and
 verified by the G1 acquisition pipeline.  Source integrity is enforced by
 requiring a valid ``AcquisitionManifest`` whose SHA-256 is threaded into every
 quality report and telemetry point.
@@ -398,7 +398,7 @@ class FinancialMarketParser:
                 start=anchor.downloaded_at,
                 end=anchor.downloaded_at + timedelta(seconds=1),
             )
-            issues.append("No parseable dates found — window derived from manifest")
+            issues.append("No parseable dates found: window derived from manifest")
 
         return DataQualityReport(
             dataset_id=self.dataset_id,

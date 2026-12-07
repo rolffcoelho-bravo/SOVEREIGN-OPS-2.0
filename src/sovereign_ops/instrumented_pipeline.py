@@ -1,4 +1,4 @@
-"""G6.2 Instrumented Pipeline — observability-wrapped pipeline execution.
+"""G6.2 Instrumented Pipeline: observability-wrapped pipeline execution.
 
 This module wraps ``run_pipeline`` with the G6 observability layer,
 producing both the standard ``PipelineResult`` and an
@@ -62,7 +62,7 @@ __all__ = [
 class InstrumentedResult:
     """Pipeline result paired with its observability report.
 
-    Immutable container — all attributes are set once during ``__init__``
+    Immutable container: all attributes are set once during ``__init__``
     and any subsequent assignment raises ``AttributeError``.
 
     Attributes

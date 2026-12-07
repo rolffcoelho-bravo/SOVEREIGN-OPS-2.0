@@ -1,4 +1,4 @@
-# SOVEREIGN-OPS 2.1.0 — Domain-Aware Reliability Protocol
+# SOVEREIGN-OPS 2.1.0: Domain-Aware Reliability Protocol
 
 > Full-system research software for cross-domain anomaly detection.
 > 10-gate gated development pipeline validated across four critical
@@ -10,7 +10,7 @@
 
 **DARP** (Domain-Aware Reliability Protocol) is a contract-first,
 abstention-aware framework that detects anomalies across fundamentally
-different operational domains — without retraining, without synthetic
+different operational domains: without retraining, without synthetic
 data, and with cryptographic provenance from source bytes through
 every decision.
 
@@ -25,26 +25,26 @@ every decision.
 
 ## Core Innovations
 
-### SEES — Spectral-Entropic Evidence Synthesis (Gate 7)
+### SEES: Spectral-Entropic Evidence Synthesis (Gate 7)
 Four-layer pipeline fusing independent evidence sources into calibrated
 anomaly scores:
 
-1. **Airy CWT** — Generalised Morse Wavelet (β=3, γ=3) spectral decomposition
-2. **Rényi Entropy** — Multi-α information profiling across scales
-3. **Conformal Prediction** — Distribution-free prediction sets
-4. **Dempster-Shafer Fusion** — Belief-theoretic evidence synthesis with conflict detection
+1. **Airy CWT**: Generalised Morse Wavelet (β=3, γ=3) spectral decomposition
+2. **Rényi Entropy**: Multi-α information profiling across scales
+3. **Conformal Prediction**: Distribution-free prediction sets
+4. **Dempster-Shafer Fusion**: Belief-theoretic evidence synthesis with conflict detection
 
-### ASRD — Adaptive Spectral Regime Detection (Gate 8)
+### ASRD: Adaptive Spectral Regime Detection (Gate 8)
 Extends SEES with temporal regime tracking: sliding-window spectral
 energy → CUSUM change-point detection → PAM entropy clustering →
 regime-conditioned conformal scoring.
 
-### CDTV — Cross-Domain Transfer Validation (Gate 9)
+### CDTV: Cross-Domain Transfer Validation (Gate 9)
 5-pillar statistical framework proving generalisability:
 distribution consistency, effect-size stability, Kendall's W concordance,
 calibration coverage ≥ 0.90, and abstention consistency. **All 5 pillars pass.**
 
-### SACP — Sector-Adaptive Calibration Protocol
+### SACP: Sector-Adaptive Calibration Protocol
 Fully implemented three-component protocol for domain-specific conformal
 recalibration:
 - Heteroskedasticity-aware regime partitioning (VIX z-score bands)
@@ -79,13 +79,13 @@ All metrics computed on real-world data. Zero synthetic data.
 
 ## Engineering
 
-- **965 automated tests** — pytest with full coverage
-- **99 frozen Pydantic contracts** — `extra="forbid"`, `frozen=True`
-- **mypy --strict** — full static type checking, zero errors
-- **7-step CI pipeline** — ruff check → ruff format → mypy → pytest → smoke HTTP → secrets scan → pip-audit
-- **SHA-256 provenance chains** — from source bytes through every decision
-- **DOI-pinned dataset archives** — Zenodo reproducibility
-- **5-level decision envelope** — BLOCK → DEGRADED → ABSTAIN → SUPPORTED → INVESTIGATE
+- **965 automated tests**: pytest with full coverage
+- **99 frozen Pydantic contracts**: `extra="forbid"`, `frozen=True`
+- **mypy --strict**: full static type checking, zero errors
+- **7-step CI pipeline**: ruff check → ruff format → mypy → pytest → smoke HTTP → secrets scan → pip-audit
+- **SHA-256 provenance chains**: from source bytes through every decision
+- **DOI-pinned dataset archives**: Zenodo reproducibility
+- **5-level decision envelope**: BLOCK → DEGRADED → ABSTAIN → SUPPORTED → INVESTIGATE
 
 ### Quick Start
 
@@ -112,11 +112,11 @@ uv run --locked python scripts/generate_figures.py       # publication figures
 
 ## Design Principles
 
-- **Contract-First** — Immutable Pydantic models with canonical JSON and SHA-256 digest
-- **Domain Isolation** — Evidence cannot cross domain boundaries (type-level enforcement)
-- **Abstention-Aware** — The system says "I don't know" when data quality is insufficient
-- **Cryptographic Provenance** — Full audit trail from source bytes through every decision
-- **Confirmatory Statistics** — 5-layer non-parametric pipeline (Wilcoxon → Holm-Bonferroni → Cliff's δ → BCa bootstrap → Kendall's W)
+- **Contract-First**: Immutable Pydantic models with canonical JSON and SHA-256 digest
+- **Domain Isolation**: Evidence cannot cross domain boundaries (type-level enforcement)
+- **Abstention-Aware**: The system says "I don't know" when data quality is insufficient
+- **Cryptographic Provenance**: Full audit trail from source bytes through every decision
+- **Confirmatory Statistics**: 5-layer non-parametric pipeline (Wilcoxon → Holm-Bonferroni → Cliff's δ → BCa bootstrap → Kendall's W)
 
 ---
 

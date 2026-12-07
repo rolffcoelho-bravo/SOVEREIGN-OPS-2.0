@@ -30,7 +30,7 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# URL allowlist — only UNB domains permitted
+# URL allowlist: only UNB domains permitted
 # ---------------------------------------------------------------------------
 
 _ALLOWED_HOSTS: frozenset[str] = frozenset(

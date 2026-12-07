@@ -1,6 +1,6 @@
 # Implementation plan
 
-> This is the original gate plan. Later commits added G1–G5 engineering code with
+> This is the original gate plan. Later commits added G1-G5 engineering code with
 > synthetic tests, but the real-data prerequisites below remain unexecuted.
 > Use [Status Audit](STATUS_AUDIT.md) for the current evidence boundary.
 
@@ -37,7 +37,7 @@
 6. Preserve commands and sanitized artifacts; freeze the G2 protocol before
    confirmatory tests. No training or G2 implementation in G1.
 
-## Resource plan — estimates, not measurements
+## Resource plan: estimates, not measurements
 
 G0 requires Python 3.12 and CPU only. No dataset, GPU, or paid provider is needed.
 ESA archives total 11.6 GB compressed; reserve **at least 80 GB free** as an initial
@@ -46,7 +46,7 @@ recalculate from actual archive expansion before processing. This is not a
 verified sufficient capacity. EDP reports 173.7 MB compressed/source files;
 allow 2 GB provisionally for ingestion work and inspect actual expansion.
 
-Plan G1 chunked CPU ingestion with 16–32 GB RAM, subject to actual format audit;
+Plan G1 chunked CPU ingestion with 16-32 GB RAM, subject to actual format audit;
 do not call this a tested minimum. The upstream *full ESA-ADB experiment suite*
 recommends 512 GB free, 64 GB RAM (32 GB minimum) and an NVIDIA GPU. Those upstream
 requirements are not prerequisites for G0 and are not a commitment to run the

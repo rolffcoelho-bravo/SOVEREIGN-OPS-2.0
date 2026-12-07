@@ -1,4 +1,4 @@
-# Evaluation protocol — G0 draft, not frozen
+# Evaluation protocol: G0 draft, not frozen
 
 Status: **NOT_EXECUTED**. No model results exist. Freeze a versioned, hashed
 protocol after the G1 structural data audit and before any G2 confirmatory run.

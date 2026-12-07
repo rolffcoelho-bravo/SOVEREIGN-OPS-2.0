@@ -1,8 +1,8 @@
-"""G8.3 — Change-point detection + entropy-based regime classification.
+"""G8.3: Change-point detection + entropy-based regime classification.
 
 Implements pillars 2 and 3 of Adaptive Spectral Regime Detection:
 
-**Pillar 2 — CUSUM Change-Point Detection:**
+**Pillar 2: CUSUM Change-Point Detection:**
 
 Page's CUSUM (Cumulative Sum) control chart (Page, 1954) detects
 shifts in the mean of a monitored process.  Applied to the spectral
@@ -17,10 +17,10 @@ Alarm fires when S⁺_t > h or S⁻_t > h.
 The in-control ARL₀ = exp(2hk/σ²) / (2hk/σ²) gives the expected
 number of observations between false alarms.
 
-**Pillar 3 — Entropy-Signature Regime Classification:**
+**Pillar 3: Entropy-Signature Regime Classification:**
 
 Each segment between change points is characterised by its Rényi
-α-spectrum — the curve H_α(X) for α ∈ (0, ∞) \\ {1}:
+α-spectrum: the curve H_α(X) for α ∈ (0, ∞) \\ {1}:
 
     H_α(X) = 1/(1−α) · log₂(∑ᵢ pᵢ^α)
 
@@ -188,7 +188,7 @@ def build_change_point_series(
     # ARL₀ ≈ exp(2hk/σ²) / (2hk/σ²) for small k
     ratio = 2 * h * k / max(std_0**2, 1e-12)
     if ratio > 0:
-        # Cap exponent to prevent OverflowError — exp(700) ≈ 1e304
+        # Cap exponent to prevent OverflowError: exp(700) ≈ 1e304
         capped_ratio = min(ratio, 700.0)
         arl_0 = math.exp(capped_ratio) / max(ratio, 1e-12)
     else:

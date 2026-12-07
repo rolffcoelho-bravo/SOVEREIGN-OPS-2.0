@@ -1,4 +1,4 @@
-# Project status — 2026-11-22
+# Project status: 2026-11-22
 
 ## Current milestone and acceptance
 
@@ -12,9 +12,9 @@ The 22 November audit of versioned Mendeley public endpoints distinguishes descr
 
 All 14 EDP v2 files remain publisher-hash verified. Four F95 workbooks contain 211,465 rows; four F99 workbooks contain 213,611. Each view has 42 conflicting repeated timestamp keys and two missing cells. Native schemas conform, but all eight workbooks remain `BLOCKED` for model ingestion pending source-backed duplicate reconciliation. The full F99 receipt is `../sovereign-ops-local/evidence/edp-v2-F99-profile-2026-11-21.json`.
 
-The paired scan confirmed that all 211,423 distinct F95 timestamp keys are in F99. F99 adds 2,146 unique keys: T01 308, T06 584, T07 548, T11 706. The private receipt is `../sovereign-ops-local/evidence/edp-v2-view-comparison-2026-11-21.json`. Under UTC, Lisbon and Berlin interpretations of naive failure times, all 21 asset-matched candidate lookbacks gain 1–53 F99 slots per scenario; the largest gain is 53/1,008 (5.26 percentage points). F95 counts independently matched the earlier exposure receipt at 63/63 candidate-scenario pairs. Seven T09 failure rows remain excluded for absent SCADA. All 21 matched records remain `UNDETERMINED`.
+The paired scan confirmed that all 211,423 distinct F95 timestamp keys are in F99. F99 adds 2,146 unique keys: T01 308, T06 584, T07 548, T11 706. The private receipt is `../sovereign-ops-local/evidence/edp-v2-view-comparison-2026-11-21.json`. Under UTC, Lisbon and Berlin interpretations of naive failure times, all 21 asset-matched candidate lookbacks gain 1-53 F99 slots per scenario; the largest gain is 53/1,008 (5.26 percentage points). F95 counts independently matched the earlier exposure receipt at 63/63 candidate-scenario pairs. Seven T09 failure rows remain excluded for absent SCADA. All 21 matched records remain `UNDETERMINED`.
 
-The linked authors' preprocessing code was reviewed at immutable tag `1.0` / commit `da3ec9561b52fc989ba1b231ca7d28c18314c41b`, outside Git and without executing or copying GPL code. It uses `95`/`99` settings, optional negative-power reinclusion, and full-input clustering; it writes CSV, not the released v2 Excel. It does not explain the Excel clocks or prove the release's exact processing. The paper's two T07 generator records match v2 rows 23–24, but 27 failures in the paper versus 28 v2 rows remain unexplained. See `docs/SOURCE_REVIEW.md` and `docs/SOURCE_PROVENANCE_QUESTIONS.md`.
+The linked authors' preprocessing code was reviewed at immutable tag `1.0` / commit `da3ec9561b52fc989ba1b231ca7d28c18314c41b`, outside Git and without executing or copying GPL code. It uses `95`/`99` settings, optional negative-power reinclusion, and full-input clustering; it writes CSV, not the released v2 Excel. It does not explain the Excel clocks or prove the release's exact processing. The paper's two T07 generator records match v2 rows 23-24, but 27 failures in the paper versus 28 v2 rows remain unexplained. See `docs/SOURCE_REVIEW.md` and `docs/SOURCE_PROVENANCE_QUESTIONS.md`.
 
 The research progression is recorded in `docs/RESEARCH_EVOLUTION.md` and displayed in `docs/research-evolution.html`: eight dated, commit-linked steps, an evidence gate ladder, aggregate findings and the exact next source-provenance gate. `docs/dashboard.html` is explicitly labeled as a 19 November engineering snapshot. `README.md` points to the current view. Keep both evolution artifacts current when a later milestone gains evidence.
 

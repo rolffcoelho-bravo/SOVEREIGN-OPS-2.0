@@ -2,14 +2,14 @@
 """Generate publication-quality figures for SOVEREIGN-OPS-2.0.
 
 Produces PDF and PNG figures at journal standard (Nature / IEEE style):
-  1. DARP 10-Gate Architecture — multi-phase flowchart with gradient fills
-  2. SEES Evidence Fusion Pipeline — layered composition with data flow
-  3. Airy vs Haar JSD — grouped bars with ratio annotations + inset radar
-  4. CDTV Transfer Heatmap — dual-panel (pre/post SACP) annotated heatmap
-  5. SACP Threshold Compression — waterfall/paired bars with arrow annotations
-  6. SACP Regime Partitioning — multi-panel: distribution + thresholds + pie
-  7. DARP Gate Progress — horizontal Gantt-style with phase groupings
-  8. Methodology Comparison — radar chart + feature matrix
+  1. DARP 10-Gate Architecture: multi-phase flowchart with gradient fills
+  2. SEES Evidence Fusion Pipeline: layered composition with data flow
+  3. Airy vs Haar JSD: grouped bars with ratio annotations + inset radar
+  4. CDTV Transfer Heatmap: dual-panel (pre/post SACP) annotated heatmap
+  5. SACP Threshold Compression: waterfall/paired bars with arrow annotations
+  6. SACP Regime Partitioning: multi-panel: distribution + thresholds + pie
+  7. DARP Gate Progress: horizontal Gantt-style with phase groupings
+  8. Methodology Comparison: radar chart + feature matrix
 
 Usage:
     python -I scripts/generate_figures.py [--output-dir figures]
@@ -33,7 +33,7 @@ from matplotlib.ticker import FuncFormatter, MultipleLocator
 matplotlib.use("Agg")  # headless rendering
 
 # ═══════════════════════════════════════════════════════════════════
-# Design System — Journal-grade palette (colorblind-safe, WCAG AA)
+# Design System: Journal-grade palette (colorblind-safe, WCAG AA)
 # ═══════════════════════════════════════════════════════════════════
 
 # Base typography
@@ -46,11 +46,11 @@ GRAY_300: Final = "#d1d5db"
 GRAY_100: Final = "#f3f4f6"
 WHITE: Final = "#ffffff"
 
-# Sector palette (colorblind-safe — Blue/Green/Orange/Purple)
-SECT_AERO: Final = "#1565c0"  # Aerospace — deep blue
-SECT_ENRG: Final = "#2e7d32"  # Energy — forest green
-SECT_FIN: Final = "#e65100"  # Financial — burnt orange
-SECT_CYB: Final = "#6a1b9a"  # Cyber — deep purple
+# Sector palette (colorblind-safe: Blue/Green/Orange/Purple)
+SECT_AERO: Final = "#1565c0"  # Aerospace: deep blue
+SECT_ENRG: Final = "#2e7d32"  # Energy: forest green
+SECT_FIN: Final = "#e65100"  # Financial: burnt orange
+SECT_CYB: Final = "#6a1b9a"  # Cyber: deep purple
 
 SECT_AERO_LIGHT: Final = "#bbdefb"
 SECT_ENRG_LIGHT: Final = "#c8e6c9"
@@ -215,7 +215,7 @@ def fig_darp_architecture(output_dir: Path) -> None:
             gy = 1.1
             gh = 2.2
 
-            # Gate box — white with colored left accent
+            # Gate box: white with colored left accent
             gate_rect = FancyBboxPatch(
                 (gx, gy),
                 gw,
@@ -286,7 +286,7 @@ def fig_darp_architecture(output_dir: Path) -> None:
     ax.text(
         7.7,
         -0.1,
-        "Domain-Aware Reliability Protocol (DARP) — 10-Gate Framework",
+        "Domain-Aware Reliability Protocol (DARP): 10-Gate Framework",
         ha="center",
         va="center",
         fontsize=9,
@@ -311,7 +311,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
     ax.axis("off")
     fig.patch.set_facecolor(WHITE)
 
-    # Pipeline stages — per-pillar widths (P4 wider to fit Bel formula)
+    # Pipeline stages: per-pillar widths (P4 wider to fit Bel formula)
     _StageDef = tuple[str, str, str, float, str, str, float]
     stage_defs: list[_StageDef] = [
         # (title_l1, title_l2, formula, formula_size, color, bg, width)
@@ -343,7 +343,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
             2.7,
         ),
         (
-            "P4: Dempster–Shafer",
+            "P4: Dempster-Shafer",
             "Evidence Fusion",
             "$\\mathrm{Bel}(A)\\!=\\!\\sum_{B \\subseteq A}\\!m(B)$",
             8.5,
@@ -397,7 +397,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
             family="serif",
         )
 
-        # Title — line 1
+        # Title: line 1
         ax.text(
             x + bw / 2,
             y0 + bh * 0.72,
@@ -409,7 +409,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
             color=color,
             family="serif",
         )
-        # Title — line 2
+        # Title: line 2
         ax.text(
             x + bw / 2,
             y0 + bh * 0.57,
@@ -421,7 +421,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
             family="serif",
         )
 
-        # Formula — centred in lower region
+        # Formula: centred in lower region
         ax.text(
             x + bw / 2,
             y0 + bh * 0.25,
@@ -492,7 +492,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
     ax.text(
         total_mid,
         0.15,
-        "Spectral-Entropic Evidence Synthesis (SEES) — Four-Pillar Pipeline",
+        "Spectral-Entropic Evidence Synthesis (SEES): Four-Pillar Pipeline",
         ha="center",
         va="center",
         fontsize=8.5,
@@ -505,7 +505,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════
-# Figure 3: Airy vs Haar JSD — Multi-panel
+# Figure 3: Airy vs Haar JSD: Multi-panel
 # ═══════════════════════════════════════════════════════════════════
 
 
@@ -567,7 +567,7 @@ def fig_jsd_comparison(output_dir: Path) -> None:
 
     ax_bar.set_xticks(x)
     ax_bar.set_xticklabels(sectors, fontsize=8)
-    ax_bar.set_ylabel("Jensen–Shannon Divergence", fontsize=9)
+    ax_bar.set_ylabel("Jensen-Shannon Divergence", fontsize=9)
     ax_bar.set_ylim(0, 0.44)
     ax_bar.yaxis.set_major_locator(MultipleLocator(0.1))
     ax_bar.yaxis.grid(True, alpha=0.25, linewidth=0.4)
@@ -633,7 +633,7 @@ def fig_jsd_comparison(output_dir: Path) -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════
-# Figure 4: CDTV Transfer Heatmap — Dual Panel (pre/post SACP)
+# Figure 4: CDTV Transfer Heatmap: Dual Panel (pre/post SACP)
 # ═══════════════════════════════════════════════════════════════════
 
 
@@ -832,7 +832,7 @@ def fig_threshold_compression(output_dir: Path) -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════
-# Figure 6: SACP Regime Analysis — Multi-panel
+# Figure 6: SACP Regime Analysis: Multi-panel
 # ═══════════════════════════════════════════════════════════════════
 
 
@@ -992,23 +992,23 @@ def fig_sacp_regimes(output_dir: Path) -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════
-# Figure 7: Gate Progress — Horizontal Gantt-style
+# Figure 7: Gate Progress: Horizontal Gantt-style
 # ═══════════════════════════════════════════════════════════════════
 
 
 def fig_gate_progress(output_dir: Path) -> None:
     """Horizontal bars showing gate completion with phase groupings."""
     gates = [
-        ("G0 — Schema Definition", 1.0, SECT_AERO),
-        ("G1 — Source Verification", 1.0, SECT_AERO),
-        ("G2 — Quality Profiling", 1.0, SECT_AERO),
-        ("G3 — Airy Wavelet Analysis", 1.0, SECT_ENRG),
-        ("G4 — Rényi Entropy", 1.0, SECT_ENRG),
-        ("G5 — SEES Fusion", 1.0, SECT_ENRG),
-        ("G6 — CUSUM Detection", 1.0, SECT_FIN),
-        ("G7 — PAM Clustering", 1.0, SECT_FIN),
-        ("G8 — ASRD Adaptation", 1.0, SECT_FIN),
-        ("G9 — CDTV Validation", 1.0, SECT_CYB),
+        ("G0: Schema Definition", 1.0, SECT_AERO),
+        ("G1: Source Verification", 1.0, SECT_AERO),
+        ("G2: Quality Profiling", 1.0, SECT_AERO),
+        ("G3: Airy Wavelet Analysis", 1.0, SECT_ENRG),
+        ("G4: Rényi Entropy", 1.0, SECT_ENRG),
+        ("G5: SEES Fusion", 1.0, SECT_ENRG),
+        ("G6: CUSUM Detection", 1.0, SECT_FIN),
+        ("G7: PAM Clustering", 1.0, SECT_FIN),
+        ("G8: ASRD Adaptation", 1.0, SECT_FIN),
+        ("G9: CDTV Validation", 1.0, SECT_CYB),
     ]
 
     fig, ax = plt.subplots(figsize=(8.5, 3.8))
@@ -1064,7 +1064,7 @@ def fig_gate_progress(output_dir: Path) -> None:
     ax.xaxis.grid(True, alpha=0.2, linewidth=0.4)
     ax.set_axisbelow(True)
 
-    # Phase brackets — positioned well clear of the 100% bar end
+    # Phase brackets: positioned well clear of the 100% bar end
     phase_spans: list[tuple[int, int, str, str]] = [
         (7, 9, "Phase I\nData Integrity", SECT_AERO),
         (4, 6, "Phase II\nSpectral", SECT_ENRG),
@@ -1117,7 +1117,7 @@ def fig_gate_progress(output_dir: Path) -> None:
                 linewidth=1.0,
                 clip_on=False,
             )
-        # Phase label — far right, no overlap
+        # Phase label: far right, no overlap
         ax.text(
             1.20,
             y_mid,
@@ -1132,7 +1132,7 @@ def fig_gate_progress(output_dir: Path) -> None:
         )
 
     ax.set_title(
-        "DARP Gate Completion Status — All 10 Gates Passed",
+        "DARP Gate Completion Status: All 10 Gates Passed",
         fontsize=10,
         fontweight="bold",
         pad=10,

@@ -29,10 +29,10 @@ data distribution is unknown or non-stationary.
 
 **Novel contribution**: integrating conformal prediction into a
 DARP-compliant anomaly detection pipeline with cryptographic
-provenance — connecting formal statistical guarantees to the
+provenance: connecting formal statistical guarantees to the
 contract-first evidence chain.
 
-**No live telemetry** — operates on historical arrays only.
+**No live telemetry**: operates on historical arrays only.
 """
 
 from __future__ import annotations
@@ -226,7 +226,7 @@ def conformal_predict(
             )
             empirical_cov = detected_anomalies / n_true_anomalies
         else:
-            # No true anomalies — coverage is trivially 1.0
+            # No true anomalies: coverage is trivially 1.0
             empirical_cov = 1.0
     else:
         # Without labels, report the nominal coverage

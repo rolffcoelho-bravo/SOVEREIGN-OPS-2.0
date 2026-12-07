@@ -223,7 +223,7 @@ uv run --locked pip-audit
 See `docs/ARCHITECTURE.md` for the full system design and
 `docs/TECHNICAL_REPORT.md` for the methodology paper.
 
-The interactive dashboard is at `docs/index.html` — open it
+The interactive dashboard is at `docs/index.html`: open it
 in any browser for a visual overview of all 10 gates (G0-G9).
 
 ## Citation

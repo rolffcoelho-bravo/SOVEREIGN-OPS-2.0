@@ -206,7 +206,7 @@ class TestValidateScadaWorkbook:
         assert len(range_v) == 0
 
     def test_nullable_signals_accepted(self) -> None:
-        """Signal columns are nullable — None values should not produce errors."""
+        """Signal columns are nullable: None values should not produce errors."""
         parser = EDPScadaParser()
         row = _good_scada_row()
         row["ActivePower_kW"] = None
@@ -220,7 +220,7 @@ class TestValidateScadaWorkbook:
         )
         assert report.conforms
         null_v = [v for v in report.violations if v.violation_type == "UNEXPECTED_NULLS"]
-        # Only non-nullable column is Timestamp — all signal columns are nullable
+        # Only non-nullable column is Timestamp: all signal columns are nullable
         assert not any(
             v.column in ("ActivePower_kW", "WindSpeed_ms", "BearingTemp_C") for v in null_v
         )
@@ -255,7 +255,7 @@ class TestValidateFailuresWorkbook:
         assert report.conforms
 
     def test_null_endtime_accepted(self) -> None:
-        """EndTime is nullable — ongoing failures have no end."""
+        """EndTime is nullable: ongoing failures have no end."""
         parser = EDPScadaParser()
         row = _good_failure_row()
         row["EndTime"] = None

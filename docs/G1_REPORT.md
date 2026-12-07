@@ -1,11 +1,11 @@
-# G1 Report — Data Sovereignty
+# G1 Report: Data Sovereignty
 
 > **Evidence scope:** This gate report records an engineering milestone verified with synthetic fixtures. It does not certify acquisition, structural audit, or empirical results on the publisher datasets. See [Status Audit](STATUS_AUDIT.md) for current evidence status.
 
 
 GATE: **G1**
 
-STATUS: **COMPLETE** — All acquisition, integrity verification, cryptographic
+STATUS: **COMPLETE**: All acquisition, integrity verification, cryptographic
 provenance, and rights audit deliverables are implemented and tested. CI is
 green. Zenodo DOI minted. G2 (Structural Audit) is now in progress.
 
@@ -42,15 +42,15 @@ verification, source provenance API, and rights audit documentation.
 - Registry SHA-256 served by `/provenance/registry` endpoint
 
 ### API endpoints (cumulative)
-- `GET /health/live` — liveness probe (stage: G2)
-- `GET /health/ready` — readiness with registry validation
-- `GET /provenance/registry` — dataset provenance metadata
-- `GET /meta/gates` — 10-gate development progress
+- `GET /health/live`: liveness probe (stage: G2)
+- `GET /health/ready`: readiness with registry validation
+- `GET /provenance/registry`: dataset provenance metadata
+- `GET /meta/gates`: 10-gate development progress
 
 ### Documentation
-- `docs/SOURCE_REVIEW.md` — provenance verification procedures
-- `DATA_RIGHTS.md` — license audit per dataset
-- `DATASET_REGISTRY.md` — source metadata and access constraints
+- `docs/SOURCE_REVIEW.md`: provenance verification procedures
+- `DATA_RIGHTS.md`: license audit per dataset
+- `DATASET_REGISTRY.md`: source metadata and access constraints
 
 ### Zenodo archive
 - Concept DOI: [10.5281/zenodo.24364517](https://doi.org/10.5281/zenodo.24364517) (always latest)
@@ -69,7 +69,7 @@ verification, source provenance API, and rights audit documentation.
 | `test_edp_inventory.py` | 4 | Inventory, missing, external content, malformed |
 | `test_esa_acquisition.py` | 4 | Download, resume, range mismatch, disk space |
 
-All tests use synthetic fixtures only — no real data downloaded or committed.
+All tests use synthetic fixtures only: no real data downloaded or committed.
 
 ## CI pipeline
 
@@ -90,11 +90,11 @@ smoke HTTP → secret scan → pip-audit. All checks pass.
 1. ESA file-level license notices require inspection after physical download
 2. EDP publisher identity cannot be verified (Mendeley API returns 401 for
    unauthenticated per-file metadata requests)
-3. No data has been ingested or parsed — that is G2 scope
+3. No data has been ingested or parsed: that is G2 scope
 4. Acquisition scripts are tested against synthetic HTTP fixtures, not live
    Zenodo servers
 
 ## Next gate
 
-**G2 — Structural Audit**: Schema validation, domain-specific parsing, quality
+**G2: Structural Audit**: Schema validation, domain-specific parsing, quality
 reporting. See `docs/IMPLEMENTATION_PLAN.md` for the full gate specification.

@@ -1,11 +1,11 @@
-# G2 Report — Structural Audit
+# G2 Report: Structural Audit
 
 > **Evidence scope:** This gate report records an engineering milestone verified with synthetic fixtures. It does not certify acquisition, structural audit, or empirical results on the publisher datasets. See [Status Audit](STATUS_AUDIT.md) for current evidence status.
 
 
 GATE: **G2**
 
-STATUS: **COMPLETE** — All schema validation, domain-specific parsing, quality
+STATUS: **COMPLETE**: All schema validation, domain-specific parsing, quality
 reporting, and conformance checking deliverables are implemented and tested. CI
 is green. 120 tests pass. G3 (Baseline Models) is now in progress.
 
@@ -22,12 +22,12 @@ schema introspection.
 - `ColumnDtype` enum: DATETIME, FLOAT64, INT64, STRING, BOOLEAN
 - `ColumnSpec` contract: name, dtype, nullable, min/max value, description
 - `DatasetSchema` contract: dataset_id, file_pattern, columns, strict_columns,
-  min_rows, timestamp_column — immutable and SHA-256 digestable
+  min_rows, timestamp_column: immutable and SHA-256 digestable
 - `ViolationSeverity` enum: ERROR, WARNING, INFO
 - `ColumnViolation` contract: column, violation_type (5 literal types),
   severity, expected, observed, affected_rows
 - `SchemaConformanceReport` contract: dataset_id, file_id, schema_sha256,
-  column counts, total_rows, violations, conforms — with error_count() and
+  column counts, total_rows, violations, conforms: with error_count() and
   warning_count() methods
 - Three schema instances:
   - `ESA_SCHEMA`: 4 columns (timestamp, channel_id, value, anomaly_label)
@@ -40,9 +40,9 @@ schema introspection.
 ### ESA telemetry parser (`esa_parser.py`)
 - `ESATelemetryParser` class implementing the `ESAAdapter` protocol
 - `validate_csv()`: validates CSV content against schema, checks column
-  presence, nullability, ranges, dtypes — returns `SchemaConformanceReport`
+  presence, nullability, ranges, dtypes: returns `SchemaConformanceReport`
 - `inspect()`: reads CSVs from ZIPs, counts rows/missing/duplicates, builds
-  `TimeWindow` from timestamp columns — returns `DataQualityReport`
+  `TimeWindow` from timestamp columns: returns `DataQualityReport`
 - `iter_points()`: yields `TelemetryPoint` instances pinned by SHA-256, skips
   bad timestamps, extracts asset_id from ZIP stem
 - File integrity: verifies file SHA-256 against `AcquisitionManifest` before
@@ -51,7 +51,7 @@ schema introspection.
 ### EDP SCADA parser (`edp_parser.py`)
 - `EDPScadaParser` class implementing the `EDPAdapter` protocol
 - `validate_workbook()`: in-memory validation of XLSX/failure data against
-  schema — returns `SchemaConformanceReport`
+  schema: returns `SchemaConformanceReport`
 - `inspect()`: reads real XLSX via openpyxl (lazy import), processes only
   registered turbine files (T01, T06, T07, T11)
 - `iter_points()`: yields one `TelemetryPoint` per signal column per row,
@@ -66,12 +66,12 @@ schema introspection.
   runs both schema conformance and quality inspection, aggregates results
 
 ### API endpoints (cumulative)
-- `GET /health/live` — liveness probe (stage: G3)
-- `GET /health/ready` — readiness with registry validation
-- `GET /provenance/registry` — dataset provenance metadata
-- `GET /meta/gates` — 10-gate development progress (G0–G2 COMPLETE)
-- **NEW** `GET /quality/schemas` — all registered domain schemas
-- **NEW** `GET /quality/schemas/{dataset_id}` — schemas for a specific dataset
+- `GET /health/live`: liveness probe (stage: G3)
+- `GET /health/ready`: readiness with registry validation
+- `GET /provenance/registry`: dataset provenance metadata
+- `GET /meta/gates`: 10-gate development progress (G0-G2 COMPLETE)
+- **NEW** `GET /quality/schemas`: all registered domain schemas
+- **NEW** `GET /quality/schemas/{dataset_id}`: schemas for a specific dataset
 
 ## Tests
 
@@ -88,7 +88,7 @@ schema introspection.
 | `test_esa_parser.py` | 14 | CSV validation, inspect, iter_points, edge cases |
 | `test_edp_parser.py` | 7 | Workbook validation, auto-schema, failures |
 
-All tests use synthetic fixtures only — no real data downloaded or committed.
+All tests use synthetic fixtures only: no real data downloaded or committed.
 
 ## Design decisions
 
@@ -127,14 +127,14 @@ smoke HTTP → secret scan → pip-audit. All checks pass.
 
 ## Limitations
 
-1. ESA and EDP datasets are not downloaded in CI — schema conformance is
+1. ESA and EDP datasets are not downloaded in CI: schema conformance is
    tested against synthetic fixtures only
-2. Quality profiler requires openpyxl for real XLSX processing (lazy import —
+2. Quality profiler requires openpyxl for real XLSX processing (lazy import : 
    not needed for tests)
-3. Schema definitions are static — no auto-discovery from data files
+3. Schema definitions are static: no auto-discovery from data files
 
 ## Next gate
 
-**G3 — Baseline Models**: Single-domain anomaly detectors with
+**G3: Baseline Models**: Single-domain anomaly detectors with
 abstention-aware evaluation. See `docs/IMPLEMENTATION_PLAN.md` for the full
 gate specification.

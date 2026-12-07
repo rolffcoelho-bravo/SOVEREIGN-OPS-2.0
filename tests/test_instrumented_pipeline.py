@@ -1,4 +1,4 @@
-"""Tests for G6.2 Instrumented Pipeline — observability-wrapped execution.
+"""Tests for G6.2 Instrumented Pipeline: observability-wrapped execution.
 
 Verifies that run_instrumented_pipeline produces correct pipeline results
 AND a valid ObservabilityReport with expected stages, metrics, and events.

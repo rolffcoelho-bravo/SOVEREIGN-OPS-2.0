@@ -1,4 +1,4 @@
-"""Comprehensive tests for G8.2 — Sliding-window spectral tracking engine.
+"""Comprehensive tests for G8.2: Sliding-window spectral tracking engine.
 
 Covers:
 - Spectrum normalisation (edge cases, degenerate input)
@@ -141,7 +141,7 @@ class TestJSDivergence:
         assert js_divergence(p, p) < 1e-10
 
     def test_symmetric(self) -> None:
-        """JSD(P, Q) = JSD(Q, P) — JSD is symmetric."""
+        """JSD(P, Q) = JSD(Q, P): JSD is symmetric."""
         p = np.array([0.8, 0.2])
         q = np.array([0.3, 0.7])
         assert abs(js_divergence(p, q) - js_divergence(q, p)) < 1e-12
@@ -308,7 +308,7 @@ class TestAdaptiveBandwidth:
         assert bw_stable.silverman_h != bw_volatile.silverman_h
 
     def test_constant_series(self) -> None:
-        """Constant series has zero std — adapted = base (or max)."""
+        """Constant series has zero std: adapted = base (or max)."""
         div = np.array([0.5] * 10)
         result = compute_adaptive_bandwidth(div, 128, "EDP-SCADA-v2")
         # std=0, spread=0, silverman_h=1.0
@@ -503,7 +503,7 @@ class TestTrackSpectralDivergence:
             window_size=128,
         )
         assert result.n_windows == 1
-        # Bandwidth contract satisfied — padded to >= 4 observations
+        # Bandwidth contract satisfied: padded to >= 4 observations
         assert result.bandwidth.n_observations >= 4
         # With unreliable estimate, adapted window == base window
         assert result.bandwidth.adapted_window_size == 128

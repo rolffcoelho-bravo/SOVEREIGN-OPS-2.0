@@ -1,5 +1,5 @@
 # ============================================================================
-#  SOVEREIGN-OPS 2.0 — Docker Compose stack
+#  SOVEREIGN-OPS 2.0: Docker Compose stack
 #
 #  Usage:
 #    docker compose up --build        # build & start
@@ -7,7 +7,7 @@
 #    docker compose logs -f darp-api  # follow logs
 #    docker compose down              # stop & remove
 #
-#  The API runs in RESEARCH_ONLY mode — historical replay, no live telemetry.
+#  The API runs in RESEARCH_ONLY mode: historical replay, no live telemetry.
 # ============================================================================
 
 services:

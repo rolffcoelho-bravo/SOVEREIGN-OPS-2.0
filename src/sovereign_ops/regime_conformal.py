@@ -1,4 +1,4 @@
-"""G8.4 — Regime-conditioned conformal scoring.
+"""G8.4: Regime-conditioned conformal scoring.
 
 Implements pillar 4 of Adaptive Spectral Regime Detection:
 conformal prediction calibrated *per detected regime*.

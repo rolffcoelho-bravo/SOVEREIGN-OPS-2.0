@@ -104,7 +104,7 @@ class TestValidateCsv:
         assert len(dtype_violations) > 0
 
     def test_fred_dot_sentinel(self) -> None:
-        """FRED uses '.' for missing values — Volume is nullable."""
+        """FRED uses '.' for missing values: Volume is nullable."""
         csv_data = "Date,Open,High,Low,Close,Volume,AdjClose\n2024-01-02,99,101,98,100.0,.,100.0\n"
         parser = FinancialMarketParser()
         report = parser.validate_csv(csv_data, "dot_missing.csv")

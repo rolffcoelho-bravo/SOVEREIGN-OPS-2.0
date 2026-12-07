@@ -160,7 +160,7 @@ class TestValidateCSV:
 
 
 # ---------------------------------------------------------------------------
-# inspect() — quality reporting from ZIPs
+# inspect(): quality reporting from ZIPs
 # ---------------------------------------------------------------------------
 
 
@@ -248,7 +248,7 @@ class TestInspect:
 
 
 # ---------------------------------------------------------------------------
-# iter_points() — telemetry point emission
+# iter_points(): telemetry point emission
 # ---------------------------------------------------------------------------
 
 

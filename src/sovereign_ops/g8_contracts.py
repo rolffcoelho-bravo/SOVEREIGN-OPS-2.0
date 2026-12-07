@@ -3,28 +3,28 @@
 Gate 8 extends SEES with a novel regime-aware anomaly detection methodology
 that dynamically adapts to non-stationary operating environments:
 
-1. **Sliding-Window Spectral Tracking** — Monitors the evolving spectral
+1. **Sliding-Window Spectral Tracking**: Monitors the evolving spectral
    fingerprint of a signal through time using an adaptive-bandwidth
    sliding window.  Spectral divergence from a reference state is
    tracked continuously.
 
-2. **Change-Point Detection via Spectral Divergence Monitoring** —
+2. **Change-Point Detection via Spectral Divergence Monitoring** :
    CUSUM (Page, 1954) on the spectral divergence series detects
    regime transitions with provable average-run-length guarantees.
 
-3. **Entropy-Signature Regime Classification** — Operational regimes
+3. **Entropy-Signature Regime Classification**: Operational regimes
    are characterised by their Rényi α-spectrum signature and
    clustered using partition-around-medoids (PAM) in
    divergence-metric space.
 
-4. **Regime-Conditioned Conformal Scoring** — Conformal calibration
+4. **Regime-Conditioned Conformal Scoring**: Conformal calibration
    is split per detected regime, yielding tighter prediction sets
    within stable regimes and explicit uncertainty flagging at
    regime boundaries.
 
 The key methodological contribution: anomaly scoring is *conditioned on
 the detected regime*, so a reading that is normal in one operational
-state can be correctly flagged as anomalous in another — without manual
+state can be correctly flagged as anomalous in another: without manual
 threshold tuning.
 
 Every contract inherits from ``Contract`` (extra="forbid", frozen=True)
@@ -70,13 +70,13 @@ __all__ = [
 class SpectralWindow(Contract):
     """Spectral fingerprint for a single sliding window position.
 
-    Contains the wavelet packet energy spectrum computed over
-    ``[window_start, window_end)`` and its divergence from the
-    reference spectrum established during the calibration phase.
+     Contains the wavelet packet energy spectrum computed over
+     ``[window_start, window_end)`` and its divergence from the
+     reference spectrum established during the calibration phase.
 
-    ``js_divergence`` is the Jensen-Shannon divergence ∈ [0, ln 2]
-    — symmetric and bounded, making it suitable for time-series
-    tracking.
+     ``js_divergence`` is the Jensen-Shannon divergence ∈ [0, ln 2]
+    : symmetric and bounded, making it suitable for time-series
+     tracking.
     """
 
     dataset_id: DatasetId
@@ -164,7 +164,7 @@ class ChangePoint(Contract):
     or decreased (return toward baseline).
 
     ``run_length`` is the number of observations since the last
-    alarm or the start — longer runs suggest more confident
+    alarm or the start: longer runs suggest more confident
     detections.
     """
 
@@ -179,7 +179,7 @@ class ChangePoint(Contract):
 class ChangePointSeries(Contract):
     """All detected change points across the monitoring period.
 
-    ``average_run_length_0`` is the estimated in-control ARL —
+    ``average_run_length_0`` is the estimated in-control ARL :
     the expected number of observations between false alarms.
     Higher ARL₀ → fewer false alarms at the cost of slower
     detection.  Controlled via the CUSUM parameters (k, h).
@@ -207,7 +207,7 @@ class RegimeSignature(Contract):
     Each contiguous segment between change points has a
     characteristic entropy profile.  The α-spectrum captures
     *how* the distributional complexity varies with the
-    sensitivity parameter — a unique regime fingerprint.
+    sensitivity parameter: a unique regime fingerprint.
 
     ``alpha_entropies`` stores (α, H_α) pairs.
     ``complexity_index`` = H_0.5 / H_2 (ratio of rare-event
@@ -227,7 +227,7 @@ class RegimeSignature(Contract):
 class RegimeCentroid(Contract):
     """Centroid of a regime cluster in entropy-divergence space.
 
-    Found via partition-around-medoids (PAM) — a robust
+    Found via partition-around-medoids (PAM): a robust
     alternative to k-means that minimises the sum of
     dissimilarities rather than squared Euclidean distances,
     making it suitable for divergence-metric spaces.
@@ -245,7 +245,7 @@ class RegimeSegment(Contract):
     """Assignment of a time segment to a detected regime.
 
     ``distance_to_centroid`` is the Rényi α-divergence between
-    this segment's signature and its assigned regime centroid —
+    this segment's signature and its assigned regime centroid :
     lower values indicate more confident classification.
     """
 
@@ -364,7 +364,7 @@ class ASRDReport(Contract):
     guarantees in a unified, cryptographically verifiable pipeline.
 
     ``regime_aware_score`` is the final anomaly score ∈ [0, 1]
-    conditioned on the current operational regime — the key
+    conditioned on the current operational regime: the key
     methodological advance over unconditional scoring.
     """
 

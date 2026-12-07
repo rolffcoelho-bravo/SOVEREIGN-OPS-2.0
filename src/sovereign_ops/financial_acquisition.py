@@ -31,7 +31,7 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# URL allowlist — only FRED domains permitted
+# URL allowlist: only FRED domains permitted
 # ---------------------------------------------------------------------------
 
 _ALLOWED_HOSTS: frozenset[str] = frozenset(
@@ -97,7 +97,7 @@ def _build_fred_url(series_id: str, file_type: str = "csv") -> str:
     series_id:
         FRED series identifier (e.g. ``SP500``, ``VIXCLS``).
     file_type:
-        Download format — ``csv`` (default) or ``xls``.
+        Download format: ``csv`` (default) or ``xls``.
 
     Returns
     -------

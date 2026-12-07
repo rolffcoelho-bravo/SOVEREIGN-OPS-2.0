@@ -1,4 +1,4 @@
-"""Decision engine tests — synthetic fixtures only.
+"""Decision engine tests: synthetic fixtures only.
 
 Tests the five-outcome DARP taxonomy, domain isolation enforcement,
 policy thresholds, and case management.

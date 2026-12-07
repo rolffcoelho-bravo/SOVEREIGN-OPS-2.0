@@ -1,4 +1,4 @@
-"""Comprehensive tests for G8.3 — Change-point detection + regime classification.
+"""Comprehensive tests for G8.3: Change-point detection + regime classification.
 
 Covers:
 - CUSUM two-sided detection (constant, step-change, gradual drift)

@@ -1,9 +1,9 @@
-# G3 — Baseline Models Report
+# G3: Baseline Models Report
 
 > **Evidence scope:** This gate report records an engineering milestone verified with synthetic fixtures. It does not certify acquisition, structural audit, or empirical results on the publisher datasets. See [Status Audit](STATUS_AUDIT.md) for current evidence status.
 
 
-**Gate:** G3 — Single-domain anomaly detection with abstention-aware evaluation  
+**Gate:** G3: Single-domain anomaly detection with abstention-aware evaluation  
 **Status:** COMPLETE  
 **Date:** 2024-12  
 
@@ -13,7 +13,7 @@
 
 Implement baseline anomaly detectors operating within single-domain boundaries
 (ESA satellite telemetry and EDP SCADA power generation).  Every prediction
-carries a first-class **abstention** signal — the system can say "I don't know"
+carries a first-class **abstention** signal: the system can say "I don't know"
 when evidence is insufficient, rather than forcing a binary commit.
 
 ## Architecture
@@ -103,11 +103,11 @@ AnomalyDetector (Protocol, runtime_checkable)
 
 ## Quality Gates
 
-- [x] `ruff check` — zero violations
-- [x] `ruff format --check` — fully formatted
-- [x] `mypy --strict` — zero errors (32 source files)
-- [x] `pytest` — 169/169 passing
-- [x] Smoke HTTP test — all 8 endpoints verified
+- [x] `ruff check`: zero violations
+- [x] `ruff format --check`: fully formatted
+- [x] `mypy --strict`: zero errors (32 source files)
+- [x] `pytest`: 169/169 passing
+- [x] Smoke HTTP test: all 8 endpoints verified
 - [x] No secrets in codebase
 
 ## Design Decisions
@@ -127,8 +127,8 @@ AnomalyDetector (Protocol, runtime_checkable)
    and `EvaluationResult` carries a deterministic SHA-256 digest, maintaining the
    hash chain from G0.
 
-## Next Gate: G4 — DARP Core
+## Next Gate: G4: DARP Core
 
-G4 introduces the **Domain-Aware Reliability Protocol** — the cross-domain
+G4 introduces the **Domain-Aware Reliability Protocol**: the cross-domain
 decision engine that fuses single-domain detector outputs into the 5-outcome
 Decision Envelope while maintaining domain isolation at the evidence level.

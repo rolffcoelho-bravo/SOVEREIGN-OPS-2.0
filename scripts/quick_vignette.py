@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SOVEREIGN OPS 2.0 — Quick Vignette.
+"""SOVEREIGN OPS 2.0: Quick Vignette.
 
 Demonstrates the full DARP pipeline on synthetic data in under 60 seconds,
 producing a verifiable decision envelope with cryptographic provenance.
@@ -74,13 +74,13 @@ def main() -> None:  # noqa: PLR0915
     """Run the SOVEREIGN OPS 2.0 quick vignette."""
     t0 = time.perf_counter()
 
-    banner("SOVEREIGN OPS 2.0 — Quick Vignette")
+    banner("SOVEREIGN OPS 2.0: Quick Vignette")
     print("  Domain-Aware Reliability Protocol (DARP)")
     print("  Contract-First · Abstention-Aware · Cryptographic Provenance")
     print(f"  Python {sys.version.split()[0]} · NumPy {np.__version__}")
 
     # ── Step 1: Synthetic data generation ──
-    banner("Step 1 — Synthetic Telemetry Generation")
+    banner("Step 1: Synthetic Telemetry Generation")
     rng = np.random.default_rng(42)
     n_samples = 500
     n_features = 10
@@ -96,7 +96,7 @@ def main() -> None:  # noqa: PLR0915
     print(f"  Source SHA-256: {source_hash[:16]}…{source_hash[-8:]}")
 
     # ── Step 2: Contract verification ──
-    banner("Step 2 — Contract-First Architecture Verification")
+    banner("Step 2: Contract-First Architecture Verification")
     step("Verifying immutable contract base class")
     if Contract.model_config.get("extra") != "forbid":
         raise RuntimeError("extra=forbid missing on Contract")
@@ -115,7 +115,7 @@ def main() -> None:  # noqa: PLR0915
     print("  ✓ DatasetId: Literal['ESA-AD-v2', 'EDP-SCADA-v2']")
 
     # ── Step 3: G5 Confirmatory evaluation (5-layer pipeline) ──
-    banner("Step 3 — G5 Confirmatory Evaluation (5-layer pipeline)")
+    banner("Step 3: G5 Confirmatory Evaluation (5-layer pipeline)")
     step("L1: Generating detector scores across 5 chronological splits")
 
     scores_zscore: list[DetectorScore] = []
@@ -291,7 +291,7 @@ def main() -> None:  # noqa: PLR0915
     print(f"  χ² = {stability.chi_squared:.4f}, p = {stability.p_value:.4f}")
 
     # ── Sealed comparison report ──
-    banner("Step 4 — Sealed Comparison Report")
+    banner("Step 4: Sealed Comparison Report")
     effect_report = EffectSizeReport(
         pairwise_effects=(cliff,),
         any_large_effect=cliff.magnitude == "large",
@@ -331,13 +331,13 @@ def main() -> None:  # noqa: PLR0915
     step("Verifying immutability (attempt mutation)")
     try:
         report.alpha = 0.10  # attempt mutation on frozen model
-        print("  ✗ MUTATION ALLOWED — this should never happen!")
+        print("  ✗ MUTATION ALLOWED: this should never happen!")
         sys.exit(1)
     except Exception:  # noqa: BLE001
-        print("  ✓ Mutation blocked — frozen contract enforced")
+        print("  ✓ Mutation blocked: frozen contract enforced")
 
     # ── Provenance summary ──
-    banner("Step 5 — Provenance Chain Summary")
+    banner("Step 5: Provenance Chain Summary")
     if corrected.reject:
         decision = "INVESTIGATE"
         reason = "Significant difference detected between detectors"

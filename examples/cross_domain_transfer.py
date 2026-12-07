@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sovereign Ops SDK — Cross-Domain Transfer Validation Example.
+"""Sovereign Ops SDK: Cross-Domain Transfer Validation Example.
 
 Demonstrates the CDTV (Cross-Domain Transfer Validation) framework:
 how an anomaly model calibrated in one sector (e.g. Aerospace) can
@@ -8,7 +8,7 @@ mathematical guarantees via five statistical pillars.
 
 This is the core value proposition of SOVEREIGN-OPS: a single
 methodology that provably transfers across critical infrastructure
-sectors — Aerospace, Energy, Financial, Defence/Cybersecurity.
+sectors: Aerospace, Energy, Financial, Defence/Cybersecurity.
 
 Usage:
     python cross_domain_transfer.py
@@ -23,11 +23,11 @@ from sovereign_ops.g9_contracts import CDTVConfig
 # calibration, and behaviour are statistically compatible across
 # two domains via five pillars:
 #
-#   Pillar 1 — Distributional Compatibility (KS + KL divergence)
-#   Pillar 2 — Calibration Drift (expected calibration error)
-#   Pillar 3 — Abstention Coherence (uncertainty budget alignment)
-#   Pillar 4 — Decision Boundary Convergence (threshold Δ_rel ≤ 0.15)
-#   Pillar 5 — Provenance Chain (cryptographic integrity)
+#   Pillar 1: Distributional Compatibility (KS + KL divergence)
+#   Pillar 2: Calibration Drift (expected calibration error)
+#   Pillar 3: Abstention Coherence (uncertainty budget alignment)
+#   Pillar 4: Decision Boundary Convergence (threshold Δ_rel ≤ 0.15)
+#   Pillar 5: Provenance Chain (cryptographic integrity)
 #
 # A pair achieves TRANSFER_VALIDATED when all 5/5 pillars pass.
 # With SACP (Sector-Adaptive Calibration Protocol), all 6 pairwise
@@ -40,10 +40,10 @@ print("CDTV validates whether a model calibrated in Domain A")
 print("can be reliably deployed in Domain B.")
 print()
 print("Sectors:")
-print("  • ESA-AD-v2      — Aerospace (satellite telemetry)")
-print("  • EDP-SCADA-v2   — Energy (wind turbine SCADA)")
-print("  • FRED-MARKET-v1 — Financial (FRED macro indicators)")
-print("  • CICIDS-2017    — Cybersecurity (network intrusion)")
+print("  • ESA-AD-v2     : Aerospace (satellite telemetry)")
+print("  • EDP-SCADA-v2  : Energy (wind turbine SCADA)")
+print("  • FRED-MARKET-v1: Financial (FRED macro indicators)")
+print("  • CICIDS-2017   : Cybersecurity (network intrusion)")
 print()
 
 # Configuration
@@ -60,9 +60,9 @@ print()
 # ── SACP (Sector-Adaptive Calibration Protocol) ────────────────
 # SACP is the extension that makes ALL sectors transferable.
 # Three components:
-#   Phase 3a — Regime partitioning (calm/elevated/stress/crisis)
-#   Phase 3b — Hill tail correction (extreme value theory)
-#   Phase 3c — Cross-sector boundary normalisation (geo-mean blend)
+#   Phase 3a: Regime partitioning (calm/elevated/stress/crisis)
+#   Phase 3b: Hill tail correction (extreme value theory)
+#   Phase 3c: Cross-sector boundary normalisation (geo-mean blend)
 
 print("SACP (Sector-Adaptive Calibration Protocol)")
 print("-" * 55)

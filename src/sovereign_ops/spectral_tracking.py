@@ -1,16 +1,16 @@
-"""G8.2 — Sliding-window spectral tracking engine.
+"""G8.2: Sliding-window spectral tracking engine.
 
 Implements the first pillar of Adaptive Spectral Regime Detection:
 continuous monitoring of the evolving spectral fingerprint through
 time via a sliding window over the wavelet energy spectrum.
 
 Supports **two** wavelet backends:
-  - **Haar WPT** (legacy) — fast, interpretable for step-changes.
-  - **Airy Wavelet CWT (GMW family)** — near-optimal Heisenberg
+  - **Haar WPT** (legacy): fast, interpretable for step-changes.
+  - **Airy Wavelet CWT (GMW family)**: near-optimal Heisenberg
     concentration for high-dimensional telemetry and complex
     spectral structure.
 
-**Core Algorithm — Spectral Divergence Tracking:**
+**Core Algorithm: Spectral Divergence Tracking:**
 
 1. Compute a *reference spectrum* from the first ``n_ref`` windows
    (calibration phase).
@@ -66,7 +66,7 @@ _MIN_WINDOW = 4  # absolute minimum window size
 def _normalise_spectrum(energies: NDArray[np.float64]) -> NDArray[np.float64]:
     """Normalise an energy spectrum to a probability distribution.
 
-    Adds ε-smoothing so no bin is exactly zero — required for
+    Adds ε-smoothing so no bin is exactly zero: required for
     KL divergence computation.
     """
     smoothed = energies + _EPSILON
@@ -212,7 +212,7 @@ def compute_adaptive_bandwidth(
         # Tile-and-trim: repeats existing values to reach the floor
         reps = int(np.ceil(_MIN_OBSERVATIONS / n_raw))
         padded = np.tile(divergence_series, reps)[:_MIN_OBSERVATIONS]
-        divergence_series = padded  # noqa: PLW0642 — intentional rebind
+        divergence_series = padded  # noqa: PLW0642
 
     n = len(divergence_series)
     std = float(np.std(divergence_series, ddof=1)) if n > 1 else 0.0
@@ -234,7 +234,7 @@ def compute_adaptive_bandwidth(
         adapted = base_window_size
     adapted = max(_MIN_WINDOW, min(adapted, base_window_size * 2))
 
-    # When observations were padded, Silverman estimate is unreliable —
+    # When observations were padded, Silverman estimate is unreliable :
     # fall back to base window size to avoid misleading adaptation.
     if n_raw < _MIN_OBSERVATIONS:
         adapted = base_window_size
@@ -311,7 +311,7 @@ def track_spectral_divergence(
         starts.append(pos)
         pos += step_size
     if not starts:
-        # Signal too short — use entire signal as one window
+        # Signal too short: use entire signal as one window
         starts = [0]
 
     # Compute spectrum per window
@@ -377,7 +377,7 @@ def airy_scalogram_spectrum(
     """Compute GMW scalogram energy spectrum for a signal window.
 
     Uses the Airy Wavelet CWT (GMW family) to produce a normalised
-    energy-per-scale distribution — the continuous-frequency analogue
+    energy-per-scale distribution: the continuous-frequency analogue
     of ``wavelet_packet_spectrum()``.
 
     Parameters
@@ -387,9 +387,9 @@ def airy_scalogram_spectrum(
     n_scales : int
         Number of logarithmically spaced scales.
     beta : float
-        GMW β parameter (default 3.0 — Airy wavelet).
+        GMW β parameter (default 3.0: Airy wavelet).
     gamma : float
-        GMW γ parameter (default 3.0 — Airy wavelet).
+        GMW γ parameter (default 3.0: Airy wavelet).
 
     Returns
     -------

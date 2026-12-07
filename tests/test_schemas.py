@@ -17,7 +17,7 @@ from sovereign_ops.schemas import (
 )
 
 # ---------------------------------------------------------------------------
-# Schema immutability — contracts are frozen
+# Schema immutability: contracts are frozen
 # ---------------------------------------------------------------------------
 
 

@@ -56,7 +56,7 @@ The page identifies version 2, publication 28 August 2026, exact DOI
 
 Publisher-reported properties, NOT independently measured:
 
-- 2016–2017, turbines T01, T06, T07, T11, ten-minute UTC ISO-8601 timestamps.
+- 2016-2017, turbines T01, T06, T07, T11, ten-minute UTC ISO-8601 timestamps.
 - Ten Excel files, 173.7 MB; filtered SCADA has 83 columns.
 - Two filtering views, 95% and 99.9%, described in DOI `10.3390/en18225954`.
   They are processing alternatives, not independent measurements.
@@ -79,7 +79,7 @@ They do not certify downloaded telemetry, licence applicability, or benchmark pe
 
 ## Filtering discrepancy checked on 2026-11-21
 
-The duplicate-key diagnostic found repeated 02:00–02:50 rows on 2016-10-30
+The duplicate-key diagnostic found repeated 02:00-02:50 rows on 2016-10-30
 and 2017-10-29. The [Portuguese clock record for 2016](https://www.timeanddate.com/time/change/portugal?year=2016)
 and [2017](https://www.timeanddate.com/time/change/portugal?year=2017) places
 the repeated local hour at 01:00. The [Central European 2017 record](https://www.timeanddate.com/time/change/germany?year=2017)
@@ -114,7 +114,7 @@ configuration is verified. Do not infer that measured temporal gaps are outages,
 that they all result from filtering, or that an outlier filter was fitted without
 future information. This is a reproducibility blocker, not proof of leakage.
 
-## Linked preprocessing code and event corroboration — 2026-11-21
+## Linked preprocessing code and event corroboration: 2026-11-21
 
 The paper links the authors' [preprocessing repository](https://github.com/kkijano/wtcbfdp).
 Its immutable tag `1.0` resolves to commit
@@ -151,7 +151,7 @@ establish independence of the two records. The paper reports 27 failures in
 its study, while the v2 release contains 28 failure rows. The population
 difference remains unexplained; do not silently equate their event sets.
 
-## Version 1 file availability — 2026-11-22
+## Version 1 file availability: 2026-11-22
 
 The [Mendeley version 1 page](https://data.mendeley.com/datasets/zjxjnjp3xs/1)
 describes eight files and approximately 417,000 SCADA rows. Its versioned
