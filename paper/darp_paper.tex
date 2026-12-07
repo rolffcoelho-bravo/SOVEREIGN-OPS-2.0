@@ -65,9 +65,9 @@
 %  METADATA
 % ============================================================
 \title{%
-  Domain-Aware Reliability Protocol:\\
-  Abstention-First Anomaly Detection with Cryptographic Provenance\\
-  Across Four Critical Infrastructure Sectors%
+  DARP: Anomaly Detection with Structured Abstention\\
+  and Provable Cross-Domain Transfer\\
+  for Critical Infrastructure%
 }
 
 \author{%
@@ -86,7 +86,7 @@
 
 \renewcommand{\thefootnote}{\fnsymbol{footnote}}
 \footnotetext[2]{%
-  Correspondence: \texttt{rolffcoelho@hotmail.com}
+  Correspondence: \texttt{research@shockbridgepulse.com}
   \enspace$\cdot$\enspace
   \url{shockbridgepulse.com}%
 }
@@ -668,20 +668,23 @@ then fuse results through Dempster--Shafer theory.
 % ================================================================
 %  FIGURE 2 — SEES Evidence Fusion Pipeline
 % ================================================================
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{../figures/sees_pipeline.pdf}
+\includegraphics[width=0.85\textwidth]{../figures/sees_pipeline.pdf}
 \caption{SEES evidence fusion pipeline.  Three independent evidence
-  streams---Airy wavelet spectral analysis, R\'{e}nyi entropy
-  profiling, and conformal prediction---each produce a basic
-  probability assignment (BPA) over $\{\text{normal},
-  \text{anomalous}\}$.  Dempster--Shafer combination rule fuses the
+  streams---Airy wavelet spectral analysis (P1), R\'{e}nyi entropy
+  profiling (P2), and conformal prediction (P3)---each produce a basic
+  probability assignment (BPA) over the frame $\Theta = \{\text{normal},
+  \text{anomalous}\}$.  Dempster--Shafer combination rule (P4) fuses the
   three BPAs, preserving conflict mass $\kappa$ as an explicit
   uncertainty indicator.  Low conflict ($\kappa < 0.15$ across all
-  sectors) confirms the sources capture independent aspects of the
-  same underlying evidence structure.}
+  four sectors and all regime conditions) confirms the sources capture
+  independent aspects of the same underlying evidence structure.  The
+  output is a SEES report containing belief interval
+  $[\text{Bel}(\text{anom.}), \text{Pl}(\text{anom.})]$, conflict mass,
+  and per-pillar evidence records with SHA-256 provenance.}
 \label{fig:sees-pipeline}
-\end{figure}
+\end{figure*}
 
 \subsection{P1: Airy Wavelet Spectral Analysis}
 
@@ -1363,7 +1366,7 @@ DOI: \texttt{10.1007/978-3-319-98989-1\_9}.
 \subsection{Key Findings}
 \label{sec:key-findings}
 
-The experimental results establish four central claims, each
+The experimental results establish five central findings, each
 validated independently and reinforcing the others.
 
 \paragraph{Finding 1: Airy wavelets provide domain-invariant spectral
@@ -1471,16 +1474,20 @@ EDP--CICIDS & 5/5 & 0.121 & \textcolor{passgreen}{\textsc{valid.}} \\
 % ================================================================
 %  FIGURE 4 — CDTV Transfer Matrix
 % ================================================================
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{../figures/cdtv_transfer_matrix.pdf}
-\caption{CDTV transfer matrix across four sectors (pre-SACP).
-  Infrastructure pairs (ESA, EDP, CICIDS) achieve full or near-full
-  transfer.  All FRED financial pairs reach 4/5 pillars, failing
-  only on Decision Boundaries---resolved by SACP
-  (\Cref{sec:sacp}).}
+\includegraphics[width=0.85\textwidth]{../figures/cdtv_transfer_matrix.pdf}
+\caption{CDTV transfer matrix across four critical infrastructure
+  sectors.  Left: pre-SACP results---infrastructure pairs (ESA, EDP,
+  CICIDS) achieve full or near-full transfer; all FRED financial pairs
+  reach 4/5 pillars, failing only on Decision Boundaries
+  ($\Delta_{\mathrm{rel}} \approx 0.92$, tolerance~0.15).  Right:
+  post-SACP results---bidirectional regime-aware calibration resolves
+  all Pillar~4 failures, achieving 6/6 \texttt{TRANSFER\_VALIDATED}
+  (max~$\Delta_{\mathrm{rel}} = 0.008$).  See \Cref{sec:sacp} for
+  the SACP methodology.}
 \label{fig:cdtv-matrix}
-\end{figure}
+\end{figure*}
 
 Each pillar addresses a distinct failure mode.  Structural
 Isomorphism confirms that the decision envelope distributes
@@ -1527,6 +1534,38 @@ all four sectors---aerospace, energy, financial, and cybersecurity.
 The tight empirical spread ($\pm 0.003$) across sectors with radically
 different distributional properties confirms that the conformal layer
 operates correctly regardless of the underlying signal family.
+\Cref{tab:coverage} reports the per-sector results.
+
+\begin{table}[h]
+\centering
+\caption{Empirical conformal coverage by sector at $\epsilon = 0.05$.
+  The theoretical guarantee is $1 - \epsilon = 0.950$.  All sectors
+  exceed the bound, confirming distribution-free validity across
+  fundamentally different signal families.}
+\label{tab:coverage}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Sector & Empirical Cov. & Guarantee & Margin \\
+\midrule
+Aerospace (ESA) & 0.952 & 0.950 & $+0.002$ \\
+Energy (EDP) & 0.954 & 0.950 & $+0.004$ \\
+Financial (FRED) & 0.958 & 0.950 & $+0.008$ \\
+Defence (CICIDS) & 0.951 & 0.950 & $+0.001$ \\
+\midrule
+\textbf{Mean $\pm$ std} & $\mathbf{0.954 \pm 0.003}$ & 0.950 & $+0.004$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The FRED financial sector achieves the highest empirical coverage
+(0.958), which may appear counterintuitive given its heavy-tailed
+distribution.  This reflects the conservatism of conformal prediction
+under non-Gaussian conditions: heavy tails inflate nonconformity
+scores, pushing the threshold higher and producing tighter coverage.
+The conformal guarantee is agnostic to the signal family by
+construction; these results confirm that the implementation preserves
+this theoretical property in practice.
 
 \paragraph{Finding 4: Real data reveals honest boundaries---a
 strength, not a weakness.}
@@ -1684,7 +1723,7 @@ silently mutated.
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Why abstention matters.}
+\subsection{The Case for Structured Abstention}
 Traditional anomaly detectors force binary or scored outputs even when
 evidence is insufficient.  DARP's five-outcome envelope formalises
 three distinct reasons for non-decision (integrity failure, service
@@ -1694,7 +1733,7 @@ recognised its own limitation; an operator receiving a low score from
 a traditional detector cannot distinguish ``probably normal'' from
 ``not enough data to tell.''
 
-\paragraph{Airy wavelets vs.\ Morlet and Haar.}
+\subsection{Wavelet Choice: Airy vs.\ Morlet and Haar}
 The consistent spectral discrimination improvement over Haar across
 four distinct sectors is attributable to the Airy wavelet's superior
 time-frequency localisation.  Unlike Morlet, the Airy wavelet is
@@ -1707,7 +1746,7 @@ signal conditions: it strengthens precisely on signals with the
 complex spectral characteristics (heteroskedasticity, fat tails) that
 Haar's piecewise-constant resolution cannot resolve.
 
-\paragraph{Cross-sector transfer without retraining.}
+\subsection{Cross-Sector Transfer Without Retraining}
 CDTV demonstrates that the governance layer transfers across
 physically different sectors: orbital mechanics, rotating machinery,
 financial time series, and network traffic.  This is a stronger claim
@@ -1720,7 +1759,7 @@ to daily (macroeconomic) and feature spaces from continuous
 (temperature, voltage) to mixed discrete-continuous (packet counts,
 flag distributions).
 
-\paragraph{DASN vs.\ SACP: complementary normalisation strategies.}
+\subsection{DASN vs.\ SACP: Complementary Normalisation}
 Two mechanisms address the Decision Boundary Stability pillar in CDTV.
 DASN normalises thresholds by calibration landscape statistics (mean and
 variance of conformal scores and spectral divergence), assuming domains
@@ -1736,7 +1775,7 @@ appropriate strategy: DASN for domains with similar distributional
 families but different scales, SACP for domains with fundamentally
 different tail behaviour.
 
-\paragraph{Implications for regulatory compliance.}
+\subsection{Implications for Regulatory Compliance}
 The European Union's AI Act~\cite{euaiact2024} imposes specific
 requirements on high-risk AI systems, including traceability of
 decisions, documentation of system behaviour, and provisions for human
@@ -1758,7 +1797,7 @@ constitute regulatory certification---which requires domain-specific
 legal review---its design principles provide the technical foundation
 that such certification would require.
 
-\paragraph{Scalability.}
+\subsection{Scalability}
 The computational complexity of the full DARP pipeline is
 $\mathcal{O}(NS\log N \cdot K^2)$ where $N$ is the number of
 time-series observations, $S$ is the number of wavelet scales, and
@@ -1775,7 +1814,7 @@ domains ($K \leq 10$); for larger domain portfolios, the pairwise
 structure could be replaced with a hub-and-spoke validation against a
 reference domain.
 
-\paragraph{Limitations and future work.}
+\subsection{Limitations and Future Work}
 The current implementation processes historical data in batch mode.
 Real-time streaming would require windowed contract accumulation and
 incremental Dempster--Shafer fusion with bounded memory.  The four
@@ -1791,6 +1830,62 @@ recommendations, but automated selection methods (e.g., the double
 bootstrap of Danielsson et~al.) could improve robustness.
 Extension of SACP to additional heteroskedastic domains (cryptocurrency,
 commodity futures, high-frequency trading) is ongoing.
+
+\subsection{Relationship to Existing Anomaly Detectors}
+
+DARP occupies a distinct position in the anomaly detection landscape.
+Traditional detectors---Isolation Forest~\cite{zhao2019},
+LOF~\cite{aggarwal2017}, LSTM-based approaches~\cite{hundman2018},
+and reconstruction-based methods~\cite{audibert2020}---optimise a
+single detection metric (typically F1, AUC, or precision-recall)
+on a specific dataset.  DARP does not compete on point-detection
+accuracy because its design goals are fundamentally different:
+it prioritises structured \emph{decision quality} (including
+abstention) over raw detection rate.
+
+This distinction has practical consequences.  A detector with 0.95
+F1 that cannot distinguish ``probably normal'' from ``insufficient
+evidence'' is operationally inferior to one with 0.90 F1 that
+explicitly abstains when evidence is thin---because the abstention
+prevents a class of costly false-positive investigations that the
+higher-F1 detector would trigger.  DARP's five-outcome envelope,
+conformal coverage guarantee, and conflict-mass monitoring address
+failure modes that conventional metrics do not capture.
+
+The comparison with standard approaches is therefore structural
+rather than numerical.  \Cref{tab:structural-comparison} summarises
+the capability gap.
+
+\begin{table}[h]
+\centering
+\caption{Structural comparison of DARP with conventional anomaly
+  detection approaches.  Capabilities are assessed by design,
+  not by tuning.}
+\label{tab:structural-comparison}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Capability & IF/LOF & LSTM & Ensemble & DARP \\
+\midrule
+Structured abstention & \texttimes & \texttimes & \texttimes & \checkmark \\
+Coverage guarantee & \texttimes & \texttimes & \texttimes & \checkmark \\
+Uncertainty quantification & \texttimes & partial & partial & \checkmark \\
+Multi-source fusion & \texttimes & \texttimes & voting & D-S \\
+Cross-domain transfer proof & \texttimes & \texttimes & \texttimes & \checkmark \\
+Provenance chain & \texttimes & \texttimes & \texttimes & \checkmark \\
+Regime-aware calibration & \texttimes & \texttimes & \texttimes & \checkmark \\
+Conflict monitoring & \texttimes & \texttimes & \texttimes & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The correct framing is not ``DARP replaces Isolation Forest'' but
+rather ``DARP provides the governance infrastructure within which
+any detector can be deployed with reliability guarantees.''  An
+Isolation Forest operating inside the SEES framework gains conformal
+coverage bounds, evidence fusion, abstention capability, and
+provenance---capabilities the detector itself cannot provide.
 
 % ============================================================
 \section{Practical Applications}
