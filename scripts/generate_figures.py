@@ -28,6 +28,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.figure import Figure
 from matplotlib.patches import FancyBboxPatch
+from matplotlib.ticker import FuncFormatter, MultipleLocator
 
 matplotlib.use("Agg")  # headless rendering
 
@@ -541,7 +542,7 @@ def fig_jsd_comparison(output_dir: Path) -> None:
     ax_bar.set_xticklabels(sectors, fontsize=8)
     ax_bar.set_ylabel("Jensen–Shannon Divergence", fontsize=9)
     ax_bar.set_ylim(0, 0.44)
-    ax_bar.yaxis.set_major_locator(plt.MultipleLocator(0.1))
+    ax_bar.yaxis.set_major_locator(MultipleLocator(0.1))
     ax_bar.yaxis.grid(True, alpha=0.25, linewidth=0.4)
     ax_bar.set_axisbelow(True)
     ax_bar.legend(
@@ -982,7 +983,7 @@ def fig_gate_progress(output_dir: Path) -> None:
         ("G9 — CDTV Validation", 1.0, SECT_CYB),
     ]
 
-    fig, ax = plt.subplots(figsize=(7.2, 3.8))
+    fig, ax = plt.subplots(figsize=(8.5, 3.8))
 
     y = np.arange(len(gates))[::-1]
 
@@ -1008,19 +1009,7 @@ def fig_gate_progress(output_dir: Path) -> None:
             linewidth=0.6,
             zorder=2,
         )
-        # Percentage label
-        ax.text(
-            pct + 0.02,
-            y[i],
-            f"{pct * 100:.0f}%",
-            ha="left",
-            va="center",
-            fontsize=7.5,
-            fontweight="bold",
-            color=color,
-            family="serif",
-        )
-        # Checkmark
+        # Checkmark inside bar
         ax.text(
             pct - 0.03,
             y[i],
@@ -1034,20 +1023,21 @@ def fig_gate_progress(output_dir: Path) -> None:
 
     ax.set_yticks(y)
     ax.set_yticklabels([g[0] for g in gates], fontsize=8)
-    ax.set_xlim(0, 1.15)
+    ax.set_xlim(0, 1.38)
     ax.set_xlabel("Completion", fontsize=9)
     ax.xaxis.set_major_formatter(
-        plt.FuncFormatter(
-            lambda val, _: f"{val:.0%}",
+        FuncFormatter(
+            lambda val, _: f"{val:.0%}" if val <= 1.0 else "",
         )
     )
+    ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
     ax.xaxis.grid(True, alpha=0.2, linewidth=0.4)
     ax.set_axisbelow(True)
 
-    # Phase brackets
-    phase_spans = [
+    # Phase brackets — positioned well clear of the 100% bar end
+    phase_spans: list[tuple[int, int, str, str]] = [
         (7, 9, "Phase I\nData Integrity", SECT_AERO),
         (4, 6, "Phase II\nSpectral", SECT_ENRG),
         (1, 3, "Phase III\nTemporal", SECT_FIN),
@@ -1055,11 +1045,56 @@ def fig_gate_progress(output_dir: Path) -> None:
     ]
     for y_lo, y_hi, label, color in phase_spans:
         y_mid = (y_lo + y_hi) / 2
+        # Percentage label per bar (single, right-aligned near bracket)
+        for yi in range(y_lo, y_hi + 1):
+            ax.text(
+                1.03,
+                yi,
+                "100%",
+                ha="left",
+                va="center",
+                fontsize=7.5,
+                fontweight="bold",
+                color=color,
+                family="serif",
+            )
+        # Bracket line
+        if y_hi > y_lo:
+            ax.plot(
+                [1.17, 1.17],
+                [y_lo - 0.2, y_hi + 0.2],
+                color=color,
+                linewidth=1.0,
+                clip_on=False,
+            )
+            ax.plot(
+                [1.15, 1.17],
+                [y_lo - 0.2, y_lo - 0.2],
+                color=color,
+                linewidth=1.0,
+                clip_on=False,
+            )
+            ax.plot(
+                [1.15, 1.17],
+                [y_hi + 0.2, y_hi + 0.2],
+                color=color,
+                linewidth=1.0,
+                clip_on=False,
+            )
+        else:
+            ax.plot(
+                [1.15, 1.17],
+                [y_lo, y_lo],
+                color=color,
+                linewidth=1.0,
+                clip_on=False,
+            )
+        # Phase label — far right, no overlap
         ax.text(
-            1.12,
+            1.20,
             y_mid,
             label,
-            ha="center",
+            ha="left",
             va="center",
             fontsize=6.5,
             color=color,
