@@ -460,7 +460,7 @@ All novel methodology, algorithms, and research findings are the intellectual pr
 ### Immediate priorities
 
 1. **Docker Compose deployment**: containerised prototype for reproducible execution
-2. **Zenodo v2.1.0 archive**: updated deposit with complete 4-sector deliverables, SACP results, and SDK examples
+2. **Zenodo v2.1.1 archive**: updated deposit with complete 4-sector deliverables, SACP results, and SDK examples
 3. **ArXiv submission**: scientific paper timestamping for IP protection
 
 ### Publication target
