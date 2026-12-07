@@ -7,7 +7,7 @@
 - **Hill-estimator tail correction** per regime for heavy-tail-adjusted conformal scoring
 - **Cross-regime boundary normalisation** via Pareto tail-index correction factor
 - SACP compresses FRED conformal threshold by **10.7%** (from 2.85 to effective 1.54)
-- Upgrades FRED–ESA CDTV pair from `PARTIAL_TRANSFER` (4/5) to **`TRANSFER_VALIDATED` (5/5)**
+- Applied bidirectionally to all four sectors, achieves **6/6 `TRANSFER_VALIDATED`** (max Δ_rel = 0.008)
 
 ### Publication Figures
 - 8 publication-quality matplotlib figures (PDF + PNG at 300 DPI)
@@ -31,7 +31,7 @@
 ## Verification
 
 ```bash
-uv run --locked pytest                  # 882 tests
+uv run --locked pytest                  # 965 tests
 uv run --locked mypy --strict src/      # Strict type checking
 uv run --locked python scripts/run_sacp_validation.py  # SACP calibration
 ```

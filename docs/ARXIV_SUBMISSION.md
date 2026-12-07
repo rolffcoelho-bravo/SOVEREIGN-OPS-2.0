@@ -130,11 +130,11 @@ Fill in the metadata exactly:
 
 | Field | Value |
 |-------|-------|
-| **Title** | Domain-Aware Reliability Protocol: A Gated Framework for Cross-Sector Anomaly Detection via Spectral-Entropic Evidence Synthesis |
+| **Title** | DARP: A Reliability Framework with Structured Abstention and Provable Cross-Domain Transfer for Critical Infrastructure |
 | **Authors** | Rodolfo Pereira |
 | **Affiliation** | ShockBridge Pulse Research Lab |
 | **Abstract** | Copy from the paper's `\begin{abstract}` block |
-| **Comments** | 25 pages, 8 figures, 882 tests. Software: https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0 |
+| **Comments** | 26 pages, 57 references, 965 tests. Software: https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0 |
 | **DOI** | Leave blank (add the Zenodo DOI later via metadata update) |
 | **Journal-ref** | Leave blank (this is a preprint) |
 | **Report-no** | Leave blank |
