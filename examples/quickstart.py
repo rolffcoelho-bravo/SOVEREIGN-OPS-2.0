@@ -9,9 +9,9 @@ on a single signal, showing all four pillars:
   P3  Conformal prediction with coverage guarantees
   P4  Dempster-Shafer evidence fusion -> Bel/Pl intervals
 
-Usage:
-    pip install shockbridge-sovereign-ops
-    python quickstart.py
+Usage (from repository root):
+    uv sync --locked
+    uv run python examples/quickstart.py
 """
 
 from __future__ import annotations
