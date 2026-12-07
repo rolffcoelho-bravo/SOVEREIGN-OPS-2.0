@@ -31,11 +31,11 @@
 
 ## What is Sovereign Ops?
 
-Mission-critical telemetry systems — spacecraft housekeeping, wind-turbine SCADA, financial market feeds, network intrusion sensors — share a structural problem: operational systems produce scores, but operators need **decisions**. They especially need to know when the system **should not decide** because data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
+Mission-critical telemetry systems (spacecraft housekeeping, wind-turbine SCADA, financial market feeds, network intrusion sensors) share a structural problem: operational systems produce scores, but operators need **decisions**. They especially need to know when the system **should not decide** because data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
 
 **Sovereign Ops** implements the **Domain-Aware Reliability Protocol (DARP)**: a shared governance layer for alerting, abstention, and evidence synthesis across physically distinct telemetry domains. The protocol has been validated across **four critical infrastructure sectors**: aerospace, energy, financial markets, and defense/cybersecurity.
 
-> **The key contribution is not another detector.** It is a reliability framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions) — and proves that separation transfers across fundamentally different operational domains.
+> **The key contribution is not another detector.** It is a reliability framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions), and proves that separation transfers across fundamentally different operational domains.
 
 <br>
 
@@ -64,7 +64,7 @@ flowchart LR
 
 ## Five-Outcome Decision Envelope
 
-Every decision flows through a priority-ordered taxonomy. The system never produces a bare anomaly score — it returns one of five typed outcomes with full provenance:
+Every decision flows through a priority-ordered taxonomy. The system never produces a bare anomaly score; it returns one of five typed outcomes with full provenance:
 
 | Priority | Outcome | Meaning |
 |:---:|---|---|
@@ -97,9 +97,9 @@ The core spectral engine uses **Airy wavelets** (Generalized Morse Wavelet famil
 </div>
 
 **Panel (a):** Time-domain representation of the Airy wavelet showing analytic (complex) structure with compact support.
-**Panel (b):** Frequency response comparison — Airy achieves sharper bandpass selectivity than Haar across the full spectral range.
+**Panel (b):** Frequency response comparison: Airy achieves sharper bandpass selectivity than Haar across the full spectral range.
 **Panel (c):** Airy wavelet scalogram on telemetry with injected anomaly (t=2–3s), demonstrating localised spectral energy concentration at the anomaly boundary.
-**Panel (d):** Cross-sector discrimination ratio — Airy wavelets outperform Haar by 1.2× to 3.6× across all four validated domains.
+**Panel (d):** Cross-sector discrimination ratio: Airy wavelets outperform Haar by 1.2× to 3.6× across all four validated domains.
 
 <br>
 
@@ -150,7 +150,7 @@ After applying the **Sector-Adaptive Calibration Protocol (SACP)**, the FRED con
 | FRED ↔ Energy | PARTIAL (4/5) | PARTIAL_TRANSFER | 4/5 | 0.576 |
 | FRED ↔ Defense | PARTIAL (4/5) | PARTIAL_TRANSFER | 4/5 | 0.690 |
 
-**SACP upgrades the FRED–ESA pair to full TRANSFER_VALIDATED (5/5).** The remaining FRED pairs retain PARTIAL_TRANSFER — their Pillar 4 gaps reflect genuine domain-specific calibration landscapes, not artefacts of miscalibration.
+**SACP upgrades the FRED–ESA pair to full TRANSFER_VALIDATED (5/5).** The remaining FRED pairs retain PARTIAL_TRANSFER; their Pillar 4 gaps reflect genuine domain-specific calibration landscapes, not artefacts of miscalibration.
 
 <div align="center">
 <img src="figures/cdtv_transfer_matrix.png" alt="CDTV Transfer Matrix — 4×4 pairwise transfer validation heatmap" width="750">
@@ -223,7 +223,7 @@ Each asset receives a structural label (`spectral_dominant`, `entropic_dominant`
 <img src="figures/sees_pipeline.png" alt="SEES Pipeline — Four-component spectral-entropic evidence synthesis" width="800">
 </div>
 
-*Figure: SEES evidence synthesis pipeline — Airy wavelet spectral analysis, Rényi entropy profiling, conformal prediction, and Dempster-Shafer fusion.*
+*Figure: SEES evidence synthesis pipeline. Airy wavelet spectral analysis, Rényi entropy profiling, conformal prediction, and Dempster-Shafer fusion.*
 
 ### III. Adaptive Spectral Regime Detection (ASRD, G8)
 
@@ -469,7 +469,7 @@ docker compose --profile testing run --rm test-runner
 docker compose down
 ```
 
-The API starts in `RESEARCH_ONLY` mode — historical replay, no live telemetry connections.
+The API starts in `RESEARCH_ONLY` mode (historical replay, no live telemetry connections).
 To mount local datasets, uncomment the volume mappings in `docker-compose.yml`.
 
 ## Repository Structure
@@ -583,7 +583,7 @@ This project maintains strict separation between three data categories:
 | **Test fixtures** | 965 deterministic unit tests | Generated by test factories in `tests/conftest.py` |
 | **Empirical results** | Published findings from real data runs | JSON artefacts in `evidence/` with SHA-256 provenance chains |
 
-Raw datasets are **never redistributed** — only referenced by DOI and downloaded from original sources with cryptographic verification. All 965 tests run on deterministic test fixtures without any data download. Empirical results reported in the paper and dashboard come exclusively from real datasets.
+Raw datasets are **never redistributed**, only referenced by DOI and downloaded from original sources with cryptographic verification. All 965 tests run on deterministic test fixtures without any data download. Empirical results reported in the paper and dashboard come exclusively from real datasets.
 
 For complete provenance details, licensing, and verification steps, see **[Data Transparency Notice](docs/DATA_NOTICE.md)**.
 

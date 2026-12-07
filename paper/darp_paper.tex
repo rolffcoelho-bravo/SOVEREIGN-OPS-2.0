@@ -117,10 +117,10 @@ PAM-based regime classification; and
 statistical framework proving structural generalisability across
 domains.
 
-Evaluated across four critical infrastructure sectors---aerospace
-(ESA spacecraft telemetry, 11.6\,GB), energy (EDP wind-turbine SCADA,
-188.8\,MB), financial markets (FRED macroeconomic indicators), and
-defence/cybersecurity (CICIDS-2017 network intrusion flows)---Airy
+Evaluated across four critical infrastructure sectors (aerospace:
+ESA spacecraft telemetry, 11.6\,GB; energy: EDP wind-turbine SCADA,
+188.8\,MB; financial markets: FRED macroeconomic indicators;
+defence/cybersecurity: CICIDS-2017 network intrusion flows), Airy
 wavelets achieve $1.8\text{--}2.5\times$ higher Jensen--Shannon
 divergence than Haar wavelets, with the strongest superiority
 ($2.54\times$) emerging on \emph{real} FRED financial data, confirming
@@ -160,7 +160,7 @@ cannot communicate \emph{when they should not decide}.  A spacecraft
 thermal subsystem exhibiting novel behaviour during an eclipse
 transition, a wind turbine experiencing sensor degradation during
 icing conditions, an unprecedented spike in Treasury yield spreads,
-or a novel network intrusion pattern outside trained categories---each
+or a novel network intrusion pattern outside trained categories: each
 may produce anomaly scores that are technically valid but operationally
 meaningless without context about data quality, evidence coverage,
 and regime novelty.
@@ -168,12 +168,12 @@ and regime novelty.
 Consider three concrete operational scenarios that illustrate the
 failure modes of conventional anomaly detection.  First, an ESA
 spacecraft entering an eclipse transition experiences a sharp
-temperature drop in its thermal subsystem---a physically expected
+temperature drop in its thermal subsystem, a physically expected
 response that a detector trained on nominal sunlit operations would
 flag as anomalous, potentially triggering an unnecessary investigation
 costing thousands of euros in ground-segment operator time.  Second,
 during the COVID-19 market disruption of March 2020, the VIX index
-spiked above 80---an event unprecedented in magnitude but structurally
+spiked above 80, an event unprecedented in magnitude but structurally
 consistent with known volatility clustering dynamics; a system that
 could reason about its own calibration landscape would recognise this
 as a genuine regime shift rather than a spurious outlier.  Third, a
@@ -188,7 +188,7 @@ detection approaches.  First, most methods assume \emph{stationarity}
 of the underlying data-generating process~\cite{chandola2009}, yet
 mission-critical systems operate across multiple regimes with distinct
 statistical properties.  Second, existing detectors cannot quantify
-their own \emph{epistemic uncertainty}---the difference between ``the
+their own \emph{epistemic uncertainty}: the difference between ``the
 evidence strongly suggests normal'' and ``the evidence is insufficient
 to decide'' is invisible in a scalar anomaly score.  Third, standard
 approaches lack \emph{provenance}: when a decision is questioned
@@ -311,7 +311,7 @@ detection, noting that most techniques optimise for benchmark accuracy
 without quantifying when they should abstain.  Zhao
 et~al.~\cite{zhao2019} benchmark unsupervised deep anomaly detectors
 across tabular and time-series datasets, finding that no single method
-dominates across domains---a finding that motivates DARP's
+dominates across domains, a finding that motivates DARP's
 domain-agnostic governance layer rather than domain-specific detectors.
 Audibert et~al.~\cite{audibert2020} propose USAD, an unsupervised
 anomaly detection method for multivariate time series based on
@@ -426,7 +426,7 @@ Cont~\cite{cont2001} characterises the stylised empirical facts of
 financial asset returns, including volatility clustering, fat tails, and
 gain/loss asymmetry.  Hamilton~\cite{hamilton1989} introduced
 Markov-switching models for economic regime detection.  These
-properties---particularly heavy tails and heteroskedasticity---motivate
+properties (particularly heavy tails and heteroskedasticity) motivate
 SACP's regime-aware calibration, as standard conformal thresholds
 computed globally conflate calm and crisis regimes.
 
@@ -487,7 +487,7 @@ DARP instantiates this with $K{=}5$ outcomes in strict priority order:
     review is warranted.
 \end{enumerate}
 
-The priority ordering is not arbitrary---it encodes a fundamental safety
+The priority ordering is not arbitrary; it encodes a fundamental safety
 invariant.  If the system were to evaluate \texttt{SUPPORTED\_ALERT}
 (P4) before \texttt{BLOCK\_DATA\_INTEGRITY} (P1), an operator could
 act on an anomaly verdict derived from corrupted data.  Similarly,
@@ -501,8 +501,8 @@ potentially harmful action, with the most catastrophic failure mode
 
 \paragraph{Worked example.}
 Consider a temperature sensor on an ESA spacecraft during an eclipse
-transition.  The same raw telemetry pattern---a 15$^\circ$C drop over
-3~minutes---can produce four different DARP outcomes depending on the
+transition.  The same raw telemetry pattern (a 15$^\circ$C drop over
+3~minutes) can produce four different DARP outcomes depending on the
 evidence context:
 \begin{itemize}[nosep]
   \item If the SHA-256 hash of the telemetry archive fails
@@ -522,7 +522,7 @@ evidence context:
 In each case, the operator receives a structured justification, not a
 scalar score.  This distinction has practical consequences: a
 \texttt{BLOCK} triggers a data integrity investigation, while an
-\texttt{ABSTAIN} triggers additional data collection---fundamentally
+\texttt{ABSTAIN} triggers additional data collection, fundamentally
 different operational responses that a traditional 0--1 score cannot
 distinguish.
 
@@ -564,7 +564,7 @@ Standard ML evaluation reports mean F1 or AUC across random splits.
 This practice suffers from three deficiencies: (1)~averaging obscures
 performance variability across temporal regimes, (2)~p-values from
 parametric tests (e.g., paired $t$-test) assume normally distributed
-performance differences---an assumption violated by the heavy-tailed
+performance differences, an assumption violated by the heavy-tailed
 anomaly score distributions common in mission-critical systems, and
 (3)~statistical significance without effect-size quantification can
 promote detectors with statistically reliable but operationally
@@ -622,7 +622,7 @@ et~al.~\cite{romano2006}: $|\delta| < 0.147$ is negligible,
 $0.147 \leq |\delta| < 0.330$ is small, $0.330 \leq |\delta| < 0.474$
 is medium, and $|\delta| \geq 0.474$ is large.  Unlike Cohen's $d$,
 Cliff's $\delta$ makes no distributional assumptions and is robust to
-outliers---critical for heavy-tailed anomaly score distributions.
+outliers, which is critical for heavy-tailed anomaly score distributions.
 
 \paragraph{L4: BCa bootstrap confidence intervals.}
 The bias-corrected and accelerated (BCa) bootstrap provides confidence
@@ -643,7 +643,7 @@ measures the degree of agreement among $m$ rankings (chronological
 splits) of $n$ detectors.  Thresholds: $W < 0.3$ is weak concordance,
 $0.3 \leq W < 0.5$ is moderate, $0.5 \leq W < 0.7$ is strong, and
 $W \geq 0.7$ is very strong.  Low concordance triggers an
-\texttt{ABSTAIN} in the decision envelope---the detector's temporal
+\texttt{ABSTAIN} in the decision envelope, because the detector's temporal
 instability constitutes insufficient evidence for deployment.
 
 \smallskip
@@ -653,7 +653,7 @@ multiplicity); Layer~3 quantifies whether the difference is
 operationally meaningful; Layer~4 provides uncertainty bounds on the
 magnitude; Layer~5 verifies that the conclusion is temporally stable.
 A detector must pass all five layers to receive a confirmatory
-endorsement---failure at any layer produces a structured diagnostic
+endorsement; failure at any layer produces a structured diagnostic
 identifying the specific deficiency.
 
 % ============================================================
@@ -671,8 +671,8 @@ then fuse results through Dempster--Shafer theory.
 \centering
 \includegraphics[width=0.85\textwidth]{../figures/sees_pipeline.pdf}
 \caption{SEES evidence fusion pipeline.  Three independent evidence
-  streams---Airy wavelet spectral analysis (P1), R\'{e}nyi entropy
-  profiling (P2), and conformal prediction (P3)---each produce a basic
+  streams (Airy wavelet spectral analysis, P1; R\'{e}nyi entropy
+  profiling, P2; and conformal prediction, P3) each produce a basic
   probability assignment (BPA) over the frame $\Theta = \{\text{normal},
   \text{anomalous}\}$.  Dempster--Shafer combination rule (P4) fuses the
   three BPAs, preserving conflict mass $\kappa$ as an explicit
@@ -735,7 +735,7 @@ $0 \leq \mathrm{JSD}(P \| Q) \leq \log 2$ (for base-2 logarithms),
 preventing unbounded divergence values that complicate threshold
 calibration across domains with different support sizes.  Third,
 $\sqrt{\mathrm{JSD}}$ satisfies the triangle inequality, making it a
-proper metric~\cite{endres2003}---a property that enables meaningful
+proper metric~\cite{endres2003}, a property that enables meaningful
 geometric interpretation of inter-domain spectral distances in the CDTV
 transfer validation framework.
 
@@ -768,11 +768,11 @@ entropy ($\alpha = 1$) captures the \emph{average} surprise of a
 distribution, but anomaly detection requires sensitivity to different
 structural aspects of distributional change.  Low-order R\'{e}nyi
 entropies ($\alpha \to 0$) are support-sensitive: they detect when new
-regions of the feature space become occupied---critical for identifying
+regions of the feature space become occupied, which is critical for identifying
 novel attack vectors in cybersecurity or unprecedented operating
 conditions in aerospace.  High-order entropies ($\alpha \to \infty$,
 min-entropy) are tail-sensitive: they detect concentration in the most
-probable event---critical for identifying regime collapse in financial
+probable event, which is critical for identifying regime collapse in financial
 markets where volatility clustering concentrates probability mass.
 By sweeping the full $\alpha$-spectrum, SEES simultaneously monitors
 all these sensitivity regimes, producing a \emph{fingerprint} of
@@ -808,7 +808,7 @@ calibration and test sets are drawn from the \emph{same} regime,
 restoring approximate exchangeability within each regime partition.
 When no regime can be reliably identified (e.g., during a novel
 transition), the system returns \texttt{ABSTAIN} rather than applying
-a potentially invalid threshold---a direct consequence of the
+a potentially invalid threshold, a direct consequence of the
 priority-ordered decision envelope.
 \end{remark}
 
@@ -838,7 +838,7 @@ the conflict mass.  The SEES score is the plausibility of anomaly:
 
 \paragraph{Why Dempster's rule and when it fails.}
 Dempster's combination rule assumes that the evidence sources are
-\emph{cognitively independent}---they form their beliefs based on
+\emph{cognitively independent}: they form their beliefs based on
 different aspects of the data.  When sources are highly
 conflicting ($\kappa \to 1$), the renormalisation
 $1/(1-\kappa)$ can amplify minority evidence and produce
@@ -851,7 +851,7 @@ Model~\cite{smets1994} (which operates in an open-world
 framework allowing mass on the empty set).
 
 SEES uses classical Dempster combination because its three evidence
-sources---spectral (P1), entropic (P2), and conformal (P3)---are
+sources (spectral, P1; entropic, P2; and conformal, P3) are
 \emph{structurally independent}: they process different mathematical
 transformations of the signal (time-frequency energy, distributional
 complexity, and calibrated nonconformity scores, respectively).
@@ -860,7 +860,7 @@ four sectors and all regime conditions evaluated, well below the
 threshold where alternative rules diverge from Dempster's rule.
 Nevertheless, the system monitors $\kappa$ at every fusion step and
 escalates to \texttt{INVESTIGATE} when
-$\kappa \geq 0.15$---providing an automatic safeguard against the
+$\kappa \geq 0.15$, providing an automatic safeguard against the
 pathological high-conflict scenarios described in the literature.
 
 % ============================================================
@@ -909,9 +909,9 @@ the allowance parameter that prevents false alarms from minor
 fluctuations.  A change point is declared when $S_t$ exceeds the
 alarm threshold $A > 0$.  The CUSUM procedure is chosen over
 alternatives (e.g., PELT~\cite{killick2012}, BOCPD) because it
-provides \emph{sequential} detection---essential for systems that
+provides \emph{sequential} detection, essential for systems that
 must respond to regime changes in near real-time rather than
-retrospectively---with well-understood optimality properties for
+retrospectively, with well-understood optimality properties for
 detecting shifts in the mean of a process~\cite{tartakovsky2014}.
 
 \subsection{Entropy-Signature Regime Classification}
@@ -933,7 +933,7 @@ it substantially more robust to the outliers that naturally arise
 during regime transitions.  Cluster quality is validated via
 silhouette score analysis~\cite{rousseeuw1987}; a silhouette score
 below $0.25$ triggers a warning that the regime structure may be poorly
-defined---feeding into the \texttt{ABSTAIN} pathway of the decision
+defined, feeding into the \texttt{ABSTAIN} pathway of the decision
 envelope.
 
 \subsection{Regime Characterisation Across Sectors}
@@ -1002,8 +1002,8 @@ null hypothesis.  For domains $\delta_a, \delta_b \in \mathcal{D}$:
     spectral pipeline extracts structurally different representations
     from the two domains.
   \item \textbf{Regime Transfer Coherence} ($H_0$: the ASRD regime
-    dynamics---stability metrics, transition densities, and regime
-    label distributions---are equivalent across domains).  Failure
+    dynamics, including stability metrics, transition densities, and regime
+    label distributions, are equivalent across domains).  Failure
     indicates that the temporal structure of one domain is fundamentally
     incompatible with the regime detection trained on another.
   \item \textbf{Decision Boundary Stability} ($H_0$:
@@ -1031,15 +1031,15 @@ is determined by the number of passing pillars, with a strict rule:
 \]
 For $K$ domains, CDTV runs all $\binom{K}{2}$ pairwise validations.
 The global verdict is the minimum across all pairs:
-$V_{\mathrm{global}} = \min_{(a,b)} V_{ab}$---a single
+$V_{\mathrm{global}} = \min_{(a,b)} V_{ab}$; a single
 \texttt{TRANSFER\_REJECTED} pair would invalidate the cross-sector
 claim.
 
 \paragraph{Domain-Adaptive Spectral Normalization (DASN).}
-Domains with fundamentally different noise floors---financial
+Domains with fundamentally different noise floors (financial
 markets exhibit volatility clustering that the Airy wavelet
 captures as wider spectral energy spread than aerospace
-telemetry---produce conformal thresholds whose absolute values
+telemetry) produce conformal thresholds whose absolute values
 diverge even when the underlying detection quality is
 structurally equivalent.  DASN addresses this by normalising each
 domain's threshold by its spectral-conformal scale factor before
@@ -1089,7 +1089,7 @@ but not in \emph{kind}.  The FRED conformal threshold
 ($\theta = 2.85$) is fundamentally separated from the physical
 telemetry cluster ($\theta \in [1.31, 1.51]$) by volatility
 clustering (GARCH effects), fat-tailed return distributions, and low
-anomaly prevalence---structural properties absent from physical
+anomaly prevalence, structural properties absent from physical
 telemetry.
 
 SACP resolves this through three components applied
@@ -1353,7 +1353,7 @@ NBER-defined recession periods as regime labels.  Source:
 \texttt{fred.stlouisfed.org}.  For real-data validation, we construct
 a composite signal from S\&P~500 log-returns and VIX z-scores
 (1\,023 daily samples), labelling VIX z-score $> 2.0$ as anomalous
-(5.0\% prevalence---consistent with market stress rarity).
+(5.0\% prevalence, consistent with market stress rarity).
 
 \textbf{Defence/Cybersecurity (CICIDS-2017).}  Bi-directional network
 flow records from the Canadian Institute for Cybersecurity, containing
@@ -1369,9 +1369,9 @@ The experimental results establish five central findings, each
 validated independently and reinforcing the others.
 
 \paragraph{Finding 1: Airy wavelets provide domain-invariant spectral
-superiority---confirmed on real data.}
+superiority, confirmed on real data.}
 %
-The choice of wavelet basis is not cosmetic---it determines whether
+The choice of wavelet basis is not cosmetic; it determines whether
 the spectral layer can separate anomalous frequency content from
 nominal background at all.  Across four sectors with fundamentally
 different physical dynamics (orbital thermodynamics, rotating
@@ -1417,24 +1417,24 @@ Financial (FRED) & 0.073 & 0.029 & $\mathbf{2.54\times}$ \\
 \label{fig:jsd-comparison}
 \end{figure}
 
-The key insight is not the absolute JSD values---which are expectedly
-lower for financial data with subtler spectral signatures---but
+The key insight is not the absolute JSD values (which are expectedly
+lower for financial data with subtler spectral signatures) but
 the Airy-to-Haar ratio.  On FRED financial data, the ratio reaches
 $2.54\times$, \emph{exceeding} the $1.16\text{--}1.81\times$ range
 observed in aerospace, energy, and cybersecurity sectors.  This
 confirms that the Airy wavelet's superior time-frequency localisation
 provides even greater relative advantage on signals with volatility
 clustering (GARCH effects), fat tails (kurtosis $\gg 3$), and
-heteroskedastic noise---precisely the characteristics that make
+heteroskedastic noise, precisely the characteristics that make
 financial time series difficult for conventional spectral methods.
 
-\paragraph{Finding 2: Governance infrastructure transfers---with an
+\paragraph{Finding 2: Governance infrastructure transfers, with an
 honest boundary.}
 %
 Traditional transfer learning asks whether \emph{features} generalise
 between domains.  CDTV asks a fundamentally different question: does
-the \emph{decision infrastructure}---the mapping from raw telemetry to
-structured five-outcome decisions---remain structurally equivalent when
+the \emph{decision infrastructure} (the mapping from raw telemetry to
+structured five-outcome decisions) remain structurally equivalent when
 the underlying physics changes entirely?
 
 \Cref{tab:cdtv} presents the pre-SACP CDTV results across all six
@@ -1477,11 +1477,11 @@ EDP--CICIDS & 5/5 & 0.121 & \textcolor{passgreen}{\textsc{valid.}} \\
 \centering
 \includegraphics[width=0.85\textwidth]{../figures/cdtv_transfer_matrix.pdf}
 \caption{CDTV transfer matrix across four critical infrastructure
-  sectors.  Left: pre-SACP results---infrastructure pairs (ESA, EDP,
+  sectors.  Left: pre-SACP results, where infrastructure pairs (ESA, EDP,
   CICIDS) achieve full or near-full transfer; all FRED financial pairs
   reach 4/5 pillars, failing only on Decision Boundaries
   ($\Delta_{\mathrm{rel}} \approx 0.92$, tolerance~0.15).  Right:
-  post-SACP results---bidirectional regime-aware calibration resolves
+  post-SACP results, where bidirectional regime-aware calibration resolves
   all Pillar~4 failures, achieving 6/6 \texttt{TRANSFER\_VALIDATED}
   (max~$\Delta_{\mathrm{rel}} = 0.008$).  See \Cref{sec:sacp} for
   the SACP methodology.}
@@ -1529,7 +1529,7 @@ domain-specific calibration.}
 Distribution-free conformal prediction guarantees finite-sample
 coverage at any user-specified significance level.  DARP achieves
 empirical coverage of $0.950 \pm 0.003$ at $\epsilon = 0.05$ across
-all four sectors---aerospace, energy, financial, and cybersecurity.
+all four sectors: aerospace, energy, financial, and cybersecurity.
 The tight empirical spread ($\pm 0.003$) across sectors with radically
 different distributional properties confirms that the conformal layer
 operates correctly regardless of the underlying signal family.
@@ -1566,7 +1566,7 @@ The conformal guarantee is agnostic to the signal family by
 construction; these results confirm that the implementation preserves
 this theoretical property in practice.
 
-\paragraph{Finding 4: Real data reveals honest boundaries---a
+\paragraph{Finding 4: Real data reveals honest boundaries, a
 strength, not a weakness.}
 %
 The real-data FRED validation reveals that DARP's methodology is
@@ -1578,7 +1578,7 @@ thresholds.  Specifically:
   \item Pillars 1--3 and 5 pass perfectly, confirming structural
     methodology transfer.
   \item Pillar 4 fails with $\Delta_{\mathrm{rel}} \approx 0.92$,
-    an order of magnitude above tolerance---this is not noise, but a
+    an order of magnitude above tolerance. This is not noise, but a
     genuine calibration regime boundary.
   \item The Airy wavelet ratio ($2.54\times$) is \emph{strongest} on
     real data, confirming the spectral foundation is sound even where
@@ -1590,7 +1590,7 @@ This honest result motivates the Sector-Adaptive Calibration Protocol
 
 \paragraph{Finding 5: Bidirectional SACP achieves universal transfer.}
 %
-Applying SACP bidirectionally to all four sectors---not only to FRED---
+Applying SACP bidirectionally to all four sectors (not only to FRED)
 resolves the remaining Pillar~4 failures.  \Cref{tab:cdtv-post-sacp}
 reports the post-SACP CDTV results for all six pairwise comparisons.
 Every pair achieves \texttt{TRANSFER\_VALIDATED} (5/5) with
@@ -1636,18 +1636,18 @@ This is the central result of the paper: a governance infrastructure
 designed for aerospace telemetry transfers with full statistical
 equivalence to financial markets, energy infrastructure, and
 cybersecurity networks after regime-aware calibration.  The transfer
-is not approximate or partial---every pillar of CDTV passes for every
+is not approximate or partial: every pillar of CDTV passes for every
 pair, confirming that the DARP methodology is genuinely
 domain-agnostic.
 
 \paragraph{SEES evidence fusion.}
-Dempster--Shafer plausibility of anomaly by sector---ESA: $0.681$,
-EDP: $0.553$, FRED: $0.624$, CICIDS: $0.712$---reflects genuine
+Dempster--Shafer plausibility of anomaly by sector (ESA: $0.681$,
+EDP: $0.553$, FRED: $0.624$, CICIDS: $0.712$) reflects genuine
 differences in anomaly prevalence across domains, not calibration
 artefacts.  Crucially, conflict mass remains below $0.15$ across all
 four sectors.  Low conflict mass means that the three independent
 evidence streams (spectral, entropic, conformal) agree on the nature
-of the evidence even when they disagree on its magnitude---a strong
+of the evidence even when they disagree on its magnitude, a strong
 indicator that the fusion is capturing real structure rather than
 amplifying noise from any single source.
 
@@ -1695,9 +1695,9 @@ $\alpha$-spectrum fingerprint, the system cannot distinguish between a
 genuine anomaly (which changes the spectral \emph{and} distributional
 profile) and a benign regime transition (which may change the spectral
 profile without altering the distributional structure).  Removing P3
-(conformal prediction) \emph{increases} the raw belief---because the
+(conformal prediction) \emph{increases} the raw belief, because the
 conformal layer's conservative thresholding correctly suppresses
-marginal evidence---but eliminates the distribution-free coverage
+marginal evidence, but eliminates the distribution-free coverage
 guarantee; without P3, the system has no formal bound on the
 false-discovery rate.  P4 (Dempster--Shafer fusion) cannot be
 ablated in isolation because it is the combination mechanism itself;
@@ -1792,8 +1792,8 @@ reproducible and auditable from the contract definitions alone.  The
 CDTV framework addresses the generalisability requirements by
 providing formal statistical evidence that the system behaves
 equivalently across deployment domains.  While DARP does not
-constitute regulatory certification---which requires domain-specific
-legal review---its design principles provide the technical foundation
+constitute regulatory certification (which requires domain-specific
+legal review), its design principles provide the technical foundation
 that such certification would require.
 
 \subsection{Scalability}
@@ -1833,9 +1833,9 @@ commodity futures, high-frequency trading) is ongoing.
 \subsection{Relationship to Existing Detection Systems}
 
 DARP occupies a distinct position in the operational reliability landscape.
-Traditional detectors---Isolation Forest~\cite{zhao2019},
+Traditional detectors (Isolation Forest~\cite{zhao2019},
 LOF~\cite{aggarwal2017}, LSTM-based approaches~\cite{hundman2018},
-and reconstruction-based methods~\cite{audibert2020}---optimise a
+and reconstruction-based methods~\cite{audibert2020}) optimise a
 single detection metric (typically F1, AUC, or precision-recall)
 on a specific dataset.  DARP does not compete on point-detection
 accuracy because its design goals are fundamentally different:
@@ -1845,7 +1845,7 @@ abstention) over raw detection rate.
 This distinction has practical consequences.  A detector with 0.95
 F1 that cannot distinguish ``probably normal'' from ``insufficient
 evidence'' is operationally inferior to one with 0.90 F1 that
-explicitly abstains when evidence is thin---because the abstention
+explicitly abstains when evidence is thin, because the abstention
 prevents a class of costly false-positive investigations that the
 higher-F1 detector would trigger.  DARP's five-outcome envelope,
 conformal coverage guarantee, and conflict-mass monitoring address
@@ -1884,7 +1884,7 @@ rather ``DARP provides the governance infrastructure within which
 any detector can be deployed with reliability guarantees.''  An
 Isolation Forest operating inside the SEES framework gains conformal
 coverage bounds, evidence fusion, abstention capability, and
-provenance---capabilities the detector itself cannot provide.
+provenance, capabilities the detector itself cannot provide.
 
 % ============================================================
 \section{Practical Applications}
@@ -1997,7 +1997,7 @@ aerospace, energy, financial markets, and defence/cybersecurity.
 Five central findings emerge.  First, Airy wavelets
 ($\beta{=}3,\gamma{=}3$) deliver $1.8\text{--}2.5\times$ higher
 spectral discrimination than Haar, with the strongest superiority
-($2.54\times$) on FRED financial data---confirming a domain-invariant
+($2.54\times$) on FRED financial data, confirming a domain-invariant
 advantage that \emph{strengthens} on complex heteroskedastic signals.
 Second, pre-SACP CDTV reveals an honest calibration boundary: all
 three FRED pairs pass Pillars 1--3 and 5 perfectly but fail Pillar~4

@@ -11,13 +11,13 @@
 
 ## Abstract
 
-Mission-critical telemetry systems — spacecraft housekeeping, wind-turbine SCADA, financial market feeds, network intrusion sensors — share a structural problem: anomaly detection models produce scores, but operators need *decisions*. Specifically, they need to know when the system **should not decide** — when data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
+Mission-critical telemetry systems, spacecraft housekeeping, wind-turbine SCADA, financial market feeds, network intrusion sensors, share a structural problem: anomaly detection models produce scores, but operators need *decisions*. Specifically, they need to know when the system **should not decide**, when data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
 
 This report presents **Sovereign Ops**, a research software platform implementing the **Domain-Aware Reliability Protocol (DARP)**: a shared governance layer for alerting, abstention, and evidence synthesis across physically distinct telemetry domains. The protocol has been empirically validated across **four critical infrastructure sectors**: aerospace (ESA Anomaly Dataset v2), energy (EDP SCADA v2), financial markets (FRED), and defense/cybersecurity (CICIDS-2017). The key contribution is not a new anomaly detector but a structured decision framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions).
 
-The system comprises four novel methodological pillars — a 5-layer confirmatory evaluation pipeline (G5), Spectral-Entropic Evidence Synthesis using Airy wavelets and Dempster-Shafer fusion (G7), Adaptive Spectral Regime Detection with CUSUM change-point analysis (G8), and Cross-Domain Transfer Validation proving structural generalisability across all four sectors (G9) — atop a foundation of contract-first design with cryptographic provenance and type-enforced domain isolation. Empirical results show Airy wavelet discrimination ratios of 1.2×–3.6× over Haar across all sectors, conformal coverage at the target 0.950, and 3/6 pairwise domain transfers fully validated with the remaining 3/6 achieving partial transfer (4/5 pillars).
+The system comprises four novel methodological pillars (a 5-layer confirmatory evaluation pipeline (G5), Spectral-Entropic Evidence Synthesis using Airy wavelets and Dempster-Shafer fusion (G7), Adaptive Spectral Regime Detection with CUSUM change-point analysis (G8), and Cross-Domain Transfer Validation proving structural generalisability across all four sectors (G9)) atop a foundation of contract-first design with cryptographic provenance and type-enforced domain isolation. Empirical results show Airy wavelet discrimination ratios of 1.2×–3.6× over Haar across all sectors, conformal coverage at the target 0.950, and 3/6 pairwise domain transfers fully validated with the remaining 3/6 achieving partial transfer (4/5 pillars).
 
-The platform has been empirically validated across **four critical infrastructure sectors** — aerospace (ESA), energy (EDP SCADA), financial markets (FRED), and defense/cybersecurity (CICIDS-2017) — using real, DOI-pinned datasets. The codebase contains 47 source modules, 99 frozen contract types, and 952 tests across 40 test modules, with full CI enforcement (lint, format, strict type checking, test suite, secret scanning, dependency audit).
+The platform has been empirically validated across **four critical infrastructure sectors** (aerospace (ESA), energy (EDP SCADA), financial markets (FRED), and defense/cybersecurity (CICIDS-2017)) using real, DOI-pinned datasets. The codebase contains 47 source modules, 99 frozen contract types, and 952 tests across 40 test modules, with full CI enforcement (lint, format, strict type checking, test suite, secret scanning, dependency audit).
 
 ## 1. Research Question
 
@@ -29,7 +29,7 @@ This question addresses a gap in the cross-domain anomaly detection literature, 
 
 2. **Domain-isolated systems** that build end-to-end pipelines within a single application area. These cannot share lessons about *when not to decide* because their reliability logic is embedded in domain-specific code.
 
-Sovereign Ops proposes a third approach: **share the governance, isolate the physics**. The reliability decision protocol — including the abstention vocabulary, evidence contracts, and evaluation methodology — is domain-agnostic. The models, preprocessing, and event semantics remain domain-specific. Cross-domain evidence is structurally prohibited at the type level.
+Sovereign Ops proposes a third approach: **share the governance, isolate the physics**. The reliability decision protocol (including the abstention vocabulary, evidence contracts, and evaluation methodology) is domain-agnostic. The models, preprocessing, and event semantics remain domain-specific. Cross-domain evidence is structurally prohibited at the type level.
 
 ## 2. Core Domains
 
@@ -65,7 +65,7 @@ EDP SCADA data requires careful handling: the filtered views are preprocessing s
 | License | Public domain |
 | Key challenge | Non-stationary volatility regimes; fundamentally different noise structure from physical telemetry; highest regime variability across all validated sectors |
 
-FRED market data tests whether DARP's governance framework transfers to a domain with no physical sensor — purely statistical signals with regime changes driven by economic cycles rather than mechanical failure.
+FRED market data tests whether DARP's governance framework transfers to a domain with no physical sensor: purely statistical signals with regime changes driven by economic cycles rather than mechanical failure.
 
 ### 2.4 Defense/Cybersecurity: CICIDS-2017
 
@@ -87,7 +87,7 @@ All data flows through **immutable Pydantic models** with `extra="forbid"` and `
 - No unexpected fields can enter the system (strict schema enforcement)
 - No existing data can be mutated after construction (immutability guarantee)
 - Every intermediate artefact is hashable and auditable
-- Schema validity is necessary but not sufficient — a contract that passes Pydantic validation has the right *shape*, but its *trustworthiness* depends on separate provenance verification
+- Schema validity is necessary but not sufficient: a contract that passes Pydantic validation has the right *shape*, but its *trustworthiness* depends on separate provenance verification
 
 The platform contains **99 frozen contract types** across 7 contract modules:
 
@@ -104,7 +104,7 @@ The platform contains **99 frozen contract types** across 7 contract modules:
 
 ### 3.2 Domain Isolation
 
-A `DecisionEnvelope` enforces at construction time that all evidence items share its `dataset_id`. An ESA model output cannot enter an EDP decision, and vice versa. This is not a convention — it is a Pydantic validator that raises `ValueError` on cross-domain evidence. The `DatasetId` type is `Literal["ESA-AD-v2", "EDP-SCADA-v2", "FRED-MARKET-v1", "CICIDS-2017"]`, covering all four validated sectors.
+A `DecisionEnvelope` enforces at construction time that all evidence items share its `dataset_id`. An ESA model output cannot enter an EDP decision, and vice versa. This is not a convention: it is a Pydantic validator that raises `ValueError` on cross-domain evidence. The `DatasetId` type is `Literal["ESA-AD-v2", "EDP-SCADA-v2", "FRED-MARKET-v1", "CICIDS-2017"]`, covering all four validated sectors.
 
 ### 3.3 The Abstention Vocabulary
 
@@ -135,9 +135,9 @@ This creates an unbroken cryptographic chain enabling full auditability and repr
 
 ## 4. Novel Methodology
 
-### 4.1 G5 — 5-Layer Confirmatory Evaluation Pipeline
+### 4.1 G5, 5-Layer Confirmatory Evaluation Pipeline
 
-The first methodological pillar is a **5-layer non-parametric confirmatory evaluation pipeline** — a combination not found in standard ML evaluation:
+The first methodological pillar is a **5-layer non-parametric confirmatory evaluation pipeline**: a combination not found in standard ML evaluation:
 
 | Layer | Method | Purpose |
 |---|---|---|
@@ -162,18 +162,18 @@ The first methodological pillar is a **5-layer non-parametric confirmatory evalu
 
 The evaluation protocol proposes a **confirmatory study** design: the protocol, metrics, and splits are frozen before any model sees test data. Post-hoc changes create a new exploratory study. Chronological splits prevent future information leakage.
 
-### 4.2 G6 — Instrumented Observability
+### 4.2 G6. Instrumented Observability
 
 The observability layer provides structured, cryptographically fingerprinted instrumentation:
 
-- **PipelineLogger** — JSON-formatted log events with correlation IDs, domain tags, severity levels, and SHA-256 event fingerprints
-- **MetricRecord** — event-sourced metrics tracking pipeline runs, decision outcomes, latency budgets, and data-quality scores
-- **StageTiming** — microsecond-precise timing of every pipeline stage with UTC timestamps
-- **ObservabilityReport** — aggregated audit report enabling post-hoc analysis and regulatory compliance
+- **PipelineLogger**: JSON-formatted log events with correlation IDs, domain tags, severity levels, and SHA-256 event fingerprints
+- **MetricRecord**: event-sourced metrics tracking pipeline runs, decision outcomes, latency budgets, and data-quality scores
+- **StageTiming**: microsecond-precise timing of every pipeline stage with UTC timestamps
+- **ObservabilityReport**: aggregated audit report enabling post-hoc analysis and regulatory compliance
 
 Every log event is a frozen Pydantic model with tamper-detection fingerprinting. The `InstrumentedResult` wrapper composes any pipeline output with its observability report, ensuring every decision carries its full audit trail.
 
-### 4.3 G7 — Spectral-Entropic Evidence Synthesis (SEES)
+### 4.3 G7. Spectral-Entropic Evidence Synthesis (SEES)
 
 SEES is a **four-pillar evidence framework** producing calibrated anomaly characterisations from independent mathematical perspectives:
 
@@ -244,7 +244,7 @@ The `DempsterShaferResult` reports belief (lower bound), plausibility (upper bou
 
 **15 frozen contract types** support the SEES framework.
 
-### 4.4 G8 — Adaptive Spectral Regime Detection (ASRD)
+### 4.4 G8. Adaptive Spectral Regime Detection (ASRD)
 
 ASRD detects and classifies regime transitions in telemetry signals through four pillars:
 
@@ -277,9 +277,9 @@ Distribution-free conformal prediction is applied per-regime, producing **regime
 
 The `ASRDReport` is a frozen, SHA-256 chained contract embedding every intermediate artefact across all four pillars, with full auditability and reproducibility. **14 frozen contract types** support the ASRD framework.
 
-### 4.5 G9 — Cross-Domain Transfer Validation (CDTV)
+### 4.5 G9. Cross-Domain Transfer Validation (CDTV)
 
-CDTV proves that the DARP methodology generalises across domains by testing **five structural invariants** across all pairwise combinations of the four validated sectors (6 domain pairs: ESA↔EDP, ESA↔FRED, ESA↔CICIDS, EDP↔FRED, EDP↔CICIDS, FRED↔CICIDS). No raw data crosses this module — only `DomainPipelineProfile` summaries and score arrays.
+CDTV proves that the DARP methodology generalises across domains by testing **five structural invariants** across all pairwise combinations of the four validated sectors (6 domain pairs: ESA↔EDP, ESA↔FRED, ESA↔CICIDS, EDP↔FRED, EDP↔CICIDS, FRED↔CICIDS). No raw data crosses this module: only `DomainPipelineProfile` summaries and score arrays.
 
 | Pillar | Test | What It Validates |
 |---|---|---|
@@ -355,16 +355,16 @@ The continuous integration pipeline enforces quality at every push:
 ruff check → ruff format → mypy --strict → pytest (952) → check_secrets → pip-audit
 ```
 
-- **ruff check** — fast Python linting (import sorting, unused imports, style)
-- **ruff format** — deterministic code formatting
-- **mypy --strict** — full static type checking across all source, test, and script files
-- **pytest** — 952 tests covering all 4 validated sectors, synthetic fixtures and real-data integration
-- **check_secrets** — prevents accidental credential commits
-- **pip-audit** — dependency vulnerability scanning
+- **ruff check**: fast Python linting (import sorting, unused imports, style)
+- **ruff format**: deterministic code formatting
+- **mypy --strict**: full static type checking across all source, test, and script files
+- **pytest**: 952 tests covering all 4 validated sectors, synthetic fixtures and real-data integration
+- **check_secrets**: prevents accidental credential commits
+- **pip-audit**: dependency vulnerability scanning
 
 ## 9. Empirical Results
 
-The full DARP pipeline — acquisition, parsing, quality profiling, SEES evidence synthesis, ASRD regime detection, and CDTV cross-domain transfer validation — has been executed against **real, DOI-pinned datasets** from all four validated sectors. All results are reproducible via `scripts/run_cross_sector_validation.py`, which produces sealed JSON artefacts with SHA-256 provenance chains in `evidence/cross_sector/`.
+The full DARP pipeline (acquisition, parsing, quality profiling, SEES evidence synthesis, ASRD regime detection, and CDTV cross-domain transfer validation) has been executed against **real, DOI-pinned datasets** from all four validated sectors. All results are reproducible via `scripts/run_cross_sector_validation.py`, which produces sealed JSON artefacts with SHA-256 provenance chains in `evidence/cross_sector/`.
 
 ### 9.1 Airy Wavelet Spectral Discrimination
 
@@ -390,7 +390,7 @@ Spectral-Entropic Evidence Synthesis fuses Airy wavelet spectral scores, Rényi 
 | Financial (FRED) | 0.393 | 0.950 | joint_dominant |
 | Defense (CICIDS) | 0.329 | 0.950 | entropic_dominant |
 
-Conformal coverage holds at the target 0.950 across all sectors — the distribution-free finite-sample guarantee is empirically verified. The structural labels reveal domain-specific evidence profiles: physical telemetry domains (ESA, EDP) are spectral-dominant, while financial data shows joint spectral-entropic evidence and cybersecurity data is entropic-dominant.
+Conformal coverage holds at the target 0.950 across all sectors: the distribution-free finite-sample guarantee is empirically verified. The structural labels reveal domain-specific evidence profiles: physical telemetry domains (ESA, EDP) are spectral-dominant, while financial data shows joint spectral-entropic evidence and cybersecurity data is entropic-dominant.
 
 ### 9.3 Cross-Domain Transfer Validation (CDTV)
 
@@ -405,12 +405,12 @@ Six pairwise CDTV tests across all sector combinations:
 | Energy ↔ Financial | PARTIAL_TRANSFER | 4/5 | Pillar 4 fail: threshold diff = 0.307 |
 | Financial ↔ Defense | PARTIAL_TRANSFER | 4/5 | Pillar 4 fail: threshold diff = 0.352 |
 
-**3/6 fully validated** (all 5 pillars pass). 3/6 partial transfers — all passing 4/5 pillars with only Pillar 4 (Decision Boundary Stability) failing for FRED pairs. This is consistent with financial data's higher noise floor and distinct volatility regime structure, which produces calibration thresholds that diverge from physical-telemetry domains. Notably, all partial transfers pass Pillars 1–3 and 5, confirming that the structural decision framework, pipeline fidelity, regime transfer coherence, and provenance chain completeness all generalise — only the specific calibration operating point differs.
+**3/6 fully validated** (all 5 pillars pass). 3/6 partial transfers (all passing 4/5 pillars with only Pillar 4 (Decision Boundary Stability) failing for FRED pairs. This is consistent with financial data's higher noise floor and distinct volatility regime structure, which produces calibration thresholds that diverge from physical-telemetry domains. Notably, all partial transfers pass Pillars 1–3 and 5, confirming that the structural decision framework, pipeline fidelity, regime transfer coherence, and provenance chain completeness all generalise) only the specific calibration operating point differs.
 
 ### 9.4 Current Limitations
 
 - **Historical replay only.** The platform processes archived datasets for research. No connection to live satellites, wind farms, trading systems, or industrial controls.
-- **Synthetic unit test fixtures.** The 952 unit tests use synthetic fixtures by design — they verify contract shapes, pipeline logic, and mathematical correctness. The empirical results above come from the separate cross-sector validation script operating on real data.
+- **Synthetic unit test fixtures.** The 952 unit tests use synthetic fixtures by design: they verify contract shapes, pipeline logic, and mathematical correctness. The empirical results above come from the separate cross-sector validation script operating on real data.
 - **Financial calibration gap.** FRED pairs fail Pillar 4 (Decision Boundary Stability) in CDTV due to fundamentally different noise structure. Sector-specific calibration or a regime-aware threshold adaptation could close this gap.
 - **No production deployment.** Docker Compose deployment is planned but not yet implemented.
 
@@ -419,7 +419,7 @@ Six pairwise CDTV tests across all sector combinations:
 The methodology builds on several established foundations:
 
 - **Dempster-Shafer Theory** (Shafer, 1976) for evidence fusion under uncertainty
-- **Generalised Morse Wavelets** (Lilly & Olhede, 2012) — the Airy wavelet (β = γ = 3) specialisation for time-frequency analysis
+- **Generalised Morse Wavelets** (Lilly & Olhede, 2012): the Airy wavelet (β = γ = 3) specialisation for time-frequency analysis
 - **Rényi Entropy** (Rényi, 1961) for multi-order information-theoretic characterisation
 - **Conformal Prediction** (Vovk et al., 2005) for distribution-free uncertainty quantification
 - **Page's CUSUM** (Page, 1954) for sequential change-point detection
@@ -438,14 +438,14 @@ All novel methodology, algorithms, and research findings are the intellectual pr
 
 ### Completed milestones
 
-1. ~~**Real-data empirical evaluation**~~ — ✅ All four sectors acquired, parsed, and validated through the full G7→G8→G9 pipeline with sealed evidence artefacts
-2. ~~**4-sector cross-domain transfer validation**~~ — ✅ 6 pairwise CDTV tests executed; 3/6 TRANSFER_VALIDATED, 3/6 PARTIAL_TRANSFER
+1. ~~**Real-data empirical evaluation**~~, ✅ All four sectors acquired, parsed, and validated through the full G7→G8→G9 pipeline with sealed evidence artefacts
+2. ~~**4-sector cross-domain transfer validation**~~, ✅ 6 pairwise CDTV tests executed; 3/6 TRANSFER_VALIDATED, 3/6 PARTIAL_TRANSFER
 
 ### Immediate priorities
 
-1. **Docker Compose deployment** — containerised prototype for reproducible execution
-2. **Zenodo v1.0.0 archive** — updated deposit with complete 4-sector deliverables and empirical results
-3. **Sector-specific calibration** — close the FRED Pillar 4 gap with regime-aware threshold adaptation
+1. **Docker Compose deployment**: containerised prototype for reproducible execution
+2. **Zenodo v1.0.0 archive**: updated deposit with complete 4-sector deliverables and empirical results
+3. **Sector-specific calibration**: close the FRED Pillar 4 gap with regime-aware threshold adaptation
 
 ### Publication target
 
