@@ -100,11 +100,12 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
 /* Gate Progress */
 .gates-container{display:flex;flex-direction:column;gap:0;max-width:960px;margin:0 auto}
 .gates{display:flex;flex-direction:column;gap:5px}
-.gate{display:grid;grid-template-columns:52px 1fr 42px;align-items:center;
-  gap:14px;padding:12px 16px;background:var(--surface-1);border-radius:10px;
+.gate{display:grid;grid-template-columns:60px 1fr 160px 42px;align-items:center;
+  gap:14px;padding:14px 20px;background:var(--surface-1);border-radius:10px;
   border:1px solid var(--grid);transition:background 0.15s,border-color 0.15s}
 .gate:hover{background:var(--surface-2);border-color:rgba(255,255,255,0.06)}
-.gate__id{font-weight:800;font-size:0.78rem;font-variant-numeric:tabular-nums}
+.gate__id{font-weight:800;font-size:0.85rem;font-variant-numeric:tabular-nums}
+.gate__name{font-size:0.82rem;color:var(--text-secondary);font-weight:500}
 .gate__bar-track{height:4px;background:var(--surface-3);border-radius:2px;overflow:hidden}
 .gate__bar-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)}
 .gate__status{display:flex;align-items:center;justify-content:center}
@@ -112,7 +113,6 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
 .gate__radial svg{width:100%;height:100%}
 .gate__radial-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
   font-size:0.5rem;font-weight:800;color:var(--good);line-height:1}
-.gate__name{font-size:0.7rem;color:var(--text-secondary);margin-top:1px}
 .gate--complete .gate__bar-fill{background:linear-gradient(90deg,var(--good),var(--aqua));width:100%}
 .gate--complete .gate__id{color:var(--good)}
 .gate--progress .gate__bar-fill{background:linear-gradient(90deg,var(--blue),var(--purple));width:75%}
@@ -125,14 +125,17 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
 .chart-card--full{grid-column:1/-1}
 @media(max-width:768px){.chart-grid{grid-template-columns:1fr}}
 .chart-card{background:var(--surface-1);border-radius:14px;padding:22px;
-  border:1px solid var(--grid);transition:border-color 0.25s,box-shadow 0.25s,transform 0.25s}
+  border:1px solid var(--grid);transition:border-color 0.25s,box-shadow 0.25s,transform 0.25s;
+  display:flex;flex-direction:column}
 .chart-card:hover{border-color:rgba(255,255,255,0.08);
   box-shadow:0 8px 32px rgba(0,0,0,0.25);transform:translateY(-1px)}
+.chart-card>*:last-child{flex:1;display:flex;flex-direction:column;justify-content:stretch}
+.chart-card .contract-cards{flex:1}
+.chart-card .comp-matrix{flex:1}
 .chart-card__title{font-size:0.82rem;font-weight:700;margin-bottom:14px;
   display:flex;align-items:center;gap:8px}
 .chart-card__title span{font-size:0.68rem;color:var(--text-muted);font-weight:400;
   padding:2px 8px;background:var(--surface-2);border-radius:10px}
-.chart-card--full{grid-column:1/-1}
 
 /* Bar chart */
 .bar-chart{display:flex;align-items:flex-end;gap:2px;height:180px;padding-top:8px}
@@ -240,11 +243,11 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
 .ci-check{color:var(--good);font-size:0.9rem}
 
 /* Comparison matrix */
-.comp-matrix{width:100%;border-collapse:separate;border-spacing:2px}
-.comp-matrix th{font-size:0.68rem;font-weight:700;padding:9px 12px;text-align:center;
+.comp-matrix{width:100%;border-collapse:separate;border-spacing:2px;height:100%}
+.comp-matrix th{font-size:0.68rem;font-weight:700;padding:11px 14px;text-align:center;
   color:var(--text-secondary);background:var(--surface-2);border-radius:6px;
   letter-spacing:0.02em}
-.comp-matrix td{font-size:0.72rem;font-weight:600;padding:10px 12px;text-align:center;border-radius:6px;
+.comp-matrix td{font-size:0.72rem;font-weight:600;padding:13px 14px;text-align:center;border-radius:6px;
   transition:filter 0.15s}
 .comp-matrix tr:hover td{filter:brightness(1.1)}
 .comp-matrix .row-label{text-align:left;font-size:0.72rem;font-weight:600;
@@ -276,9 +279,9 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
 .principle__desc{font-size:0.75rem;color:var(--text-secondary);line-height:1.6}
 
 /* G5/G7/G8/G9 contract cards */
-.contract-cards{display:flex;flex-direction:column;gap:5px}
-.cc{padding:10px 14px;background:var(--surface-2);border-radius:8px;border-left:3px solid var(--blue);
-  transition:background 0.2s,transform 0.2s,box-shadow 0.2s}
+.contract-cards{display:flex;flex-direction:column;gap:5px;flex:1;justify-content:space-between}
+.cc{padding:12px 14px;background:var(--surface-2);border-radius:8px;border-left:3px solid var(--blue);
+  transition:background 0.2s,transform 0.2s,box-shadow 0.2s;flex:1}
 .cc:hover{background:var(--surface-3);transform:translateX(3px);
   box-shadow:0 2px 12px rgba(0,0,0,0.15)}
 .cc__name{font-size:0.78rem;font-weight:700;font-family:'JetBrains Mono',monospace;
@@ -358,7 +361,8 @@ html{scroll-behavior:smooth}
   h1{font-size:1.8rem}
   .nav{margin:0 -16px;padding:0 12px}
   .nav__link{padding:10px 10px;font-size:0.62rem}
-  .gate{grid-template-columns:44px 1fr 80px}
+  .gate{grid-template-columns:44px 1fr 36px}
+  .gate__bar-track{display:none}
   .wf-row{grid-template-columns:130px 1fr 36px}
   .ci-pipeline{flex-direction:column;align-items:flex-start}
   .ci-arrow{transform:rotate(90deg)}
@@ -471,16 +475,16 @@ html{scroll-behavior:smooth}
   <h2 class="section__title">Development Gates</h2>
   <div class="gates-container">
     <div class="gates">
-      <div class="gate gate--complete"><div><div class="gate__id">G0</div><div class="gate__name">Foundation</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G1</div><div class="gate__name">Data Sovereignty</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G2</div><div class="gate__name">Structural Audit</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G3</div><div class="gate__name">Baseline Models</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G4</div><div class="gate__name">DARP Core</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G5</div><div class="gate__name">Confirmatory Eval</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G6</div><div class="gate__name">Observability</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G7</div><div class="gate__name">SEES Framework</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G8</div><div class="gate__name">Adaptive Spectral Regime Detection</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
-      <div class="gate gate--complete"><div><div class="gate__id">G9</div><div class="gate__name">Cross-Domain Transfer Validation</div></div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G0</div><div class="gate__name">Foundation — Dataset Registry and Provenance</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G1</div><div class="gate__name">Data Sovereignty — DOI-Pinned Integrity Chains</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G2</div><div class="gate__name">Structural Audit — Frozen Pydantic Contracts</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G3</div><div class="gate__name">Baseline Models — Reference Detector Families</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G4</div><div class="gate__name">DARP Core — Decision Envelope and Abstention</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G5</div><div class="gate__name">Confirmatory Evaluation — 5-Layer Statistical Pipeline</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G6</div><div class="gate__name">Observability — Logging, Metrics, and Tracing</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G7</div><div class="gate__name">SEES — Spectral-Entropic Evidence Synthesis</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G8</div><div class="gate__name">ASRD — Adaptive Spectral Regime Detection</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
+      <div class="gate gate--complete"><div class="gate__id">G9</div><div class="gate__name">CDTV — Cross-Domain Transfer Validation</div><div class="gate__bar-track"><div class="gate__bar-fill"></div></div><div class="gate__status"><div class="gate__radial"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span class="gate__radial-label">100</span></div></div></div>
     </div>
   </div>
 </section>
