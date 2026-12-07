@@ -305,42 +305,66 @@ def fig_darp_architecture(output_dir: Path) -> None:
 
 def fig_sees_pipeline(output_dir: Path) -> None:
     """Layered SEES pipeline with evidence flow arrows."""
-    fig, ax = plt.subplots(figsize=(7.2, 3.0))
-    ax.set_xlim(-0.3, 14.5)
-    ax.set_ylim(-0.3, 4.5)
+    fig, ax = plt.subplots(figsize=(7.5, 3.2))
+    ax.set_xlim(-0.5, 15.0)
+    ax.set_ylim(-0.4, 4.8)
     ax.axis("off")
     fig.patch.set_facecolor(WHITE)
 
-    # Pipeline stages
-    stages = [
+    # Pipeline stages — per-pillar widths (P4 wider to fit Bel formula)
+    _StageDef = tuple[str, str, str, float, str, str, float]
+    stage_defs: list[_StageDef] = [
+        # (title_l1, title_l2, formula, formula_size, color, bg, width)
         (
-            "P1: Airy Wavelet\nSpectral Analysis",
-            "$\\mathcal{W}_{\\beta=3,\\gamma=3}$",
+            "P1: Airy Wavelet",
+            "Spectral Analysis",
+            "$\\mathcal{W}_{\\beta=3,\\,\\gamma=3}$",
+            9.0,
             SECT_AERO,
             SECT_AERO_LIGHT,
+            2.7,
         ),
         (
-            "P2: Rényi Entropy\nDivergence Profiling",
+            "P2: Rényi Entropy",
+            "Divergence Profiling",
             "$H_\\alpha(P \\| Q)$",
+            9.0,
             SECT_ENRG,
             SECT_ENRG_LIGHT,
+            2.7,
         ),
-        ("P3: Conformal\nPrediction Sets", "$\\hat{C}_n(x_{n+1})$", SECT_FIN, SECT_FIN_LIGHT),
         (
-            "P4: Dempster–Shafer\nEvidence Fusion",
-            "$\\mathrm{Bel}(A) = \\sum_{B \\subseteq A} m(B)$",
+            "P3: Conformal",
+            "Prediction Sets",
+            "$\\hat{C}_n(x_{n+1})$",
+            9.0,
+            SECT_FIN,
+            SECT_FIN_LIGHT,
+            2.7,
+        ),
+        (
+            "P4: Dempster–Shafer",
+            "Evidence Fusion",
+            "$\\mathrm{Bel}(A)\\!=\\!\\sum_{B \\subseteq A}\\!m(B)$",
+            8.5,
             SECT_CYB,
             SECT_CYB_LIGHT,
+            3.1,
         ),
     ]
 
-    bw = 2.8
     bh = 2.6
-    gap = 0.5
+    gap = 0.45
     y0 = 1.0
 
-    for i, (title, formula, color, bg) in enumerate(stages):
-        x = i * (bw + gap)
+    x_cursor = 0.0
+    box_positions: list[tuple[float, float]] = []  # (x, width) per stage
+
+    for i, (title_l1, title_l2, formula, formula_size, color, bg, bw) in enumerate(
+        stage_defs
+    ):
+        x = x_cursor
+        box_positions.append((x, bw))
 
         # Stage box
         rect = FancyBboxPatch(
@@ -375,11 +399,11 @@ def fig_sees_pipeline(output_dir: Path) -> None:
             family="serif",
         )
 
-        # Title
+        # Title — line 1
         ax.text(
             x + bw / 2,
-            y0 + bh * 0.70,
-            title.split("\n")[0],
+            y0 + bh * 0.72,
+            title_l1,
             ha="center",
             va="center",
             fontsize=7.5,
@@ -387,36 +411,37 @@ def fig_sees_pipeline(output_dir: Path) -> None:
             color=color,
             family="serif",
         )
-        if "\n" in title:
-            ax.text(
-                x + bw / 2,
-                y0 + bh * 0.55,
-                title.split("\n")[1],
-                ha="center",
-                va="center",
-                fontsize=7,
-                color=color,
-                family="serif",
-            )
+        # Title — line 2
+        ax.text(
+            x + bw / 2,
+            y0 + bh * 0.57,
+            title_l2,
+            ha="center",
+            va="center",
+            fontsize=7,
+            color=color,
+            family="serif",
+        )
 
-        # Formula
+        # Formula — centred in lower region
         ax.text(
             x + bw / 2,
             y0 + bh * 0.25,
             formula,
             ha="center",
             va="center",
-            fontsize=9,
+            fontsize=formula_size,
             color=INK,
             family="serif",
         )
 
-        # Flow arrow
-        if i < len(stages) - 1:
+        # Flow arrow (between stages)
+        if i < len(stage_defs) - 1:
+            next_x = x + bw + gap
             ax.annotate(
                 "",
-                xy=(x + bw + gap - 0.15, y0 + bh / 2),
-                xytext=(x + bw + 0.15, y0 + bh / 2),
+                xy=(next_x - 0.12, y0 + bh / 2),
+                xytext=(x + bw + 0.12, y0 + bh / 2),
                 arrowprops={
                     "arrowstyle": "->,head_width=0.2,head_length=0.1",
                     "color": GRAY_500,
@@ -424,9 +449,11 @@ def fig_sees_pipeline(output_dir: Path) -> None:
                 },
             )
 
+        x_cursor = x + bw + gap
+
     # Input label
     ax.text(
-        -0.15,
+        -0.2,
         y0 + bh / 2,
         "Raw\nSignal",
         ha="right",
@@ -448,9 +475,10 @@ def fig_sees_pipeline(output_dir: Path) -> None:
     )
 
     # Output label
-    end_x = 3 * (bw + gap) + bw + 0.15
+    last_x, last_w = box_positions[-1]
+    end_x = last_x + last_w + 0.15
     ax.text(
-        end_x + 0.4,
+        end_x + 0.35,
         y0 + bh / 2,
         "SEES\nReport",
         ha="left",
@@ -461,10 +489,11 @@ def fig_sees_pipeline(output_dir: Path) -> None:
         fontweight="bold",
     )
 
-    # Title
+    # Pipeline title
+    total_mid = (box_positions[0][0] + last_x + last_w) / 2
     ax.text(
-        7.0,
-        0.2,
+        total_mid,
+        0.15,
         "Spectral-Entropic Evidence Synthesis (SEES) — Four-Pillar Pipeline",
         ha="center",
         va="center",
