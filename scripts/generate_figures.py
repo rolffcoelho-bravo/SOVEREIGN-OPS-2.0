@@ -666,9 +666,10 @@ def fig_cdtv_heatmap(output_dir: Path) -> None:
     fig, (ax1, ax2) = plt.subplots(
         1,
         2,
-        figsize=(7.2, 3.2),
-        gridspec_kw={"wspace": 0.3},
+        figsize=(8.5, 3.5),
+        gridspec_kw={"wspace": 0.45},
     )
+    fig.subplots_adjust(left=0.1, right=0.88)
 
     # Custom colormap: red → amber → green
     cmap_transfer = mcolors.LinearSegmentedColormap.from_list(
@@ -711,7 +712,7 @@ def fig_cdtv_heatmap(output_dir: Path) -> None:
         ax.set_xticklabels(sectors, fontsize=8)
         ax.set_yticklabels(sectors, fontsize=8)
         ax.set_xlabel("Target Domain", fontsize=8.5)
-        ax.set_ylabel("Source Domain", fontsize=8.5)
+        ax.set_ylabel("Source Domain", fontsize=8.5, labelpad=8)
         ax.set_title(title, fontsize=9.5, fontweight="bold", pad=8)
 
         # Grid
