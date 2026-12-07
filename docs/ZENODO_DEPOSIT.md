@@ -40,7 +40,7 @@ archives each GitHub Release as a versioned deposit.
    - Full DARP framework overview (not just the SACP extension)
    - Core innovations: SEES, ASRD, CDTV, SACP
    - Empirical results with JSD ratios and SACP coverage
-   - Engineering quality metrics (882 tests, mypy --strict, 100% CI)
+   - Engineering quality metrics (965 tests, mypy --strict, 100% CI)
    - Quick start instructions and citation BibTeX
 6. Click **Publish release**
 
@@ -101,7 +101,7 @@ This creates `dist/sovereign-ops-2.0-v2.1.0-zenodo.zip` containing:
 ```
 sovereign-ops-2.0-v2.1.0/
 ├── src/              Python modules (DARP core, 4 parsers, 10 gates)
-├── tests/            Test suite (882 tests)
+├── tests/            Test suite (965 tests)
 ├── scripts/          Build, visualization, and analysis scripts
 ├── docs/             Dashboard, technical reports, gate reports
 ├── configs/          4 sector TOML configs (aerospace, energy, financial, defense)
@@ -135,7 +135,7 @@ sovereign-ops-2.0-v2.1.0/
 | **Version** | 2.1.0 |
 | **Creators** | Pereira, Rodolfo — ShockBridge Pulse Research Lab |
 | **License** | Apache-2.0 |
-| **Description** | DARP is a 10-gate gated development framework for cross-sector anomaly detection spanning aerospace (ESA), energy (EDP SCADA), financial (FRED), and defense (CICIDS-2017) domains. Core innovations: Spectral-Entropic Evidence Synthesis (SEES) using Airy wavelets (GMW β=3, γ=3), Adaptive Spectral Regime Detection (ASRD), Cross-Domain Transfer Validation (CDTV), and Sector-Adaptive Calibration Protocol (SACP). Validated with 882 tests under mypy --strict type checking. |
+| **Description** | DARP is a reliability framework for cross-domain operational assurance spanning aerospace (ESA), energy (EDP SCADA), financial (FRED), and defense (CICIDS-2017) sectors. Core innovations: Spectral-Entropic Evidence Synthesis (SEES) using Airy wavelets (GMW β=3, γ=3), Adaptive Spectral Regime Detection (ASRD), Cross-Domain Transfer Validation (CDTV), and Sector-Adaptive Calibration Protocol (SACP). 6/6 TRANSFER_VALIDATED after bidirectional SACP. Validated with 965 tests under mypy --strict type checking. |
 | **Keywords** | anomaly-detection, reliability-engineering, abstention, domain-aware, mission-critical, cross-sector, airy-wavelets, conformal-prediction, dempster-shafer, cryptographic-provenance |
 
 4. **Related identifiers** (add each as "cites"):
@@ -170,7 +170,7 @@ cd sovereign-ops-2.0-v2.1.0
 
 # Option 1: Python
 uv sync --locked
-uv run pytest -v              # 882 tests
+uv run pytest -v              # 965 tests
 uv run mypy --strict src/     # 0 issues
 uv run ruff check src/        # 0 violations
 

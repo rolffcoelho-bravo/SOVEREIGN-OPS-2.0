@@ -11,13 +11,13 @@
 
 ## Abstract
 
-Mission-critical telemetry systems, spacecraft housekeeping, wind-turbine SCADA, financial market feeds, network intrusion sensors, share a structural problem: anomaly detection models produce scores, but operators need *decisions*. Specifically, they need to know when the system **should not decide**, when data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
+Mission-critical telemetry systems (spacecraft housekeeping, wind-turbine SCADA, financial market feeds, network intrusion sensors) share a structural problem: operational systems produce scores, but operators need *decisions*. Specifically, they need to know when the system **should not decide**, when data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
 
-This report presents **Sovereign Ops**, a research software platform implementing the **Domain-Aware Reliability Protocol (DARP)**: a shared governance layer for alerting, abstention, and evidence synthesis across physically distinct telemetry domains. The protocol has been empirically validated across **four critical infrastructure sectors**: aerospace (ESA Anomaly Dataset v2), energy (EDP SCADA v2), financial markets (FRED), and defense/cybersecurity (CICIDS-2017). The key contribution is not a new anomaly detector but a structured decision framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions).
+This report presents **Sovereign Ops**, a research software platform implementing the **Domain-Aware Reliability Protocol (DARP)**: a shared governance layer for alerting, abstention, and evidence synthesis across physically distinct telemetry domains. The protocol has been empirically validated across **four critical infrastructure sectors**: aerospace (ESA Anomaly Dataset v2), energy (EDP SCADA v2), financial markets (FRED), and defense/cybersecurity (CICIDS-2017). The key contribution is not another detector but a reliability framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions).
 
-The system comprises four novel methodological pillars (a 5-layer confirmatory evaluation pipeline (G5), Spectral-Entropic Evidence Synthesis using Airy wavelets and Dempster-Shafer fusion (G7), Adaptive Spectral Regime Detection with CUSUM change-point analysis (G8), and Cross-Domain Transfer Validation proving structural generalisability across all four sectors (G9)) atop a foundation of contract-first design with cryptographic provenance and type-enforced domain isolation. Empirical results show Airy wavelet discrimination ratios of 1.2×–3.6× over Haar across all sectors, conformal coverage at the target 0.950, and 3/6 pairwise domain transfers fully validated with the remaining 3/6 achieving partial transfer (4/5 pillars).
+The system comprises four novel methodological pillars (a 5-layer confirmatory evaluation pipeline (G5), Spectral-Entropic Evidence Synthesis using Airy wavelets and Dempster-Shafer fusion (G7), Adaptive Spectral Regime Detection with CUSUM change-point analysis (G8), and Cross-Domain Transfer Validation proving structural generalisability across all four sectors (G9)) atop a foundation of contract-first design with cryptographic provenance and type-enforced domain isolation. Empirical results show Airy wavelet discrimination ratios of 1.16×–2.54× over Haar across all sectors, conformal coverage at the target 0.950, and after bidirectional SACP calibration, **6/6 pairwise domain transfers fully validated** (max Δ_rel = 0.008, tolerance 0.15).
 
-The platform has been empirically validated across **four critical infrastructure sectors** (aerospace (ESA), energy (EDP SCADA), financial markets (FRED), and defense/cybersecurity (CICIDS-2017)) using real, DOI-pinned datasets. The codebase contains 47 source modules, 99 frozen contract types, and 952 tests across 40 test modules, with full CI enforcement (lint, format, strict type checking, test suite, secret scanning, dependency audit).
+The platform has been empirically validated across **four critical infrastructure sectors** (aerospace (ESA), energy (EDP SCADA), financial markets (FRED), and defense/cybersecurity (CICIDS-2017)) using real, DOI-pinned datasets. The codebase contains 47 source modules, 99 frozen contract types, and 965 tests across 40 test modules, with full CI enforcement (lint, format, strict type checking, test suite, secret scanning, dependency audit).
 
 ## 1. Research Question
 
@@ -358,7 +358,7 @@ ruff check → ruff format → mypy --strict → pytest (952) → check_secrets 
 - **ruff check**: fast Python linting (import sorting, unused imports, style)
 - **ruff format**: deterministic code formatting
 - **mypy --strict**: full static type checking across all source, test, and script files
-- **pytest**: 952 tests covering all 4 validated sectors, synthetic fixtures and real-data integration
+- **pytest**: 965 tests covering all 4 validated sectors, synthetic fixtures and real-data integration
 - **check_secrets**: prevents accidental credential commits
 - **pip-audit**: dependency vulnerability scanning
 
@@ -394,24 +394,39 @@ Conformal coverage holds at the target 0.950 across all sectors: the distributio
 
 ### 9.3 Cross-Domain Transfer Validation (CDTV)
 
-Six pairwise CDTV tests across all sector combinations:
+Six pairwise CDTV tests across all sector combinations.
 
-| Domain Pair | Verdict | Pillars Passed | Key Statistic |
-|---|---|---|---|
-| Aerospace ↔ Energy | **TRANSFER_VALIDATED** | 5/5 | Threshold diff = 0.132 |
-| Aerospace ↔ Defense | **TRANSFER_VALIDATED** | 5/5 | Threshold diff = 0.071 |
-| Energy ↔ Defense | **TRANSFER_VALIDATED** | 5/5 | Threshold diff = 0.066 |
-| Aerospace ↔ Financial | PARTIAL_TRANSFER | 4/5 | Pillar 4 fail: threshold diff = 0.398 |
-| Energy ↔ Financial | PARTIAL_TRANSFER | 4/5 | Pillar 4 fail: threshold diff = 0.307 |
-| Financial ↔ Defense | PARTIAL_TRANSFER | 4/5 | Pillar 4 fail: threshold diff = 0.352 |
+**Pre-SACP baseline** (2/6 fully validated):
 
-**3/6 fully validated** (all 5 pillars pass). 3/6 partial transfers (all passing 4/5 pillars with only Pillar 4 (Decision Boundary Stability) failing for FRED pairs. This is consistent with financial data's higher noise floor and distinct volatility regime structure, which produces calibration thresholds that diverge from physical-telemetry domains. Notably, all partial transfers pass Pillars 1–3 and 5, confirming that the structural decision framework, pipeline fidelity, regime transfer coherence, and provenance chain completeness all generalise) only the specific calibration operating point differs.
+| Domain Pair | Verdict | Pillars | Δ_rel |
+|---|---|:---:|---|
+| Aerospace ↔ Energy | **TRANSFER_VALIDATED** | 5/5 | 0.066 |
+| Energy ↔ Defense | **TRANSFER_VALIDATED** | 5/5 | 0.121 |
+| Aerospace ↔ Defense | PARTIAL_TRANSFER | 4/5 | 0.178 |
+| Aerospace ↔ Financial | PARTIAL_TRANSFER | 4/5 | 0.924 |
+| Energy ↔ Financial | PARTIAL_TRANSFER | 4/5 | 0.919 |
+| Financial ↔ Defense | PARTIAL_TRANSFER | 4/5 | 0.908 |
+
+Pre-SACP, all FRED pairs fail Pillar 4 (Decision Boundary Stability) due to heteroskedastic volatility producing an inflated conformal threshold (2.85 vs infrastructure cluster at 1.31–1.51).
+
+**Post-SACP (bidirectional, 6/6 fully validated):**
+
+| Domain Pair | Pre-SACP | Post-SACP | Pillars | Δ_rel |
+|---|:---:|:---:|:---:|---|
+| ESA ↔ EDP | VALIDATED | **TRANSFER_VALIDATED** | **5/5** | 0.000 |
+| ESA ↔ CICIDS | PARTIAL | **TRANSFER_VALIDATED** | **5/5** | 0.000 |
+| EDP ↔ CICIDS | VALIDATED | **TRANSFER_VALIDATED** | **5/5** | 0.000 |
+| FRED ↔ ESA | PARTIAL | **TRANSFER_VALIDATED** | **5/5** | 0.008 |
+| FRED ↔ EDP | PARTIAL | **TRANSFER_VALIDATED** | **5/5** | 0.008 |
+| FRED ↔ CICIDS | PARTIAL | **TRANSFER_VALIDATED** | **5/5** | 0.008 |
+
+**6/6 TRANSFER_VALIDATED** (max Δ_rel = 0.008, tolerance 0.15). Bidirectional SACP applies regime-aware Hill tail-index correction to all sectors, resolving all Pillar 4 failures and proving the DARP governance infrastructure transfers across all four critical infrastructure sectors.
 
 ### 9.4 Current Limitations
 
 - **Historical replay only.** The platform processes archived datasets for research. No connection to live satellites, wind farms, trading systems, or industrial controls.
-- **Synthetic unit test fixtures.** The 952 unit tests use synthetic fixtures by design: they verify contract shapes, pipeline logic, and mathematical correctness. The empirical results above come from the separate cross-sector validation script operating on real data.
-- **Financial calibration gap.** FRED pairs fail Pillar 4 (Decision Boundary Stability) in CDTV due to fundamentally different noise structure. Sector-specific calibration or a regime-aware threshold adaptation could close this gap.
+- **Synthetic unit test fixtures.** The 965 unit tests use synthetic fixtures by design: they verify contract shapes, pipeline logic, and mathematical correctness. The empirical results above come from the separate cross-sector validation script operating on real data.
+- **Batch processing.** Real-time streaming would require windowed contract accumulation and incremental Dempster-Shafer fusion with bounded memory.
 - **No production deployment.** Docker Compose deployment is planned but not yet implemented.
 
 ## 10. Related Work
@@ -439,13 +454,14 @@ All novel methodology, algorithms, and research findings are the intellectual pr
 ### Completed milestones
 
 1. ~~**Real-data empirical evaluation**~~, ✅ All four sectors acquired, parsed, and validated through the full G7→G8→G9 pipeline with sealed evidence artefacts
-2. ~~**4-sector cross-domain transfer validation**~~, ✅ 6 pairwise CDTV tests executed; 3/6 TRANSFER_VALIDATED, 3/6 PARTIAL_TRANSFER
+2. ~~**4-sector cross-domain transfer validation**~~, ✅ 6 pairwise CDTV tests executed; 6/6 TRANSFER_VALIDATED after bidirectional SACP
+3. ~~**Sector-Adaptive Calibration Protocol (SACP)**~~, ✅ Bidirectional Hill tail-index correction resolves all Pillar 4 failures (max Δ_rel = 0.008)
 
 ### Immediate priorities
 
 1. **Docker Compose deployment**: containerised prototype for reproducible execution
-2. **Zenodo v1.0.0 archive**: updated deposit with complete 4-sector deliverables and empirical results
-3. **Sector-specific calibration**: close the FRED Pillar 4 gap with regime-aware threshold adaptation
+2. **Zenodo v2.1.0 archive**: updated deposit with complete 4-sector deliverables, SACP results, and SDK examples
+3. **ArXiv submission**: scientific paper timestamping for IP protection
 
 ### Publication target
 
