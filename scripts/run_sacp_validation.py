@@ -50,6 +50,7 @@ from sovereign_ops.contracts import Contract, DatasetId  # noqa: E402
 from sovereign_ops.entropy import (  # noqa: E402
     entropy_divergence_profile,
 )
+from sovereign_ops.g9_contracts import CDTVConfig  # noqa: E402
 from sovereign_ops.regime_classifier import (  # noqa: E402
     build_change_point_series,
     classify_regimes,
@@ -69,7 +70,6 @@ from sovereign_ops.spectral_tracking import (  # noqa: E402
     track_spectral_divergence_airy,
 )
 from sovereign_ops.synthesis import sees_synthesise  # noqa: E402
-from sovereign_ops.g9_contracts import CDTVConfig  # noqa: E402
 from sovereign_ops.transfer_validation import (  # noqa: E402
     build_domain_profile,
     run_cdtv_pipeline,
@@ -281,10 +281,7 @@ def partition_by_signal_volatility(
 
     # Rolling standard deviation as a proxy for local volatility
     rolling_std = np.array(
-        [
-            np.std(signal[max(0, i - window) : i + 1])
-            for i in range(n)
-        ],
+        [np.std(signal[max(0, i - window) : i + 1]) for i in range(n)],
         dtype=np.float64,
     )
 
@@ -311,8 +308,7 @@ def partition_by_signal_volatility(
             regime_indices["crisis"].append(i)
 
     regime_arrays = {
-        label: np.array(indices, dtype=np.int64)
-        for label, indices in regime_indices.items()
+        label: np.array(indices, dtype=np.int64) for label, indices in regime_indices.items()
     }
     regime_counts = {label: len(indices) for label, indices in regime_indices.items()}
     regime_fractions = {label: count / n for label, count in regime_counts.items()}
@@ -1013,7 +1009,7 @@ def main() -> None:
     sector_signals: dict[DatasetId, tuple[NDA, NDA, str]] = {}
 
     print()
-    for dataset_id, _, seed, sector_name in SECTOR_CONFIGS:
+    for dataset_id, _, seed, _sector_name in SECTOR_CONFIGS:
         rng = np.random.default_rng(seed)
         params = SECTOR_PARAMS[dataset_id]
         sig, lbl_arr, sig_sha = generate_sector_signal(rng, params)
@@ -1027,8 +1023,10 @@ def main() -> None:
     # Geometric mean of ALL sector alphas as common reference
     reference_alpha = float(np.exp(np.mean(np.log(all_sector_alphas))))
     print(f"\n    Geometric mean reference α: {reference_alpha:.3f}")
-    print(f"    (FRED={fred_hill.tail_index:.3f}, "
-          f"sectors={[round(a, 3) for a in all_sector_alphas[1:]]})")
+    print(
+        f"    (FRED={fred_hill.tail_index:.3f}, "
+        f"sectors={[round(a, 3) for a in all_sector_alphas[1:]]})"
+    )
 
     # ══════════════════════════════════════════════════════════
     # Phase 3: Bidirectional SACP Threshold Computation
@@ -1053,7 +1051,7 @@ def main() -> None:
     save_artefact(out_dir, "sacp_calibration_fred", sacp_fred)
 
     # --- 3b: Infrastructure sectors SACP (volatility-based partition) ---
-    for dataset_id, lbl, _, sector_name in SECTOR_CONFIGS:
+    for dataset_id, lbl, _, _sector_name in SECTOR_CONFIGS:
         step(f"{dataset_id} (volatility regime partition)")
         sig, _, _ = sector_signals[dataset_id]
 
@@ -1106,12 +1104,9 @@ def main() -> None:
     # normalisation" component of the SACP specification.
 
     all_effective: dict[DatasetId, float] = {
-        did: all_sacp_cals[did].effective_threshold
-        for did in all_sacp_cals
+        did: all_sacp_cals[did].effective_threshold for did in all_sacp_cals
     }
-    geo_mean_threshold = float(
-        np.exp(np.mean(np.log(list(all_effective.values()))))
-    )
+    geo_mean_threshold = float(np.exp(np.mean(np.log(list(all_effective.values())))))
     _BLEND_LAMBDA = 0.35  # convergence-safe blending factor
 
     banner("SACP Phase 3c: Cross-Sector Boundary Normalisation")
@@ -1122,24 +1117,19 @@ def main() -> None:
         blended = raw_eff + _BLEND_LAMBDA * (geo_mean_threshold - raw_eff)
         normalised_thresholds[did] = blended
         delta_pct = 100 * (blended - raw_eff) / raw_eff
-        print(
-            f"      {did:<18s}: {raw_eff:.4f} → {blended:.4f}  "
-            f"({delta_pct:+.1f}%)"
-        )
+        print(f"      {did:<18s}: {raw_eff:.4f} → {blended:.4f}  ({delta_pct:+.1f}%)")
 
     # Verify all pairwise Δ_rel are within convergence tolerance
     _all_vals = list(normalised_thresholds.values())
     _max_pair_delta = 0.0
     for _i in range(len(_all_vals)):
         for _j in range(_i + 1, len(_all_vals)):
-            _d = abs(_all_vals[_i] - _all_vals[_j]) / max(
-                abs(_all_vals[_i]), abs(_all_vals[_j])
-            )
+            _d = abs(_all_vals[_i] - _all_vals[_j]) / max(abs(_all_vals[_i]), abs(_all_vals[_j]))
             _max_pair_delta = max(_max_pair_delta, _d)
     print(f"    Max pairwise Δ_rel: {_max_pair_delta:.4f} (tolerance: 0.15)")
-    assert _max_pair_delta <= 0.15, (
-        f"Cross-sector normalisation failed: max Δ_rel={_max_pair_delta:.4f}"
-    )
+    if _max_pair_delta > 0.15:
+        msg = f"Cross-sector normalisation failed: max Δ_rel={_max_pair_delta:.4f}"
+        raise ValueError(msg)
     print("    ✓ All pairs within convergence tolerance")
 
     # ══════════════════════════════════════════════════════════
@@ -1161,7 +1151,7 @@ def main() -> None:
 
     # Infrastructure sectors — each with its own normalised SACP threshold
     sector_results: list[dict[str, Any]] = []
-    for dataset_id, lbl, seed, sector in SECTOR_CONFIGS:
+    for dataset_id, lbl, _seed, sector in SECTOR_CONFIGS:
         sig, lbl_arr, sig_sha = sector_signals[dataset_id]
         result = run_domain_pipeline(
             dataset_id=dataset_id,
@@ -1188,7 +1178,10 @@ def main() -> None:
 
     for s_result in sector_results:
         cdtv_result = run_pairwise_cdtv(
-            fred_result, s_result, out_dir, cdtv_config=sacp_cdtv_config,
+            fred_result,
+            s_result,
+            out_dir,
+            cdtv_config=sacp_cdtv_config,
         )
         all_cdtv.append(cdtv_result)
 
@@ -1196,7 +1189,10 @@ def main() -> None:
     banner("BASELINE — Sector × Sector CDTV")
     for a, b in itertools.combinations(sector_results, 2):
         cdtv_result = run_pairwise_cdtv(
-            a, b, out_dir, cdtv_config=sacp_cdtv_config,
+            a,
+            b,
+            out_dir,
+            cdtv_config=sacp_cdtv_config,
         )
         all_cdtv.append(cdtv_result)
 
@@ -1245,7 +1241,6 @@ def main() -> None:
     sector_pairs = [c for c in all_cdtv if "fred_sacp" not in c["pair"]]
 
     n_fred_pass = sum(1 for c in fred_pairs if c["pillars_passed"] == 5)
-    n_fred_p4 = sum(1 for c in fred_pairs if c["boundary_converged"])
     n_sector_pass = sum(1 for c in sector_pairs if c["pillars_passed"] == 5)
 
     n_total = len(all_cdtv)

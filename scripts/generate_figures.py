@@ -360,9 +360,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
     x_cursor = 0.0
     box_positions: list[tuple[float, float]] = []  # (x, width) per stage
 
-    for i, (title_l1, title_l2, formula, formula_size, color, bg, bw) in enumerate(
-        stage_defs
-    ):
+    for i, (title_l1, title_l2, formula, formula_size, color, bg, bw) in enumerate(stage_defs):
         x = x_cursor
         box_positions.append((x, bw))
 
