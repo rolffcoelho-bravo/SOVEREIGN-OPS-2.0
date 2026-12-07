@@ -129,12 +129,8 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
   display:flex;flex-direction:column}
 .chart-card:hover{border-color:rgba(255,255,255,0.08);
   box-shadow:0 8px 32px rgba(0,0,0,0.25);transform:translateY(-1px)}
-.chart-card>*:last-child{flex:1;display:flex;flex-direction:column;justify-content:stretch}
 .chart-card .contract-cards{flex:1}
 .chart-card .comp-matrix{flex:1}
-.chart-card table.comp-matrix{display:flex;flex-direction:column}
-.chart-card table.comp-matrix thead,.chart-card table.comp-matrix tbody{display:contents}
-.chart-card table.comp-matrix tr{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;flex:1;align-items:center}
 .chart-card__title{font-size:0.82rem;font-weight:700;margin-bottom:14px;
   display:flex;align-items:center;gap:8px}
 .chart-card__title span{font-size:0.68rem;color:var(--text-muted);font-weight:400;
@@ -157,8 +153,8 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
   font-family:'JetBrains Mono',monospace}
 
 /* Donut chart */
-.donut-wrap{display:flex;align-items:center;gap:24px}
-.donut-svg{width:140px;height:140px;flex-shrink:0}
+.donut-wrap{display:flex;align-items:center;gap:28px;flex:1}
+.donut-svg{width:200px;height:200px;flex-shrink:0}
 .donut-legend{display:flex;flex-direction:column;gap:5px}
 .donut-legend__item{display:flex;align-items:center;gap:8px;font-size:0.73rem}
 .donut-legend__dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
@@ -246,7 +242,7 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
 .ci-check{color:var(--good);font-size:0.9rem}
 
 /* Comparison matrix */
-.comp-matrix{width:100%;border-collapse:separate;border-spacing:3px;height:100%}
+.comp-matrix{width:100%;border-collapse:separate;border-spacing:3px}
 .comp-matrix th{font-size:0.75rem;font-weight:700;padding:14px 18px;text-align:center;
   color:var(--text-secondary);background:var(--surface-2);border-radius:8px;
   letter-spacing:0.02em}
@@ -1084,15 +1080,15 @@ html{scroll-behavior:smooth}
           <text x="610" y="74" text-anchor="middle" fill="var(--text-secondary)" font-size="7">End-to-end integrity</text>
           <text x="610" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="6.5">cryptographic audit trail</text>
 
-          <!-- Arrows to verdict -->
+          <!-- Arrows to verdict — all 5 pillars connect -->
           <line x1="70" y1="95" x2="70" y2="130" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3"/>
           <line x1="205" y1="95" x2="205" y2="130" stroke="var(--purple)" stroke-width="1" stroke-dasharray="3"/>
           <line x1="340" y1="95" x2="340" y2="130" stroke="var(--pink)" stroke-width="1" stroke-dasharray="3"/>
           <line x1="475" y1="95" x2="475" y2="130" stroke="var(--aqua)" stroke-width="1" stroke-dasharray="3"/>
           <line x1="610" y1="95" x2="610" y2="130" stroke="var(--warning)" stroke-width="1" stroke-dasharray="3"/>
 
-          <!-- Verdict Engine -->
-          <rect x="120" y="130" width="440" height="50" rx="12" fill="var(--surface-1)" stroke="var(--good)" stroke-width="2"/>
+          <!-- Verdict Engine — spans full width under all 5 pillars -->
+          <rect x="10" y="130" width="660" height="50" rx="12" fill="var(--surface-1)" stroke="var(--good)" stroke-width="2"/>
           <text x="340" y="152" text-anchor="middle" fill="var(--good)" font-size="11" font-weight="800" letter-spacing="0.08em">CDTV VERDICT ENGINE</text>
           <text x="340" y="168" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">5/5 → VALIDATED · 3-4/5 → PARTIAL · ≤2/5 → REJECTED · &lt;min_obs → INSUFFICIENT</text>
 
@@ -1288,7 +1284,7 @@ html{scroll-behavior:smooth}
   <div class="chart-grid">
     <div class="chart-card">
       <div class="chart-card__title">Test Distribution by Module <span>965 total</span></div>
-      <div class="bar-chart" id="testChart"></div>
+      <div id="testChart" style="display:flex;flex-direction:column;gap:4px;flex:1;justify-content:center"></div>
     </div>
     <div class="chart-card">
       <div class="chart-card__title">Source Code Heatmap <span>14,926 lines</span></div>
@@ -1356,7 +1352,7 @@ html{scroll-behavior:smooth}
     </div>
     <div class="chart-card">
       <div class="chart-card__title">Test Growth by Gate</div>
-      <div style="width:100%;height:230px;position:relative">
+      <div style="width:100%;flex:1;min-height:280px;position:relative">
         <svg viewBox="0 0 700 240" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">
           <defs>
             <linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">
@@ -1694,13 +1690,13 @@ const barColors = {
   g9_contracts:'var(--orange)',fred_ingest:'var(--warning)',fred_parser:'var(--warning)',
   cicids_parser:'var(--critical)',cicids_inv:'var(--critical)'
 };
-if(testChart){testData.forEach(d => {
-  const col = document.createElement('div');
-  col.className = 'bar-col';
-  const h = (d.v / maxTest) * 100;
+if(testChart){testData.slice(0,15).forEach(d => {
+  const row = document.createElement('div');
+  row.style.cssText = 'display:grid;grid-template-columns:120px 1fr 36px;align-items:center;gap:10px';
+  const w = (d.v / maxTest) * 100;
   const c = barColors[d.name] || 'var(--blue)';
-  col.innerHTML = `<div class="bar" style="height:${h}%;background:${c};opacity:${0.5 + (d.v/maxTest)*0.5}"><div class="bar__tooltip">${d.name}: ${d.v}</div></div><div class="bar-label">${d.name}</div>`;
-  testChart.appendChild(col);
+  row.innerHTML = `<div style="font-size:0.72rem;font-weight:600;color:var(--text-secondary);text-align:right;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.name}</div><div style="height:18px;background:var(--surface-3);border-radius:4px;overflow:hidden"><div style="height:100%;width:${w}%;background:${c};border-radius:4px;opacity:0.75;transition:width 0.8s"></div></div><div style="font-size:0.72rem;font-weight:700;color:var(--text-primary);font-family:'JetBrains Mono',monospace">${d.v}</div>`;
+  testChart.appendChild(row);
 });}
 
 // ── Treemap (Source Lines) ──
