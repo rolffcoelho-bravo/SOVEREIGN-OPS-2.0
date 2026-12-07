@@ -1667,7 +1667,7 @@ detection quality, we systematically remove each component and measure
 the impact on the final Dempster--Shafer belief in anomaly across all
 four sectors.  \Cref{tab:ablation} summarises the results.
 
-\begin{table}[h]
+\begin{table*}[t]
 \centering
 \caption{SEES ablation study.  Each row removes one pillar and reports
   the mean anomaly belief $\overline{\mathrm{Bel}}(\text{anom.})$
@@ -1676,8 +1676,7 @@ four sectors.  \Cref{tab:ablation} summarises the results.
   quality.  Full SEES uses all four pillars.}
 \label{tab:ablation}
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccp{5.2cm}@{}}
+\begin{tabular}{@{}lccp{10cm}@{}}
 \toprule
 Configuration & $\overline{\mathrm{Bel}}$ & $\overline{\kappa}$ & Impact \\
 \midrule
@@ -1689,7 +1688,7 @@ $-$P3 (no conformal) & 0.483 & 0.061 & Belief rises but loses coverage guarantee
 $-$P4 (no D-S fusion) & --- & --- & Single-source; no conflict monitoring \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 The ablation reveals several insights.  Removing P1 (spectral
 analysis) produces the largest degradation ($-32\%$), confirming that
@@ -2031,7 +2030,10 @@ The implementation is fully open-source under Apache 2.0, with 99
 frozen contract types, 965 automated tests, and SHA-256 provenance
 from source bytes to final decision.
 
-\paragraph{Reproducibility.}
+% ============================================================
+\section*{Data Availability}
+\label{sec:data-availability}
+
 Source code and evidence artefacts are archived at
 \url{https://doi.org/10.5281/zenodo.24364518} under Apache 2.0.
 Datasets are independently DOI-pinned and not redistributed.
