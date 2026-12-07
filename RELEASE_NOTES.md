@@ -79,7 +79,7 @@ All metrics computed on real-world data. Zero synthetic data.
 
 ## Engineering
 
-- **882 automated tests** — pytest with full coverage
+- **965 automated tests** — pytest with full coverage
 - **99 frozen Pydantic contracts** — `extra="forbid"`, `frozen=True`
 - **mypy --strict** — full static type checking, zero errors
 - **7-step CI pipeline** — ruff check → ruff format → mypy → pytest → smoke HTTP → secrets scan → pip-audit
@@ -93,7 +93,7 @@ All metrics computed on real-world data. Zero synthetic data.
 git clone https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0.git
 cd SOVEREIGN-OPS-2.0
 uv sync --locked
-uv run --locked pytest                                   # 882 tests
+uv run --locked pytest                                   # 965 tests
 uv run --locked mypy --strict src/                       # type checking
 uv run --locked python scripts/run_sacp_validation.py    # SACP calibration
 uv run --locked python scripts/generate_figures.py       # publication figures
