@@ -59,4 +59,4 @@ uv run --locked pytest   # 965 tests
 
 ---
 
-*Rolff P. — ShockBridge Pulse · [shockbridgepulse.com](https://shockbridgepulse.com) · Apache 2.0*
+*Rodolfo Pereira — ShockBridge Pulse Research Lab · [shockbridgepulse.com](https://shockbridgepulse.com) · Apache 2.0*
