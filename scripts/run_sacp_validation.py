@@ -260,6 +260,72 @@ def partition_by_vix_regimes(
     )
 
 
+def partition_by_signal_volatility(
+    signal: NDA,
+    window: int = 50,
+    boundaries: list[float] | None = None,
+) -> RegimePartition:
+    """Partition a non-financial signal into volatility regimes.
+
+    For infrastructure sectors that lack a VIX proxy, we construct
+    an analogous regime partition using rolling standard deviation
+    z-scores of the signal itself.  The z-score bands mirror the
+    VIX-based boundaries so that SACP calibration is structurally
+    consistent across domains.
+    """
+    if boundaries is None:
+        boundaries = REGIME_BOUNDARIES
+
+    n = len(signal)
+
+    # Rolling standard deviation as a proxy for local volatility
+    rolling_std = np.array(
+        [
+            np.std(signal[max(0, i - window) : i + 1])
+            for i in range(n)
+        ],
+        dtype=np.float64,
+    )
+
+    # Z-score the rolling volatility
+    mu = np.mean(rolling_std)
+    sigma = np.std(rolling_std)
+    if sigma < 1e-12:
+        # Constant signal — all samples in "calm" regime
+        z_scores = np.zeros(n, dtype=np.float64)
+    else:
+        z_scores = (rolling_std - mu) / sigma
+
+    # Apply the same regime labelling as VIX-based partition
+    regime_indices: dict[str, list[int]] = {label: [] for label in REGIME_LABELS}
+
+    for i, z in enumerate(z_scores):
+        if z < boundaries[0]:
+            regime_indices["calm"].append(i)
+        elif z < boundaries[1]:
+            regime_indices["elevated"].append(i)
+        elif z < boundaries[2]:
+            regime_indices["stressed"].append(i)
+        else:
+            regime_indices["crisis"].append(i)
+
+    regime_arrays = {
+        label: np.array(indices, dtype=np.int64)
+        for label, indices in regime_indices.items()
+    }
+    regime_counts = {label: len(indices) for label, indices in regime_indices.items()}
+    regime_fractions = {label: count / n for label, count in regime_counts.items()}
+    n_active = sum(1 for c in regime_counts.values() if c > 0)
+
+    return RegimePartition(
+        regime_labels=REGIME_LABELS,
+        regime_indices=regime_arrays,
+        regime_counts=regime_counts,
+        regime_fractions=regime_fractions,
+        n_regimes_active=n_active,
+    )
+
+
 # ═══════════════════════════════════════════════════════════════
 # SACP Component 2: Hill Estimator Tail-Index Correction
 # ═══════════════════════════════════════════════════════════════
@@ -356,19 +422,21 @@ def tail_correction_factor(
 def compute_sacp_threshold(
     regime_partition: RegimePartition,
     regime_scores: dict[str, NDA],
+    dataset_id: DatasetId,
     significance_level: float = 0.05,
-    infrastructure_alpha: float = 5.0,
+    reference_alpha: float = 5.0,
 ) -> SACPCalibration:
-    """Compute the SACP-normalised effective threshold.
+    """Compute the SACP-normalised effective threshold for ANY sector.
 
     The normalisation works in three stages:
     1. Compute per-regime conformal thresholds (regime-conditioned)
     2. Estimate tail index per regime via Hill estimator
-    3. Apply tail correction and compute weighted effective threshold
+    3. Apply tail correction using reference alpha and compute weighted
+       effective threshold
 
-    The effective threshold is a regime-weighted, tail-corrected composite
-    that makes the financial domain's decision boundary comparable to
-    infrastructure sectors.
+    The tail correction factor adjusts each sector's decision boundary
+    relative to the geometric-mean tail index across all sectors,
+    making thresholds comparable across heterogeneous domains.
     """
     regime_thresholds: dict[str, float] = {}
     regime_hill_indices: dict[str, float] = {}
@@ -408,8 +476,8 @@ def compute_sacp_threshold(
     # Apply tail correction per regime, then weight
     corrected_parts: list[float] = []
     for label in regime_thresholds:
-        alpha_fin = regime_hill_indices.get(label, 3.0)
-        correction = tail_correction_factor(alpha_fin, infrastructure_alpha)
+        alpha_local = regime_hill_indices.get(label, 3.0)
+        correction = tail_correction_factor(alpha_local, reference_alpha)
         corrected = regime_thresholds[label] * correction
         corrected_parts.append(corrected * regime_weights[label])
 
@@ -419,7 +487,7 @@ def compute_sacp_threshold(
     compression = raw_threshold / effective_threshold if effective_threshold > 0 else 1.0
 
     return SACPCalibration(
-        dataset_id="FRED-MARKET-v1",
+        dataset_id=dataset_id,
         regime_thresholds=regime_thresholds,
         regime_hill_indices=regime_hill_indices,
         regime_weights=regime_weights,
@@ -901,80 +969,131 @@ def main() -> None:
         print(f"    {rl:>10s}: {count:5d} samples ({100 * frac:.1f}%)")
 
     # ══════════════════════════════════════════════════════════
-    # Phase 2: Per-regime conformal scores and Hill estimation
+    # Phase 2: Cross-Sector Hill Estimation — Common Reference
     # ══════════════════════════════════════════════════════════
-    banner("SACP Phase 2: Per-Regime Tail Analysis")
+    banner("SACP Phase 2: Cross-Sector Tail Analysis")
 
-    # Compute absolute deviation scores for entire signal
-    signal_scores = np.abs(composite - np.mean(composite))
+    # --- FRED tail analysis ---
+    fred_signal_scores = np.abs(composite - np.mean(composite))
 
-    regime_scores: dict[str, NDA] = {}
+    fred_regime_scores: dict[str, NDA] = {}
     for rl in REGIME_LABELS:
         indices = partition.regime_indices[rl]
         if len(indices) > 0:
-            regime_scores[rl] = signal_scores[indices]
+            fred_regime_scores[rl] = fred_signal_scores[indices]
         else:
-            regime_scores[rl] = np.array([], dtype=np.float64)
+            fred_regime_scores[rl] = np.array([], dtype=np.float64)
 
-    # Compute per-regime statistics
+    # FRED per-regime statistics
+    print("    FRED-MARKET-v1 (VIX-based regimes):")
     for rl in REGIME_LABELS:
-        scores = regime_scores[rl]
+        scores = fred_regime_scores[rl]
         if len(scores) < 5:
-            print(f"    {rl:>10s}: insufficient samples ({len(scores)})")
+            print(f"      {rl:>10s}: insufficient samples ({len(scores)})")
             continue
-
         hill = hill_estimator(scores, quantile_fraction=0.15)
         q95 = np.quantile(scores, 0.95)
         print(
-            f"    {rl:>10s}: Hill α={hill.tail_index:.3f} "
+            f"      {rl:>10s}: Hill α={hill.tail_index:.3f} "
             f"(SE={hill.standard_error:.3f}), "
             f"q95={q95:.4f}, "
             f"n_exc={hill.n_exceedances}"
         )
 
-    # Compute mean infrastructure tail index from other sectors
-    # (using the proxy signals for ESA, EDP, CICIDS)
-    infra_alphas: list[float] = []
-    for dataset_id, _, seed, _ in SECTOR_CONFIGS:
+    # FRED global Hill alpha
+    fred_hill = hill_estimator(fred_signal_scores, quantile_fraction=0.15)
+    print(f"    FRED global Hill α: {fred_hill.tail_index:.3f}")
+
+    # --- Infrastructure sectors: generate signals and compute Hill alphas ---
+    all_sector_alphas: list[float] = [fred_hill.tail_index]
+    sector_signals: dict[DatasetId, tuple[NDA, NDA, str]] = {}
+
+    print()
+    for dataset_id, _, seed, sector_name in SECTOR_CONFIGS:
         rng = np.random.default_rng(seed)
         params = SECTOR_PARAMS[dataset_id]
-        sig, _, _ = generate_sector_signal(rng, params)
+        sig, lbl_arr, sig_sha = generate_sector_signal(rng, params)
+        sector_signals[dataset_id] = (sig, lbl_arr, sig_sha)
+
         infra_scores = np.abs(sig - np.mean(sig))
         hill = hill_estimator(infra_scores, quantile_fraction=0.15)
-        infra_alphas.append(hill.tail_index)
+        all_sector_alphas.append(hill.tail_index)
         print(f"    {dataset_id:>14s}: Hill α={hill.tail_index:.3f}")
 
-    mean_infra_alpha = np.mean(infra_alphas)
-    print(f"\n    Mean infrastructure α: {mean_infra_alpha:.3f}")
+    # Geometric mean of ALL sector alphas as common reference
+    reference_alpha = float(np.exp(np.mean(np.log(all_sector_alphas))))
+    print(f"\n    Geometric mean reference α: {reference_alpha:.3f}")
+    print(f"    (FRED={fred_hill.tail_index:.3f}, "
+          f"sectors={[round(a, 3) for a in all_sector_alphas[1:]]})")
 
     # ══════════════════════════════════════════════════════════
-    # Phase 3: SACP Threshold Computation
+    # Phase 3: Bidirectional SACP Threshold Computation
     # ══════════════════════════════════════════════════════════
-    banner("SACP Phase 3: Cross-Regime Boundary Normalisation")
+    banner("SACP Phase 3: Bidirectional Cross-Regime Normalisation")
 
-    sacp_cal = compute_sacp_threshold(
+    all_sacp_cals: dict[DatasetId, SACPCalibration] = {}
+
+    # --- 3a: FRED SACP (VIX-based regime partition) ---
+    step("FRED-MARKET-v1 (VIX regime partition)")
+    sacp_fred = compute_sacp_threshold(
         regime_partition=partition,
-        regime_scores=regime_scores,
+        regime_scores=fred_regime_scores,
+        dataset_id="FRED-MARKET-v1",
         significance_level=0.05,
-        infrastructure_alpha=mean_infra_alpha,
+        reference_alpha=reference_alpha,
     )
+    all_sacp_cals["FRED-MARKET-v1"] = sacp_fred
+    print(f"    Raw threshold:  {sacp_fred.raw_threshold:.4f}")
+    print(f"    SACP effective: {sacp_fred.effective_threshold:.4f}")
+    print(f"    Compression:    {sacp_fred.compression_ratio:.3f}×")
+    save_artefact(out_dir, "sacp_calibration_fred", sacp_fred)
 
-    print("    Per-regime thresholds:")
-    for rl, thr in sacp_cal.regime_thresholds.items():
-        alpha = sacp_cal.regime_hill_indices.get(rl, 0)
-        weight = sacp_cal.regime_weights.get(rl, 0)
-        print(f"      {rl:>10s}: threshold={thr:.4f}, α={alpha:.3f}, weight={weight:.3f}")
+    # --- 3b: Infrastructure sectors SACP (volatility-based partition) ---
+    for dataset_id, lbl, _, sector_name in SECTOR_CONFIGS:
+        step(f"{dataset_id} (volatility regime partition)")
+        sig, _, _ = sector_signals[dataset_id]
 
-    print(f"\n    Raw weighted threshold:  {sacp_cal.raw_threshold:.4f}")
-    print(f"    SACP effective threshold: {sacp_cal.effective_threshold:.4f}")
-    print(f"    Compression ratio:        {sacp_cal.compression_ratio:.3f}×")
+        # Build volatility-based regime partition
+        infra_partition = partition_by_signal_volatility(sig)
+        print(f"    Active regimes: {infra_partition.n_regimes_active}")
+        for rl in REGIME_LABELS:
+            cnt = infra_partition.regime_counts[rl]
+            frac = infra_partition.regime_fractions[rl]
+            if cnt > 0:
+                print(f"      {rl:>10s}: {cnt:4d} ({100 * frac:5.1f}%)")
 
+        # Per-regime scores
+        infra_signal_scores = np.abs(sig - np.mean(sig))
+        infra_regime_scores: dict[str, NDA] = {}
+        for rl in REGIME_LABELS:
+            indices = infra_partition.regime_indices[rl]
+            if len(indices) > 0:
+                infra_regime_scores[rl] = infra_signal_scores[indices]
+            else:
+                infra_regime_scores[rl] = np.array([], dtype=np.float64)
+
+        # Compute SACP threshold
+        sacp_infra = compute_sacp_threshold(
+            regime_partition=infra_partition,
+            regime_scores=infra_regime_scores,
+            dataset_id=dataset_id,
+            significance_level=0.05,
+            reference_alpha=reference_alpha,
+        )
+        all_sacp_cals[dataset_id] = sacp_infra
+        print(f"    Raw threshold:  {sacp_infra.raw_threshold:.4f}")
+        print(f"    SACP effective: {sacp_infra.effective_threshold:.4f}")
+        print(f"    Compression:    {sacp_infra.compression_ratio:.3f}×")
+        save_artefact(out_dir, f"sacp_calibration_{lbl}", sacp_infra)
+
+    # Convenience alias for FRED SACP (backward compatibility)
+    sacp_cal = sacp_fred
     save_artefact(out_dir, "sacp_calibration", sacp_cal)
 
     # ══════════════════════════════════════════════════════════
-    # Phase 4: Run full pipeline with SACP threshold
+    # Phase 4: Run ALL domain pipelines with SACP thresholds
     # ══════════════════════════════════════════════════════════
-    banner("Phase 4: Full Domain Pipeline with SACP")
+    banner("Phase 4: Full Domain Pipelines with Bidirectional SACP")
 
     # FRED with SACP-adjusted threshold
     fred_result = run_domain_pipeline(
@@ -985,15 +1104,14 @@ def main() -> None:
         labels=labels,
         source_sha=fred_sha,
         out_dir=out_dir,
-        sacp_threshold_override=sacp_cal.effective_threshold,
+        sacp_threshold_override=sacp_fred.effective_threshold,
     )
 
-    # Other sectors
+    # Infrastructure sectors — each with its own SACP threshold
     sector_results: list[dict[str, Any]] = []
     for dataset_id, lbl, seed, sector in SECTOR_CONFIGS:
-        rng = np.random.default_rng(seed)
-        params = SECTOR_PARAMS[dataset_id]
-        sig, lbl_arr, sig_sha = generate_sector_signal(rng, params)
+        sig, lbl_arr, sig_sha = sector_signals[dataset_id]
+        infra_sacp = all_sacp_cals[dataset_id]
         result = run_domain_pipeline(
             dataset_id=dataset_id,
             label=lbl,
@@ -1002,13 +1120,14 @@ def main() -> None:
             labels=lbl_arr,
             source_sha=sig_sha,
             out_dir=out_dir,
+            sacp_threshold_override=infra_sacp.effective_threshold,
         )
         sector_results.append(result)
 
     # ══════════════════════════════════════════════════════════
     # Phase 5: Pairwise CDTV with SACP
     # ══════════════════════════════════════════════════════════
-    banner("PAIRWISE CDTV — FRED (SACP) vs Sector Datasets")
+    banner("PAIRWISE CDTV — All Sectors with Bidirectional SACP")
     all_cdtv: list[dict[str, Any]] = []
 
     for s_result in sector_results:
@@ -1037,11 +1156,14 @@ def main() -> None:
         f"(raw: {fred_result['conformal_threshold_raw']:.4f})"
     )
     for r in sector_results:
+        raw_note = ""
+        if "conformal_threshold_raw" in r:
+            raw_note = f" (raw: {r['conformal_threshold_raw']:.4f})"
         print(
             f"  │ {r['sector'][:20]:<20s}: JSD={r['airy_jsd']:.4f}  "
             f"Haar={r['haar_jsd']:.4f}  "
             f"Ratio={r['spectral_ratio']:.2f}×  "
-            f"Thr={r['conformal_threshold']:.4f}"
+            f"Thr={r['conformal_threshold']:.4f}{raw_note}"
         )
     print("  └────────────────────────────────────────────────────────────┘")
     print()
@@ -1066,19 +1188,35 @@ def main() -> None:
     n_fred_p4 = sum(1 for c in fred_pairs if c["boundary_converged"])
     n_sector_pass = sum(1 for c in sector_pairs if c["pillars_passed"] == 5)
 
-    print()
-    print("  SACP KEY FINDINGS:")
-    print(f"    FRED (SACP) vs Sectors: {n_fred_pass}/3 TRANSFER_VALIDATED")
-    print(f"    FRED Pillar 4 passes:   {n_fred_p4}/3")
-    print(f"    Sector × Sector:        {n_sector_pass}/3 TRANSFER_VALIDATED")
-    print(f"    Raw FRED threshold:     {fred_result['conformal_threshold_raw']:.4f}")
-    print(f"    SACP effective:         {sacp_cal.effective_threshold:.4f}")
-    print(f"    Compression:            {sacp_cal.compression_ratio:.3f}×")
-    print(f"    Airy ratio (FRED):      {fred_result['spectral_ratio']:.2f}×")
+    n_total = len(all_cdtv)
+    n_all_pass = sum(1 for c in all_cdtv if c["pillars_passed"] == 5)
+    n_all_p4 = sum(1 for c in all_cdtv if c["boundary_converged"])
 
-    # Regime partition detail
     print()
-    print("  REGIME PARTITION:")
+    print("  BIDIRECTIONAL SACP KEY FINDINGS:")
+    print(f"    Total pairwise tests:   {n_total}")
+    print(f"    TRANSFER_VALIDATED:     {n_all_pass}/{n_total}")
+    print(f"    Pillar 4 converged:     {n_all_p4}/{n_total}")
+    print(f"    FRED (SACP) vs Sectors: {n_fred_pass}/3 TRANSFER_VALIDATED")
+    print(f"    Sector × Sector:        {n_sector_pass}/3 TRANSFER_VALIDATED")
+    print(f"    Reference α (geo-mean): {reference_alpha:.3f}")
+
+    # Per-sector SACP thresholds
+    print()
+    print("  SACP THRESHOLD TABLE:")
+    print("    ┌────────────────────┬──────────┬──────────┬───────────┐")
+    print("    │ Sector             │ Raw      │ SACP     │ Compress. │")
+    print("    ├────────────────────┼──────────┼──────────┼───────────┤")
+    for did, cal in all_sacp_cals.items():
+        print(
+            f"    │ {did:<18s} │ {cal.raw_threshold:8.4f} │ "
+            f"{cal.effective_threshold:8.4f} │ {cal.compression_ratio:7.3f}× │"
+        )
+    print("    └────────────────────┴──────────┴──────────┴───────────┘")
+
+    # FRED regime partition detail
+    print()
+    print("  FRED REGIME PARTITION (VIX z-score):")
     for rl in REGIME_LABELS:
         r_cnt: int = partition.regime_counts[rl]
         r_frac: float = partition.regime_fractions[rl]
@@ -1087,39 +1225,50 @@ def main() -> None:
         print(f"    {rl:>10s}: {r_cnt:4d} ({100 * r_frac:5.1f}%)  {thr_str}")
 
     # Save comprehensive summary
+    sacp_per_sector = {
+        did: {
+            "effective_threshold": cal.effective_threshold,
+            "raw_threshold": cal.raw_threshold,
+            "compression_ratio": cal.compression_ratio,
+            "regime_thresholds": cal.regime_thresholds,
+            "regime_hill_indices": cal.regime_hill_indices,
+        }
+        for did, cal in all_sacp_cals.items()
+    }
     summary = {
         "protocol": "SACP",
-        "version": "1.0.0",
+        "version": "2.0.0",
+        "mode": "bidirectional",
+        "reference_alpha": float(reference_alpha),
+        "reference_alpha_method": "geometric_mean_all_sectors",
         "fred_data_source": "FRED (SP500 + VIX composite)",
         "fred_signal_length": fred_result["signal_length"],
         "fred_source_sha256": fred_result["source_sha"],
-        "sacp_effective_threshold": sacp_cal.effective_threshold,
-        "sacp_raw_threshold": sacp_cal.raw_threshold,
-        "sacp_compression_ratio": sacp_cal.compression_ratio,
-        "regime_partition": {
+        "sacp_per_sector": sacp_per_sector,
+        "fred_regime_partition": {
+            "method": "vix_z_score",
             "boundaries": REGIME_BOUNDARIES,
             "labels": REGIME_LABELS,
             "counts": partition.regime_counts,
             "fractions": partition.regime_fractions,
         },
-        "regime_thresholds": sacp_cal.regime_thresholds,
-        "regime_hill_indices": sacp_cal.regime_hill_indices,
-        "mean_infrastructure_alpha": float(mean_infra_alpha),
+        "infrastructure_regime_method": "rolling_std_z_score",
         "fred_airy_jsd": fred_result["airy_jsd"],
         "fred_haar_jsd": fred_result["haar_jsd"],
         "fred_spectral_ratio": fred_result["spectral_ratio"],
         "fred_sees_score": fred_result["sees_score"],
         "fred_n_regimes": fred_result["n_regimes"],
+        "total_pass_rate": f"{n_all_pass}/{n_total}",
         "fred_vs_sector_pass_rate": f"{n_fred_pass}/3",
-        "fred_pillar4_pass_rate": f"{n_fred_p4}/3",
         "sector_vs_sector_pass_rate": f"{n_sector_pass}/3",
         "cdtv_results": all_cdtv,
         "total_time_seconds": round(time.perf_counter() - t_global, 2),
     }
     save_artefact(out_dir, "sacp_validation_summary", summary)
 
-    fred_passes = n_fred_pass == 3
-    print(f"\n  {'✓' if fred_passes else '△'} FRED SACP ALL-PASS: {fred_passes}")
+    all_pass = n_all_pass == n_total
+    print(f"\n  {'✓' if all_pass else '△'} BIDIRECTIONAL SACP ALL-PASS: {all_pass}")
+    print(f"  {'✓' if all_pass else '△'} {n_all_pass}/{n_total} pairs TRANSFER_VALIDATED")
 
     elapsed = time.perf_counter() - t_global
     print(f"\n  Total time: {elapsed:.1f}s")
