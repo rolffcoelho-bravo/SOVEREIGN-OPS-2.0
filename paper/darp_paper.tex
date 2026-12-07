@@ -2031,14 +2031,51 @@ frozen contract types, 965 automated tests, and SHA-256 provenance
 from source bytes to final decision.
 
 % ============================================================
-\section*{Data Availability}
+\section*{Data Availability and Software}
 \label{sec:data-availability}
 
-Source code and evidence artefacts are archived at
-\url{https://doi.org/10.5281/zenodo.24364518} under Apache 2.0.
-Datasets are independently DOI-pinned and not redistributed.
+\paragraph{Archived software.}
+The complete DARP implementation (v2.1.1) is archived at
+Zenodo with DOI \url{https://doi.org/10.5281/zenodo.24364517}
+under Apache 2.0.  The archive contains 47 source modules
+(14{,}800+ lines), 965 tests, the Python SDK, and all evidence
+artefacts with SHA-256 provenance chains.
+
+\paragraph{Python SDK.}
+The \texttt{sovereign\_ops} package exposes 13 public symbols
+for programmatic use.  The core entry point is:
+
+\begin{verbatim}
+from sovereign_ops import SEES, SEESConfig
+sees = SEES(config=SEESConfig())
+report = sees.analyse(signal, reference)
+# report.verdict: 'normal' | 'anomalous' | 'uncertain'
+# report.belief_anomaly: Dempster-Shafer belief [0, 1]
+\end{verbatim}
+
+\noindent Individual pillars (Airy wavelet CWT, R\'{e}nyi entropy
+profiling, conformal calibration, Dempster-Shafer fusion) and the
+CDTV transfer validation pipeline are independently importable.
+Installation from source:
+
+\begin{verbatim}
+git clone https://github.com/rolffcoelho-bravo/
+    SOVEREIGN-OPS-2.0.git
+cd SOVEREIGN-OPS-2.0 && uv sync --locked
+\end{verbatim}
+
+\paragraph{Datasets.}
+Evaluation datasets are independently DOI-pinned and not
+redistributed: ESA-AD v2 (Zenodo, CC BY 3.0), EDP SCADA v2
+(Mendeley, CC BY 4.0), FRED (public domain), CICIDS-2017 (public).
+Acquisition scripts download and verify each dataset from its
+original source with dual-hash (SHA-256 + MD5) verification.
+
+\paragraph{Reproduction.}
 All results can be reproduced with:
 \texttt{uv run --locked python scripts/run\_empirical\_demo.py}.
+The interactive research dashboard is available at
+\url{https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html}.
 
 % ============================================================
 \bibliographystyle{plain}
