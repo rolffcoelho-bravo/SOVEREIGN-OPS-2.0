@@ -15,6 +15,7 @@
 \usepackage{enumitem}
 \usepackage[margin=1in]{geometry}
 \usepackage{caption}
+\captionsetup{justification=justified,singlelinecheck=false,font=small,labelfont=bf}
 \usepackage{subcaption}
 \usepackage{multirow}
 \usepackage{adjustbox}
@@ -52,16 +53,11 @@
 \definecolor{lightbg}{HTML}{F8FAFC}
 \definecolor{gatebg}{HTML}{EEF2FF}
 
-% ---- Footer on first page ----
+% ---- Footer on first page (clean — contact is in author footnote) ----
 \fancypagestyle{firstpage}{%
   \fancyhf{}
   \renewcommand{\headrulewidth}{0pt}
-  \fancyfoot[C]{%
-    \footnotesize
-    \texttt{rolffcoelho@hotmail.com}
-    \enspace$\cdot$\enspace
-    \url{https://shockbridgepulse.com}
-  }
+  \fancyfoot[C]{}
 }
 
 % ============================================================
@@ -74,7 +70,7 @@
 }
 
 \author{%
-  \textbf{Rodolfo Pereira}\\[2pt]
+  \textbf{Rodolfo Pereira}$^{\dagger}$\\[2pt]
   ShockBridge Pulse Research Lab%
 }
 
@@ -86,6 +82,15 @@
 \begin{document}
 \maketitle
 \thispagestyle{firstpage}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[2]{%
+  Correspondence: \texttt{rolffcoelho@hotmail.com}
+  \enspace$\cdot$\enspace
+  \url{shockbridgepulse.com}%
+}
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\setcounter{footnote}{0}
 
 % ------------------------------------------------------------
 \begin{abstract}
