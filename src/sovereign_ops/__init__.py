@@ -22,8 +22,8 @@ Quick start
 Modules
 -------
 spectral
-    Airy Wavelet (GMW β=3, γ=3) continuous wavelet transform and
-    Haar wavelet packet transform for spectral analysis.
+    Airy Wavelet (GMW β=3, γ=3) continuous wavelet transform for
+    spectral analysis.
 entropy
     Rényi α-spectrum divergence profiling for distributional
     characterisation.
@@ -79,15 +79,11 @@ def __getattr__(name: str) -> object:  # noqa: C901
 
         return PipelineResult
 
-    # -- Spectral (Airy + Haar) --
+    # -- Spectral (Airy Wavelet) --
     if name == "airy_cwt":
         from sovereign_ops.spectral import airy_cwt
 
         return airy_cwt
-    if name == "haar_wpt":
-        from sovereign_ops.spectral import haar_wavelet_packet_decompose
-
-        return haar_wavelet_packet_decompose
 
     # -- Entropy --
     if name == "renyi_spectrum":
@@ -140,7 +136,6 @@ __all__ = [
     "PipelineResult",
     # Spectral
     "airy_cwt",
-    "haar_wpt",
     # Entropy
     "renyi_spectrum",
     "renyi_divergence",

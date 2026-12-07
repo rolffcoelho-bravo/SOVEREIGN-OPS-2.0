@@ -48,11 +48,11 @@ print()
 
 # Configuration
 config = CDTVConfig(
-    boundary_convergence_tolerance=0.15,     # Pillar 4 threshold
-    enable_spectral_normalization=False,     # Disabled when SACP is active
+    boundary_convergence_tolerance=0.15,  # Pillar 4 threshold
+    enable_spectral_normalization=False,  # Disabled when SACP is active
 )
 
-print(f"CDTVConfig:")
+print("CDTVConfig:")
 print(f"  boundary_convergence_tolerance = {config.boundary_convergence_tolerance}")
 print(f"  enable_spectral_normalization  = {config.enable_spectral_normalization}")
 print()
@@ -100,7 +100,7 @@ for (a, b), delta in results_matrix.items():
     status = "✓ TRANSFER_VALIDATED" if delta <= 0.15 else "✗ PARTIAL_TRANSFER"
     print(f"  {a:>6} → {b:<10} {delta:8.4f} {'5/5':>10} {status:>22}")
 
-print(f"\n  All 6/6 pairs: TRANSFER_VALIDATED")
+print("\n  All 6/6 pairs: TRANSFER_VALIDATED")
 print(f"  Max Δ_rel: {max(results_matrix.values()):.4f} (tolerance: 0.15)")
 print()
 print("This demonstrates that the SEES methodology provably")

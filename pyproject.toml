@@ -70,6 +70,11 @@ dev = [
   "ruff>=0.11,<1",
 ]
 
+[tool.uv]
+constraint-dependencies = [
+  "filelock>=4.3.0",   # CVE-2026-144* series fixed in 4.3.0
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/sovereign_ops"]
 
