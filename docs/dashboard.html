@@ -153,11 +153,11 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
   font-family:'JetBrains Mono',monospace}
 
 /* Donut chart */
-.donut-wrap{display:flex;align-items:center;gap:28px;flex:1}
-.donut-svg{width:200px;height:200px;flex-shrink:0}
-.donut-legend{display:flex;flex-direction:column;gap:5px}
-.donut-legend__item{display:flex;align-items:center;gap:8px;font-size:0.73rem}
-.donut-legend__dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.donut-wrap{display:flex;align-items:center;gap:32px;flex:1;padding:16px 0}
+.donut-svg{width:260px;height:260px;flex-shrink:0}
+.donut-legend{display:flex;flex-direction:column;gap:8px}
+.donut-legend__item{display:flex;align-items:center;gap:10px;font-size:0.82rem}
+.donut-legend__dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
 
 /* Treemap */
 .treemap{display:grid;gap:2px;flex:1;min-height:340px}
@@ -1351,7 +1351,7 @@ html{scroll-behavior:smooth}
     </div>
     <div class="chart-card">
       <div class="chart-card__title">Test Growth by Gate</div>
-      <div style="width:100%;flex:1;min-height:280px;position:relative">
+      <div style="width:100%;flex:1;min-height:340px;position:relative">
         <svg viewBox="0 0 700 240" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">
           <defs>
             <linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">
