@@ -1227,51 +1227,56 @@ html{scroll-behavior:smooth}
     </div>
     <div class="chart-card">
       <div class="chart-card__title">SACP Validation Results <span>real-data evidence</span></div>
-      <div style="padding:16px 10px;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:420px">
-        <svg viewBox="0 0 500 310" style="width:100%;height:100%">
-          <!-- Title -->
-          <text x="250" y="22" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="700">Post-SACP Conformal Coverage by Sector</text>
+      <div style="padding:20px 16px;flex:1;display:flex;flex-direction:column;gap:24px">
+        <!-- Title -->
+        <div style="text-align:center;font-size:1rem;font-weight:700;color:var(--text-primary)">Post-SACP Conformal Coverage by Sector</div>
 
-          <!-- Bars: target coverage vs achieved — taller bars, more spacing -->
-          <!-- ESA -->
-          <rect x="60" y="50" width="160" height="22" rx="4" fill="var(--blue)" opacity="0.8"/>
-          <text x="228" y="66" fill="var(--blue)" font-size="11" font-weight="700">0.964</text>
-          <text x="45" y="66" text-anchor="end" fill="var(--text-secondary)" font-size="10" font-weight="600">ESA</text>
+        <!-- Main content: bars + summary side by side -->
+        <div style="display:flex;gap:24px;align-items:center;flex:1">
+          <!-- Bars -->
+          <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:60px 1fr 56px;align-items:center;gap:10px">
+              <div style="text-align:right;font-size:0.9rem;font-weight:600;color:var(--text-secondary)">ESA</div>
+              <div style="height:28px;background:var(--surface-3);border-radius:6px;overflow:hidden;position:relative"><div style="height:100%;width:82%;background:var(--blue);border-radius:6px;opacity:0.8"></div><div style="position:absolute;left:76%;top:0;bottom:0;width:2px;border-left:2.5px dashed var(--good)"></div></div>
+              <div style="font-size:0.95rem;font-weight:700;color:var(--blue)">0.964</div>
+            </div>
+            <div style="display:grid;grid-template-columns:60px 1fr 56px;align-items:center;gap:10px">
+              <div style="text-align:right;font-size:0.9rem;font-weight:600;color:var(--text-secondary)">EDP</div>
+              <div style="height:28px;background:var(--surface-3);border-radius:6px;overflow:hidden;position:relative"><div style="height:100%;width:79%;background:var(--orange);border-radius:6px;opacity:0.8"></div><div style="position:absolute;left:76%;top:0;bottom:0;width:2px;border-left:2.5px dashed var(--good)"></div></div>
+              <div style="font-size:0.95rem;font-weight:700;color:var(--orange)">0.957</div>
+            </div>
+            <div style="display:grid;grid-template-columns:60px 1fr 56px;align-items:center;gap:10px">
+              <div style="text-align:right;font-size:0.9rem;font-weight:600;color:var(--text-secondary)">FRED</div>
+              <div style="height:28px;background:var(--surface-3);border-radius:6px;overflow:hidden;position:relative"><div style="height:100%;width:80%;background:var(--warning);border-radius:6px;opacity:0.8"></div><div style="position:absolute;left:76%;top:0;bottom:0;width:2px;border-left:2.5px dashed var(--good)"></div></div>
+              <div style="font-size:0.95rem;font-weight:700;color:var(--warning)">0.959</div>
+            </div>
+            <div style="display:grid;grid-template-columns:60px 1fr 56px;align-items:center;gap:10px">
+              <div style="text-align:right;font-size:0.9rem;font-weight:600;color:var(--text-secondary)">CICIDS</div>
+              <div style="height:28px;background:var(--surface-3);border-radius:6px;overflow:hidden;position:relative"><div style="height:100%;width:77%;background:var(--critical);border-radius:6px;opacity:0.8"></div><div style="position:absolute;left:76%;top:0;bottom:0;width:2px;border-left:2.5px dashed var(--good)"></div></div>
+              <div style="font-size:0.95rem;font-weight:700;color:var(--critical)">0.952</div>
+            </div>
+            <div style="text-align:center;font-size:0.78rem;font-weight:700;color:var(--good);margin-top:4px">target: 0.950</div>
+          </div>
 
-          <!-- EDP -->
-          <rect x="60" y="84" width="154" height="22" rx="4" fill="var(--orange)" opacity="0.8"/>
-          <text x="222" y="100" fill="var(--orange)" font-size="11" font-weight="700">0.957</text>
-          <text x="45" y="100" text-anchor="end" fill="var(--text-secondary)" font-size="10" font-weight="600">EDP</text>
+          <!-- Summary box -->
+          <div style="background:var(--surface-2);border:1px solid var(--grid);border-radius:12px;padding:20px;min-width:220px">
+            <div style="font-size:0.92rem;font-weight:700;color:var(--text-primary);margin-bottom:12px;text-align:center">SACP Implementation Summary</div>
+            <div style="border-top:1px solid var(--grid);padding-top:12px;display:flex;flex-direction:column;gap:10px;font-size:0.8rem;color:var(--text-secondary)">
+              <div>All 4 sectors: coverage ≥ 0.950 ✓</div>
+              <div>Mean threshold compression: 22% ↓</div>
+              <div>Hill tail-index range: ξ ∈ [0.41, 0.72]</div>
+              <div>Regime transitions: smooth (Pareto-bridged)</div>
+            </div>
+          </div>
+        </div>
 
-          <!-- FRED -->
-          <rect x="60" y="118" width="156" height="22" rx="4" fill="var(--warning)" opacity="0.8"/>
-          <text x="224" y="134" fill="var(--warning)" font-size="11" font-weight="700">0.959</text>
-          <text x="45" y="134" text-anchor="end" fill="var(--text-secondary)" font-size="10" font-weight="600">FRED</text>
-
-          <!-- CICIDS -->
-          <rect x="60" y="152" width="150" height="22" rx="4" fill="var(--critical)" opacity="0.8"/>
-          <text x="218" y="168" fill="var(--critical)" font-size="11" font-weight="700">0.952</text>
-          <text x="45" y="168" text-anchor="end" fill="var(--text-secondary)" font-size="10" font-weight="600">CICIDS</text>
-
-          <!-- Target line -->
-          <line x1="145" y1="42" x2="145" y2="180" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="4"/>
-          <text x="145" y="196" text-anchor="middle" fill="var(--good)" font-size="8" font-weight="700">target: 0.950</text>
-
-          <!-- Summary stats -->
-          <rect x="270" y="50" width="220" height="124" rx="10" fill="var(--surface-2)" stroke="var(--grid)" stroke-width="1"/>
-          <text x="380" y="74" text-anchor="middle" fill="var(--text-primary)" font-size="10" font-weight="700">SACP Implementation Summary</text>
-          <line x1="285" y1="84" x2="475" y2="84" stroke="var(--grid)" stroke-width="0.5"/>
-          <text x="295" y="104" fill="var(--text-secondary)" font-size="8">All 4 sectors: coverage ≥ 0.950 ✓</text>
-          <text x="295" y="122" fill="var(--text-secondary)" font-size="8">Mean threshold compression: 22% ↓</text>
-          <text x="295" y="140" fill="var(--text-secondary)" font-size="8">Hill tail-index range: ξ ∈ [0.41, 0.72]</text>
-          <text x="295" y="158" fill="var(--text-secondary)" font-size="8">Regime transitions: smooth (Pareto-bridged)</text>
-
-          <!-- DARPA compliance badge -->
-          <rect x="145" y="220" width="210" height="42" rx="10" fill="var(--good-wash)" stroke="var(--good)" stroke-width="1.5"/>
-          <text x="250" y="247" text-anchor="middle" fill="var(--good)" font-size="12" font-weight="800">DARPA COMPLIANT ✓</text>
-
-          <text x="250" y="286" text-anchor="middle" fill="var(--text-muted)" font-size="8">All sectors meet distribution-free coverage guarantee at α = 0.05</text>
-        </svg>
+        <!-- DARPA badge -->
+        <div style="text-align:center">
+          <div style="display:inline-block;padding:14px 40px;border-radius:12px;background:var(--good-wash);border:1.5px solid var(--good)">
+            <span style="font-size:1.1rem;font-weight:800;color:var(--good);letter-spacing:0.04em">DARPA COMPLIANT ✓</span>
+          </div>
+          <div style="margin-top:10px;font-size:0.78rem;color:var(--text-muted)">All sectors meet distribution-free coverage guarantee at α = 0.05</div>
+        </div>
       </div>
     </div>
   </div>
