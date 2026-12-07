@@ -4,7 +4,7 @@
 
 ### Domain-Aware Reliability Protocol (DARP)
 
-**Abstention-First Anomaly Detection with Cryptographic Provenance**
+**A Reliability Framework with Structured Abstention and Provable Cross-Domain Transfer**
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24364517.svg)](https://doi.org/10.5281/zenodo.24364517)
 [![CI](https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/actions/workflows/ci.yml/badge.svg)](https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/actions)
@@ -31,11 +31,11 @@
 
 ## What is Sovereign Ops?
 
-Mission-critical telemetry systems — spacecraft housekeeping, wind-turbine SCADA, financial market feeds, network intrusion sensors — share a structural problem: anomaly detection models produce scores, but operators need **decisions**. They especially need to know when the system **should not decide** because data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
+Mission-critical telemetry systems — spacecraft housekeeping, wind-turbine SCADA, financial market feeds, network intrusion sensors — share a structural problem: operational systems produce scores, but operators need **decisions**. They especially need to know when the system **should not decide** because data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
 
 **Sovereign Ops** implements the **Domain-Aware Reliability Protocol (DARP)**: a shared governance layer for alerting, abstention, and evidence synthesis across physically distinct telemetry domains. The protocol has been validated across **four critical infrastructure sectors**: aerospace, energy, financial markets, and defense/cybersecurity.
 
-> **The key contribution is not a new anomaly detector.** It is a structured decision framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions) — and proves that separation transfers across fundamentally different operational domains.
+> **The key contribution is not another detector.** It is a reliability framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions) — and proves that separation transfers across fundamentally different operational domains.
 
 <br>
 
@@ -272,10 +272,10 @@ A three-component calibration framework that resolves conformal threshold diverg
 SACP compresses the FRED conformal threshold from 2.85 to an effective **1.54** (10.7% compression), upgrading the FRED–ESA CDTV pair from `PARTIAL_TRANSFER` (4/5) to `TRANSFER_VALIDATED` (5/5).
 
 <div align="center">
-<img src="figures/methodology_comparison.png" alt="Methodology Comparison — DARP vs competing anomaly detection frameworks" width="800">
+<img src="figures/methodology_comparison.png" alt="Methodology Comparison — DARP vs competing operational reliability frameworks" width="800">
 </div>
 
-*Figure: DARP methodology compared against competing cross-domain anomaly detection frameworks across key capability dimensions.*
+*Figure: DARP methodology compared against competing cross-domain reliability frameworks across key capability dimensions.*
 
 <br>
 
@@ -596,8 +596,8 @@ This repository (`SOVEREIGN-OPS-2.0`) contains the open research platform. Propr
 ```bibtex
 @software{shockbridgepulse_sovereign_ops_2026,
   author       = {Pereira, Rodolfo},
-  title        = {Sovereign Ops: Domain-Aware Reliability Protocol for
-                  Mission-Critical Anomaly Detection},
+  title        = {DARP: A Reliability Framework with Structured Abstention
+                  and Provable Cross-Domain Transfer for Critical Infrastructure},
   year         = {2026},
   organization = {ShockBridge Pulse Research Lab},
   url          = {https://github.com/rolffcoelho-bravo/sovereign-ops-2.0},

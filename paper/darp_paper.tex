@@ -144,19 +144,19 @@ provenance chains, verified by 965 automated tests under strict type
 checking.
 
 \smallskip\noindent
-\textbf{Keywords:} anomaly detection, abstention, reliability,
-conformal prediction, Dempster--Shafer fusion, Airy wavelets,
-cryptographic provenance, cross-domain transfer, sector-adaptive
-calibration
+\textbf{Keywords:} operational reliability, structured abstention,
+cross-domain transfer, conformal prediction, Dempster--Shafer fusion,
+Airy wavelets, cryptographic provenance, sector-adaptive calibration,
+critical infrastructure
 \end{abstract}
 
 % ============================================================
 \section{Introduction}
 \label{sec:introduction}
 
-Anomaly detection in mission-critical telemetry faces a paradox.
-Modern detectors achieve high accuracy on benchmark datasets, yet
-operators distrust their outputs in production because the models
+Operational reliability in mission-critical telemetry faces a paradox.
+Modern detection systems achieve high accuracy on benchmark datasets, yet
+operators distrust their outputs in production because the systems
 cannot communicate \emph{when they should not decide}.  A spacecraft
 thermal subsystem exhibiting novel behaviour during an eclipse
 transition, a wind turbine experiencing sensor degradation during
@@ -1831,9 +1831,9 @@ bootstrap of Danielsson et~al.) could improve robustness.
 Extension of SACP to additional heteroskedastic domains (cryptocurrency,
 commodity futures, high-frequency trading) is ongoing.
 
-\subsection{Relationship to Existing Anomaly Detectors}
+\subsection{Relationship to Existing Detection Systems}
 
-DARP occupies a distinct position in the anomaly detection landscape.
+DARP occupies a distinct position in the operational reliability landscape.
 Traditional detectors---Isolation Forest~\cite{zhao2019},
 LOF~\cite{aggarwal2017}, LSTM-based approaches~\cite{hundman2018},
 and reconstruction-based methods~\cite{audibert2020}---optimise a
@@ -1987,9 +1987,9 @@ during patient state transitions.
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented DARP, a domain-aware reliability protocol that provides
-structured abstention, cryptographic provenance, and cross-domain
-transfer validation for mission-critical anomaly detection.  The
+We presented DARP, a domain-aware reliability framework that provides
+structured abstention, cryptographic provenance, and provable
+cross-domain transfer for mission-critical operational assurance.  The
 framework introduces five novel methodological contributions (5-layer
 confirmatory evaluation, SEES, ASRD, CDTV, and SACP) and demonstrates
 their effectiveness across four critical infrastructure sectors:
