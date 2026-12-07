@@ -213,9 +213,8 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
 .arch-svg-wrap svg text{font-family:'Inter',system-ui,sans-serif}
 
 /* Provenance Chain */
-.provenance{display:flex;align-items:center;gap:0;overflow-x:auto;padding:20px 0;
-  mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-.prov-node{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:120px}
+.provenance{display:flex;align-items:center;gap:0;padding:20px 0;justify-content:space-between}
+.prov-node{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
 .prov-box{background:var(--surface-2);border:1px solid var(--grid);border-radius:12px;
   padding:14px 16px;text-align:center;transition:box-shadow 0.25s,border-color 0.25s,transform 0.25s}
 .prov-box:hover{box-shadow:0 6px 24px rgba(0,0,0,0.3);border-color:rgba(74,158,255,0.15);
@@ -223,7 +222,7 @@ code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
 .prov-box__icon{font-size:1.2rem;margin-bottom:3px}
 .prov-box__title{font-size:0.73rem;font-weight:700;letter-spacing:-0.01em}
 .prov-box__detail{font-size:0.62rem;color:var(--text-muted);margin-top:2px}
-.prov-arrow{color:var(--blue);font-size:1.1rem;margin:0 4px;flex-shrink:0;opacity:0.4}
+.prov-arrow{color:var(--blue);font-size:1.1rem;margin:0 2px;flex-shrink:0;flex-grow:0;opacity:0.4}
 .prov-hash{font-size:0.58rem;color:var(--blue);font-family:'JetBrains Mono',monospace;
   opacity:0.5;margin-top:2px}
 
