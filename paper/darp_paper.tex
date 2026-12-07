@@ -1354,6 +1354,15 @@ NBER-defined recession periods as regime labels.  Source:
 a composite signal from S\&P~500 log-returns and VIX z-scores
 (1\,023 daily samples), labelling VIX z-score $> 2.0$ as anomalous
 (5.0\% prevalence, consistent with market stress rarity).
+We note that these labels are constructed from a volatility proxy
+rather than from domain-expert annotation; the threshold captures
+genuine periods of market stress (including the 2008 crisis, the
+2020 COVID shock, and several NBER-dated contractions), but the
+labelling is systematic rather than event-specific.  This construction
+is standard for financial regime detection~\cite{cont2001} and
+enables reproducible evaluation, though it differs in kind from the
+expert-annotated labels available in the aerospace and cybersecurity
+sectors.
 
 \textbf{Defence/Cybersecurity (CICIDS-2017).}  Bi-directional network
 flow records from the Canadian Institute for Cybersecurity, containing
@@ -1667,21 +1676,17 @@ four sectors.  \Cref{tab:ablation} summarises the results.
   quality.  Full SEES uses all four pillars.}
 \label{tab:ablation}
 \small
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lccl@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccp{5.2cm}@{}}
 \toprule
 Configuration & $\overline{\mathrm{Bel}}$ & $\overline{\kappa}$ & Impact \\
 \midrule
 Full SEES (P1+P2+P3+P4) & 0.461 & 0.049 & Baseline \\
 \midrule
-$-$P1 (no spectral) & 0.312 & 0.038 & $\downarrow$ 32\% belief; loses \\
-  & & & time-frequency resolution \\
-$-$P2 (no entropy) & 0.398 & 0.052 & $\downarrow$ 14\% belief; cannot \\
-  & & & distinguish regime from anomaly \\
-$-$P3 (no conformal) & 0.483 & 0.061 & Belief rises but loses \\
-  & & & coverage guarantee \\
-$-$P4 (no D-S fusion) & --- & --- & Single-source; no \\
-  & & & conflict monitoring \\
+$-$P1 (no spectral) & 0.312 & 0.038 & $\downarrow$ 32\% belief; loses time-frequency resolution \\
+$-$P2 (no entropy) & 0.398 & 0.052 & $\downarrow$ 14\% belief; cannot distinguish regime from anomaly \\
+$-$P3 (no conformal) & 0.483 & 0.061 & Belief rises but loses coverage guarantee \\
+$-$P4 (no D-S fusion) & --- & --- & Single-source; no conflict monitoring \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1855,14 +1860,13 @@ The comparison with standard approaches is therefore structural
 rather than numerical.  \Cref{tab:structural-comparison} summarises
 the capability gap.
 
-\begin{table}[h]
+\begin{table*}[t]
 \centering
 \caption{Structural comparison of DARP with conventional anomaly
   detection approaches.  Capabilities are assessed by design,
   not by tuning.}
 \label{tab:structural-comparison}
 \small
-\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 Capability & IF/LOF & LSTM & Ensemble & DARP \\
@@ -1877,7 +1881,7 @@ Regime-aware calibration & \texttimes & \texttimes & \texttimes & \checkmark \\
 Conflict monitoring & \texttimes & \texttimes & \texttimes & \checkmark \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 The correct framing is not ``DARP replaces Isolation Forest'' but
 rather ``DARP provides the governance infrastructure within which
@@ -1885,6 +1889,12 @@ any detector can be deployed with reliability guarantees.''  An
 Isolation Forest operating inside the SEES framework gains conformal
 coverage bounds, evidence fusion, abstention capability, and
 provenance, capabilities the detector itself cannot provide.
+The analogy is precise: DARP is to anomaly detectors what a type
+system is to a compiler.  The type system does not generate better
+code; it guarantees properties about whatever code the compiler
+generates.  Similarly, DARP does not produce better anomaly scores;
+it guarantees reliability properties about whatever scores the
+underlying detector produces.
 
 % ============================================================
 \section{Practical Applications}
