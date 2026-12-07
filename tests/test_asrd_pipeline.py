@@ -1,17 +1,17 @@
-"""G8 — ASRD Pipeline Integration Tests.
+"""G8: ASRD Pipeline Integration Tests.
 
 Comprehensive tests for the end-to-end Adaptive Spectral Regime
 Detection pipeline orchestrator.  Covers:
 
-1. Smoke tests — pipeline runs on synthetic data and returns valid
+1. Smoke tests: pipeline runs on synthetic data and returns valid
    ``ASRDReport`` contracts.
-2. Configuration — ``ASRDConfig`` defaults, custom overrides,
+2. Configuration: ``ASRDConfig`` defaults, custom overrides,
    frozen enforcement.
-3. Edge cases — short signals, single-window, constant signal.
-4. Self-calibration — when no calibration scores are supplied.
-5. External calibration — when held-out scores are provided.
-6. Provenance — cryptographic chain consistency.
-7. Contract compliance — DARP rules (extra fields forbidden,
+3. Edge cases: short signals, single-window, constant signal.
+4. Self-calibration: when no calibration scores are supplied.
+5. External calibration: when held-out scores are provided.
+6. Provenance: cryptographic chain consistency.
+7. Contract compliance: DARP rules (extra fields forbidden,
    immutability, type safety).
 """
 
@@ -395,7 +395,7 @@ class TestEdgeCases:
     def test_signal_with_nans_rejected(self) -> None:
         """Signal with NaN is rejected by DARP contracts.
 
-        DARP enforces FiniteFloat on all divergence measures —
+        DARP enforces FiniteFloat on all divergence measures :
         NaN propagation violates the contract, which is the
         correct behaviour: garbage in → structured rejection,
         not silent corruption.

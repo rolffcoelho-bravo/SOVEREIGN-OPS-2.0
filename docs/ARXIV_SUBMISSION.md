@@ -1,4 +1,4 @@
-# arXiv Submission Guide — First-Time Upload
+# arXiv Submission Guide: First-Time Upload
 
 > **Purpose:** Step-by-step instructions to submit the DARP paper to arXiv.
 > Written for a first-time arXiv submitter.
@@ -11,10 +11,10 @@ arXiv is a free, open-access preprint server. Uploading your paper there:
 
 - Makes the research immediately citable (arXiv ID: `2612.XXXXX`)
 - Establishes priority (timestamp of submission is public)
-- Is standard practice before peer review — most CS/ML/Stats papers appear on arXiv first
+- Is standard practice before peer review: most CS/ML/Stats papers appear on arXiv first
 - Does NOT prevent later journal submission (arXiv is a preprint, not a publication)
 
-**Timeline:** First submissions require manual moderation (12–24 hours).
+**Timeline:** First submissions require manual moderation (12-24 hours).
 Subsequent submissions are usually faster.
 
 ---
@@ -31,11 +31,11 @@ Subsequent submissions are usually faster.
 
 ### What arXiv expects
 
-- **Single flat directory** — no subdirectories (already done)
-- **LaTeX source** — arXiv compiles it on their servers (they do NOT accept only a PDF)
+- **Single flat directory**: no subdirectories (already done)
+- **LaTeX source**: arXiv compiles it on their servers (they do NOT accept only a PDF)
 - **All figures included** as PDF/PNG/EPS in the same directory
-- **No `\include` or `\input` to external files** — everything in one `.tex` (already flattened)
-- **Standard packages only** — arXiv's TeX Live covers all packages in the paper
+- **No `\include` or `\input` to external files**: everything in one `.tex` (already flattened)
+- **Standard packages only**: arXiv's TeX Live covers all packages in the paper
 
 ### Verify the submission compiles locally
 
@@ -51,7 +51,7 @@ If it compiles cleanly, arXiv will compile it too.
 
 ## Step-by-Step Submission
 
-### Step 1 — Create an arXiv Account
+### Step 1: Create an arXiv Account
 
 1. Go to [arxiv.org/user/register](https://arxiv.org/user/register)
 2. Fill in:
@@ -65,7 +65,7 @@ If it compiles cleanly, arXiv will compile it too.
    - If not, you can request endorsement from someone who has published in your chosen category
    - Endorsement is a one-time requirement
 
-### Step 2 — Prepare the Upload Package
+### Step 2: Prepare the Upload Package
 
 Create a ZIP of the submission directory:
 
@@ -84,15 +84,15 @@ zip ../darp_arxiv_submission.zip \
 ```
 
 **What goes in:**
-- `darp_paper.tex` — the flattened LaTeX source
+- `darp_paper.tex`: the flattened LaTeX source
 - All 8 figure PDF files
 
 **What does NOT go in:**
 - `.aux`, `.log`, `.out` files (arXiv generates these)
 - `darp_paper.pdf` (arXiv compiles its own PDF)
-- Any `.bbl` file (unless you use BibTeX — in this paper, references are inline)
+- Any `.bbl` file (unless you use BibTeX: in this paper, references are inline)
 
-### Step 3 — Start the Submission
+### Step 3: Start the Submission
 
 1. Log in at [arxiv.org](https://arxiv.org)
 2. Click **Submit** (top navigation bar) or go to [arxiv.org/submit](https://arxiv.org/submit)
@@ -104,7 +104,7 @@ zip ../darp_arxiv_submission.zip \
 |-------|-------|
 | **Submission type** | New submission |
 | **Primary category** | `cs.LG` (Machine Learning) |
-| **Cross-list categories** | `stat.ML` (Statistics — Machine Learning), `cs.AI` (Artificial Intelligence) |
+| **Cross-list categories** | `stat.ML` (Statistics: Machine Learning), `cs.AI` (Artificial Intelligence) |
 
 > **Why `cs.LG`:** The paper presents a novel computational methodology
 > for anomaly detection with machine learning components (wavelets,
@@ -117,7 +117,7 @@ zip ../darp_arxiv_submission.zip \
 2. Upload the ZIP file you created in Step 2
 3. arXiv will unpack it and show you the file list
 4. Verify all 8 figure PDFs and the `.tex` file are listed
-5. Click **Process** — arXiv compiles the paper
+5. Click **Process**: arXiv compiles the paper
 6. **Check the generated PDF carefully:**
    - All figures render correctly
    - Tables are not cut off
@@ -139,7 +139,7 @@ Fill in the metadata exactly:
 | **Journal-ref** | Leave blank (this is a preprint) |
 | **Report-no** | Leave blank |
 
-> **Important:** The abstract field is plain text — strip all LaTeX commands
+> **Important:** The abstract field is plain text: strip all LaTeX commands
 > (`\textbf{}`, `\emph{}`, `\alpha`, etc.) and use Unicode or ASCII equivalents.
 
 #### Screen 4: License
@@ -150,7 +150,7 @@ Fill in the metadata exactly:
 
 > CC BY 4.0 is the standard choice for research papers. It allows anyone to
 > share and adapt the work as long as they give credit. This does NOT affect
-> the Apache 2.0 license on the software — they are separate.
+> the Apache 2.0 license on the software: they are separate.
 
 #### Screen 5: Preview & Submit
 
@@ -158,14 +158,14 @@ Fill in the metadata exactly:
 2. Check all metadata fields
 3. Click **Submit**
 
-### Step 4 — Wait for Moderation
+### Step 4: Wait for Moderation
 
-- **First submission:** Manual moderation takes 12–24 hours (sometimes up to 3 business days)
+- **First submission:** Manual moderation takes 12-24 hours (sometimes up to 3 business days)
 - You'll receive an email when the paper is accepted or if changes are requested
 - Once accepted, the paper gets an arXiv ID: `2612.XXXXX`
 - It appears in the daily listings the next business day
 
-### Step 5 — After Acceptance
+### Step 5: After Acceptance
 
 Once your paper is live:
 
@@ -206,7 +206,7 @@ arXiv's abstract field is plain text. If you get formatting errors:
 If arXiv asks for endorsement:
 - An arXiv user who has published in `cs.LG` or `stat.ML` can endorse you
 - Ask a colleague, supervisor, or collaborator who has arXiv publications
-- Endorsement is a one-time process — once endorsed, all future submissions are automatic
+- Endorsement is a one-time process: once endorsed, all future submissions are automatic
 
 ---
 

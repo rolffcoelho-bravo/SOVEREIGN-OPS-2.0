@@ -4,17 +4,17 @@ Gate 7 introduces a novel computational methodology that characterises
 anomalies through three mathematically orthogonal lenses and fuses them
 into a single calibrated evidence structure:
 
-1. **Multi-Resolution Spectral Decomposition** — Wavelet Packet Energy
+1. **Multi-Resolution Spectral Decomposition**: Wavelet Packet Energy
    Analysis reveals anomaly structure at every time-scale simultaneously.
 
-2. **Information-Theoretic Entropy Profiling** — The Rényi α-spectrum
+2. **Information-Theoretic Entropy Profiling**: The Rényi α-spectrum
    captures distributional complexity across a continuum of sensitivity
    parameters, generalising Shannon entropy.
 
-3. **Distribution-Free Conformal Prediction** — Finite-sample coverage
+3. **Distribution-Free Conformal Prediction**: Finite-sample coverage
    guarantees without distributional assumptions (Vovk et al., 2005).
 
-4. **Dempster-Shafer Evidence Fusion** — Conflict-aware combination of
+4. **Dempster-Shafer Evidence Fusion**: Conflict-aware combination of
    heterogeneous evidence sources into belief/plausibility intervals.
 
 Every contract inherits from ``Contract`` (extra="forbid", frozen=True)
@@ -30,11 +30,11 @@ from pydantic import Field, FiniteFloat
 from sovereign_ops.contracts import Contract, DatasetId, Fraction
 
 __all__ = [
-    # Spectral — Haar WPT (legacy)
+    # Spectral: Haar WPT (legacy)
     "WaveletNode",
     "WaveletPacketSpectrum",
     "SpectralDivergenceScore",
-    # Spectral — Airy Wavelet CWT (GMW β=3, γ=3)
+    # Spectral: Airy Wavelet CWT (GMW β=3, γ=3)
     "AiryWaveletConfig",
     "AiryScaleNode",
     "AiryScalogramSpectrum",
@@ -143,10 +143,10 @@ class AiryWaveletConfig(Contract):
     References
     ----------
     Olhede, S. C. & Walden, A. T. (2002). Generalized Morse Wavelets.
-    IEEE Transactions on Signal Processing, 50(11), 2661–2670.
+    IEEE Transactions on Signal Processing, 50(11), 2661-2670.
 
     Lilly, J. M. & Olhede, S. C. (2012). Generalized Morse Wavelets
-    as a Superfamily of Analytic Wavelets. IEEE TSP, 60(11), 6036–6041.
+    as a Superfamily of Analytic Wavelets. IEEE TSP, 60(11), 6036-6041.
     """
 
     beta: Annotated[float, Field(strict=True, gt=0.0)]
@@ -167,7 +167,7 @@ class AiryScaleNode(Contract):
       E_s = (1/N) Σ |W(s, t)|²
 
     ``mean_instantaneous_frequency`` is the energy-weighted mean
-    of the analytic instantaneous frequency at this scale —
+    of the analytic instantaneous frequency at this scale :
     a richer characterisation than WPT which yields only sub-band
     energy.
     """
@@ -186,7 +186,7 @@ class AiryScalogramSpectrum(Contract):
     The scalogram (|CWT|²) provides a continuous time-frequency
     representation with resolution governed by the Heisenberg
     uncertainty principle.  For GMW(β=3, γ=3), the time-frequency
-    box is near-optimal — significantly better than the Haar WPT
+    box is near-optimal: significantly better than the Haar WPT
     which has the worst localisation of any wavelet family.
 
     The energy spectrum across scales serves as a spectral
@@ -240,7 +240,7 @@ class RenyiEntropyPoint(Contract):
 class EntropyAlphaSpectrum(Contract):
     """The complete Rényi α-spectrum for a signal segment.
 
-    The α-spectrum — entropy computed at multiple α orders — captures
+    The α-spectrum: entropy computed at multiple α orders: captures
     distributional complexity across a continuum of sensitivity
     parameters.  Low-α values weight rare events; high-α values
     concentrate on the mode.  The full spectrum is a richer
@@ -364,8 +364,8 @@ class DempsterShaferResult(Contract):
 
     where K = Σ_{B∩C=∅} m₁(B)·m₂(C) is the conflict mass.
 
-    **Belief** Bel(A) = Σ_{B⊆A} m(B) — minimum support.
-    **Plausibility** Pl(A) = Σ_{B∩A≠∅} m(B) — maximum support.
+    **Belief** Bel(A) = Σ_{B⊆A} m(B): minimum support.
+    **Plausibility** Pl(A) = Σ_{B∩A≠∅} m(B): maximum support.
     The interval [Bel(A), Pl(A)] is the evidential interval.
     """
 

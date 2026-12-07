@@ -3,14 +3,13 @@ Type: Package
 Title: R Interface to SOVEREIGN OPS 2.0 DARP Pipeline
 Version: 0.1.0
 Authors@R: person("Rodolfo", "Pereira",
-                   email = "contact@shockbridgepulse.com",
-                   role = c("aut", "cre"),
-                   comment = c(ORCID = "0000-0000-0000-0000"))
+                   email = "rolffcoelho@hotmail.com",
+                   role = c("aut", "cre"))
 Description: Provides an R interface to the SOVEREIGN OPS 2.0
     Domain-Aware Reliability Protocol (DARP) pipeline. Calls the
-    Python implementation via reticulate for contract-first anomaly
-    detection with cryptographic provenance, abstention-aware
-    decisions, and domain isolation enforcement.
+    Python implementation via reticulate for contract-first
+    operational reliability with cryptographic provenance,
+    abstention-aware decisions, and domain isolation enforcement.
 License: Apache License (>= 2)
 URL: https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0
 BugReports: https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/issues

@@ -1,4 +1,4 @@
-"""API endpoint tests — synthetic fixtures only."""
+"""API endpoint tests: synthetic fixtures only."""
 
 from fastapi.testclient import TestClient
 

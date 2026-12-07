@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SOVEREIGN OPS 2.0 — Real-Data FRED Validation.
+"""SOVEREIGN OPS 2.0: Real-Data FRED Validation.
 
 Runs the full DARP pipeline on **actual** FRED macroeconomic time series
 (SP500, VIX, DFF, DGS10) and compares against synthetic-data results
@@ -15,7 +15,7 @@ Usage:
     uv run --locked python scripts/run_real_data_validation.py
 
 Output:
-    evidence/real_fred/*.json — sealed pipeline + CDTV reports
+    evidence/real_fred/*.json: sealed pipeline + CDTV reports
 """
 
 from __future__ import annotations
@@ -302,7 +302,7 @@ def run_domain_pipeline(
     # ══════════════════════════════════════════════════════════
 
     # Pillar 1: Airy Wavelet Spectral Analysis
-    step("G7 — Airy Wavelet Scalogram (GMW β=3, γ=3)")
+    step("G7: Airy Wavelet Scalogram (GMW β=3, γ=3)")
     ref_airy = build_airy_spectrum(
         ref_signal,
         dataset_id=dataset_id,
@@ -317,7 +317,7 @@ def run_domain_pipeline(
     print(f"    Airy JSD: {airy_div.js_divergence:.6f}, KLD: {airy_div.kl_divergence:.6f}")
 
     # Haar baseline for comparison
-    step("G7 — Haar Baseline Comparison")
+    step("G7: Haar Baseline Comparison")
     ref_haar = build_energy_spectrum(
         ref_signal,
         dataset_id=dataset_id,
@@ -333,7 +333,7 @@ def run_domain_pipeline(
     print(f"    Haar JSD: {haar_div.js_divergence:.6f} → Airy {ratio:.1f}× more discriminative")
 
     # Pillar 2: Rényi Entropy Profiling
-    step("G7 — Rényi Entropy α-Spectrum")
+    step("G7: Rényi Entropy α-Spectrum")
     entropy_div = entropy_divergence_profile(
         ref_signal,
         test_signal,
@@ -342,7 +342,7 @@ def run_domain_pipeline(
     print(f"    Mean divergence: {entropy_div.mean_divergence:.6f}")
 
     # Pillar 3: Conformal Prediction
-    step("G7 — Split Conformal Prediction")
+    step("G7: Split Conformal Prediction")
     ref_scores = np.abs(ref_signal - np.mean(ref_signal))
     test_scores = np.abs(test_signal - np.mean(test_signal))
     cal = calibrate_conformal(
@@ -358,7 +358,7 @@ def run_domain_pipeline(
     )
 
     # Pillar 4: SEES Synthesis
-    step("G7 — SEES Synthesis (Dempster-Shafer)")
+    step("G7: SEES Synthesis (Dempster-Shafer)")
     sees = sees_synthesise(
         dataset_id=dataset_id,
         model_id="abs_deviation",
@@ -376,7 +376,7 @@ def run_domain_pipeline(
     t_asrd_start = time.perf_counter()
 
     # Pillar 1: Spectral Tracking
-    step("G8 — Airy Spectral Tracking")
+    step("G8: Airy Spectral Tracking")
     tracking = track_spectral_divergence_airy(
         signal,
         dataset_id=dataset_id,
@@ -390,12 +390,12 @@ def run_domain_pipeline(
     print(f"    {tracking.n_windows} windows, mean JSD: {tracking.mean_divergence:.4f}")
 
     # Pillar 2: CUSUM Change-Points
-    step("G8 — CUSUM Change-Point Detection")
+    step("G8: CUSUM Change-Point Detection")
     cp_series = build_change_point_series(divs, dataset_id=dataset_id)
     print(f"    {cp_series.n_detected} change points detected")
 
     # Pillar 3: Regime Classification (PAM)
-    step("G8 — Regime Classification (PAM)")
+    step("G8: Regime Classification (PAM)")
     cp_locs = [cp.location for cp in cp_series.change_points]
     regimes = classify_regimes(
         signal,
@@ -406,7 +406,7 @@ def run_domain_pipeline(
     print(f"    {regimes.n_regimes} regimes, silhouette: {regimes.silhouette_score:.4f}")
 
     # Pillar 4: Regime-Conditioned Conformal
-    step("G8 — Regime-Conditioned Conformal Scoring")
+    step("G8: Regime-Conditioned Conformal Scoring")
     window_scores = np.abs(divs - np.mean(divs))
     regime_assignments: list[int] = []
     for w_idx in range(len(divs)):
@@ -626,7 +626,7 @@ def run_pairwise_cdtv(
 
 def _print_pillar(num: str, name: str, passed: bool) -> None:
     icon = "✓" if passed else "✗"
-    print(f"    Pillar {num} — {name}: {icon}")
+    print(f"    Pillar {num}: {name}: {icon}")
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -638,7 +638,7 @@ def main() -> None:  # noqa: PLR0915
     """Run real-data FRED validation against synthetic sectors."""
     t_global = time.perf_counter()
 
-    banner("SOVEREIGN OPS 2.0 — Real-Data FRED Validation")
+    banner("SOVEREIGN OPS 2.0: Real-Data FRED Validation")
     print("  Domain-Aware Reliability Protocol (DARP)")
     print("  FRED Real Data vs 3 Synthetic Sectors × 3 CDTV Tests")
     print(f"  Python {sys.version.split()[0]} · NumPy {np.__version__}")
@@ -691,7 +691,7 @@ def main() -> None:  # noqa: PLR0915
     # ══════════════════════════════════════════════════════════
     # 3) Pairwise CDTV: Real FRED vs each synthetic sector
     # ══════════════════════════════════════════════════════════
-    banner("PAIRWISE CDTV — Real FRED vs Synthetic Sectors")
+    banner("PAIRWISE CDTV: Real FRED vs Synthetic Sectors")
     all_cdtv: list[dict[str, Any]] = []
 
     for synth_result in synthetic_results:
@@ -699,7 +699,7 @@ def main() -> None:  # noqa: PLR0915
         all_cdtv.append(cdtv_result)
 
     # Also run synthetic pairs for baseline comparison
-    banner("BASELINE — Synthetic × Synthetic CDTV")
+    banner("BASELINE: Synthetic × Synthetic CDTV")
     for a, b in itertools.combinations(synthetic_results, 2):
         cdtv_result = run_pairwise_cdtv(a, b, out_dir)
         all_cdtv.append(cdtv_result)

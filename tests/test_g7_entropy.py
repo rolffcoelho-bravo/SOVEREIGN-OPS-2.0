@@ -1,4 +1,4 @@
-"""Tests for G7 entropy module — Rényi entropy α-spectrum profiling."""
+"""Tests for G7 entropy module: Rényi entropy α-spectrum profiling."""
 
 from __future__ import annotations
 

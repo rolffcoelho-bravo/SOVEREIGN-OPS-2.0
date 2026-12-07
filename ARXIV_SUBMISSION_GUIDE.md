@@ -1,10 +1,10 @@
-# arXiv Submission Guide — SOVEREIGN OPS 2.0
+# arXiv Submission Guide: SOVEREIGN OPS 2.0
 
 ## Pre-Submission Checklist
 
 - [x] Paper compiles with zero warnings (13 pages, pdflatex)
 - [x] All figures embedded as PDF vector graphics (no raster dependencies)
-- [x] Bibliography inline (`thebibliography` environment — no .bib/.bbl needed)
+- [x] Bibliography inline (`thebibliography` environment: no .bib/.bbl needed)
 - [x] Standard `article` document class (no custom .cls or .sty)
 - [x] Figure paths flattened for arXiv's flat directory structure
 - [x] Submission package: `arxiv_submission.zip` (108 KB)
@@ -27,7 +27,7 @@
 
 Go to https://arxiv.org/user/register and register. You'll need:
 - An institutional email (preferred) or any valid email
-- Wait for approval (can take 1–2 business days for new accounts)
+- Wait for approval (can take 1-2 business days for new accounts)
 
 ### 2. Start a New Submission
 
@@ -41,20 +41,20 @@ Go to https://arxiv.org/user/register and register. You'll need:
 
 **Cross-list categories** (select all that apply):
 - `cs.AI` (Artificial Intelligence)
-- `cs.CR` (Cryptography and Security) — for the defense/cybersecurity sector
-- `stat.ML` (Machine Learning — Statistics)
-- `eess.SP` (Signal Processing) — for the wavelet analysis
+- `cs.CR` (Cryptography and Security): for the defense/cybersecurity sector
+- `stat.ML` (Machine Learning: Statistics)
+- `eess.SP` (Signal Processing): for the wavelet analysis
 
 ### 4. Upload Source Files
 
 1. Select **"Upload Files"**
-2. Upload `arxiv_submission.zip` (the zip I prepared — 108 KB)
+2. Upload `arxiv_submission.zip` (the zip I prepared: 108 KB)
 3. arXiv will auto-detect `darp_paper.tex` as the main file
-4. Click **"Process"** — arXiv will compile it with their TeX system
-5. **Preview the PDF** — verify all 6 figures render and all 13 pages look correct
+4. Click **"Process"**: arXiv will compile it with their TeX system
+5. **Preview the PDF**: verify all 6 figures render and all 13 pages look correct
 
 If compilation fails:
-- arXiv uses TeX Live 2023 — same as what compiled locally
+- arXiv uses TeX Live 2023: same as what compiled locally
 - The paper uses only standard packages: `amsmath`, `amssymb`, `booktabs`, `hyperref`, `cleveref`, `graphicx`, `xcolor`, `geometry`, `enumitem`, `tabularx`
 - No custom fonts or special dependencies
 
@@ -82,7 +82,7 @@ ShockBridge Pulse Research Lab
 13 pages, 6 figures, 7 tables. Code and data: https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0
 ```
 
-**DOI:** (leave blank — the paper hasn't been published in a journal yet)
+**DOI:** (leave blank: the paper hasn't been published in a journal yet)
 
 **Journal-ref:** (leave blank)
 
@@ -93,7 +93,7 @@ ShockBridge Pulse Research Lab
 1. Review the preview one final time
 2. Click **"Submit"**
 3. You'll receive an email with a temporary arXiv ID (e.g., `2612.XXXXX`)
-4. The paper enters a moderation queue (usually 1–2 business days)
+4. The paper enters a moderation queue (usually 1-2 business days)
 5. Once approved, it goes live at `https://arxiv.org/abs/2612.XXXXX`
 
 ### 7. After Submission
@@ -115,8 +115,8 @@ Once you have the arXiv ID, update:
 
 ## Tips
 
-- **Timing:** Submit early in the week (Mon–Wed) for faster moderation
-- **Category:** `cs.LG` is the most appropriate primary — the paper is fundamentally about machine learning methodology applied cross-domain
+- **Timing:** Submit early in the week (Mon-Wed) for faster moderation
+- **Category:** `cs.LG` is the most appropriate primary: the paper is fundamentally about machine learning methodology applied cross-domain
 - **Revisions:** You can update the paper after submission by uploading a new version at any time
 - **License:** arXiv defaults to their own license; for Apache 2.0 compatibility, select **CC BY 4.0** when prompted
 

@@ -1,4 +1,4 @@
-# Zenodo Deposit Guide — SOVEREIGN-OPS v2.1.0
+# Zenodo Deposit Guide: SOVEREIGN-OPS v2.1.0
 
 > **Purpose:** Archive the DARP software on Zenodo to obtain a citable DOI
 > for the research paper and ensure long-term reproducibility.
@@ -13,16 +13,16 @@
 | `CITATION.cff` | Updated to v2.1.0, date 2026-12-02 |
 | `RELEASE_NOTES.md` | Strategic release notes for full DARP framework |
 | GitHub repo | `rolffcoelho-bravo/SOVEREIGN-OPS-2.0` |
-| Zenodo account | [zenodo.org](https://zenodo.org) — sign in with GitHub |
+| Zenodo account | [zenodo.org](https://zenodo.org): sign in with GitHub |
 
 ---
 
-## Option A — GitHub Integration (Recommended)
+## Option A: GitHub Integration (Recommended)
 
 This is the cleanest path: Zenodo watches your repo and automatically
 archives each GitHub Release as a versioned deposit.
 
-### Step 1 — Link GitHub to Zenodo (one-time)
+### Step 1: Link GitHub to Zenodo (one-time)
 
 1. Go to [zenodo.org](https://zenodo.org) and **Log in with GitHub**
 2. Navigate to [zenodo.org/account/settings/github](https://zenodo.org/account/settings/github/)
@@ -30,13 +30,13 @@ archives each GitHub Release as a versioned deposit.
 4. Flip the toggle to **ON**
 5. Zenodo is now watching the repo for new releases
 
-### Step 2 — Create the GitHub Release
+### Step 2: Create the GitHub Release
 
 1. Go to [github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/releases/new](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/releases/new)
 2. **Tag:** Create a new tag `v2.1.0` on publish (or select it if it exists)
 3. **Target branch:** `main`
-4. **Release title:** `v2.1.0 — Domain-Aware Reliability Protocol (DARP)`
-5. **Description:** Copy the contents of `RELEASE_NOTES.md` — it contains:
+4. **Release title:** `v2.1.0: Domain-Aware Reliability Protocol (DARP)`
+5. **Description:** Copy the contents of `RELEASE_NOTES.md`: it contains:
    - Full DARP framework overview (not just the SACP extension)
    - Core innovations: SEES, ASRD, CDTV, SACP
    - Empirical results with JSD ratios and SACP coverage
@@ -44,12 +44,12 @@ archives each GitHub Release as a versioned deposit.
    - Quick start instructions and citation BibTeX
 6. Click **Publish release**
 
-### Step 3 — Collect Your DOI
+### Step 3: Collect Your DOI
 
 Zenodo archives the release within a few minutes.
 
 1. Go to [zenodo.org/me/uploads](https://zenodo.org/me/uploads)
-2. Find the new deposit — it shows the repository name
+2. Find the new deposit: it shows the repository name
 3. The metadata from `.zenodo.json` is applied automatically:
    - **Author:** Pereira, Rodolfo
    - **Affiliation:** ShockBridge Pulse Research Lab
@@ -60,7 +60,7 @@ Zenodo archives the release within a few minutes.
      - CICIDS-2017 (`10.1007/978-3-319-98989-1_9`)
 4. **Copy the DOI** (format: `10.5281/zenodo.XXXXXXX`)
 
-### Step 4 — Update the README Badge
+### Step 4: Update the README Badge
 
 Replace the DOI badge in `README.md` with your real DOI:
 
@@ -68,7 +68,7 @@ Replace the DOI badge in `README.md` with your real DOI:
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
 ```
 
-### Step 5 — Update the Paper
+### Step 5: Update the Paper
 
 In `paper/darp_paper.tex`, update the software citation with the Zenodo DOI:
 
@@ -85,11 +85,11 @@ In `paper/darp_paper.tex`, update the software citation with the Zenodo DOI:
 
 ---
 
-## Option B — Manual Upload
+## Option B: Manual Upload
 
 If you prefer a one-time deposit without GitHub integration:
 
-### Step 1 — Build the Archive
+### Step 1: Build the Archive
 
 ```bash
 # From the repository root
@@ -122,7 +122,7 @@ sovereign-ops-2.0-v2.1.0/
 └── README.md         Project documentation
 ```
 
-### Step 2 — Upload to Zenodo
+### Step 2: Upload to Zenodo
 
 1. Go to [zenodo.org/uploads/new](https://zenodo.org/uploads/new)
 2. **Upload** the archive file (`dist/sovereign-ops-2.0-v2.1.0-zenodo.zip`)
@@ -133,7 +133,7 @@ sovereign-ops-2.0-v2.1.0/
 | **Title** | Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection |
 | **Upload type** | Software |
 | **Version** | 2.1.0 |
-| **Creators** | Pereira, Rodolfo — ShockBridge Pulse Research Lab |
+| **Creators** | Pereira, Rodolfo: ShockBridge Pulse Research Lab |
 | **License** | Apache-2.0 |
 | **Description** | DARP is a reliability framework for cross-domain operational assurance spanning aerospace (ESA), energy (EDP SCADA), financial (FRED), and defense (CICIDS-2017) sectors. Core innovations: Spectral-Entropic Evidence Synthesis (SEES) using Airy wavelets (GMW β=3, γ=3), Adaptive Spectral Regime Detection (ASRD), Cross-Domain Transfer Validation (CDTV), and Sector-Adaptive Calibration Protocol (SACP). 6/6 TRANSFER_VALIDATED after bidirectional SACP. Validated with 965 tests under mypy --strict type checking. |
 | **Keywords** | anomaly-detection, reliability-engineering, abstention, domain-aware, mission-critical, cross-sector, airy-wavelets, conformal-prediction, dempster-shafer, cryptographic-provenance |

@@ -1,4 +1,4 @@
-"""Tests for G6 Observability — structured logging, metrics, and audit trail.
+"""Tests for G6 Observability: structured logging, metrics, and audit trail.
 
 Coverage targets:
 - LogEvent creation, fingerprinting, JSON serialization

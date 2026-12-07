@@ -11,7 +11,7 @@ package unchanged.
    strings? Did the conversion localize naive datetimes before UTC conversion,
    and which IANA zone and daylight-saving ambiguity policy were used?
 2. **Repeated hour:** For each turbine, why do both filtered views contain
-   conflicting 02:00–02:50 `Z`-marked rows on 30 October 2016 and 29 October
+   conflicting 02:00-02:50 `Z`-marked rows on 30 October 2016 and 29 October
    2017? Can source row identifiers or original offsets map each member of a
    repeated pair to a unique instant? Until then, no row-order assignment or
    deduplication is justified.
@@ -22,14 +22,14 @@ package unchanged.
    distance threshold, and workbook export step. The release description says
    99.9%, while the paper and tagged code say 99%.
 4. **Fit boundary:** Were K-Means centers, covariances, and any other filtering
-   statistics fitted on the entire 2016–2017 period or on a training period
+   statistics fitted on the entire 2016-2017 period or on a training period
    ending before each evaluation interval? Provide fit-period boundaries and
    row selection indices. Full-period fitting would threaten prospective
    inference even if the later detector used chronological splits.
 5. **Row lineage:** How many raw source rows entered each asset/year, how many
    were dropped at each preprocessing stage, and why? The paper describes
    417,093 samples in its study; the verified v2 F95 view has 211,465 rows
-   over 2016–2017. Those are not an established common population, so a
+   over 2016-2017. Those are not an established common population, so a
    retention percentage cannot be inferred by dividing them.
    The [versioned access audit](EDP_VERSION_ACCESS_AUDIT.md) found that the
    version 1 public API root-level listing currently exposes only two PNGs
@@ -39,7 +39,7 @@ package unchanged.
 6. **Failure meaning:** Does each logged timestamp denote detection, physical
    onset, repair entry, or another operator action? What is its clock? How are
    repeat faults and a recovery interval identified? The paper treats the two
-   T07 generator records on 20–21 August 2017 as consecutive faults; their
+   T07 generator records on 20-21 August 2017 as consecutive faults; their
    independence is not established. Why does the paper report 27 failures
    while the v2 workbook has 28 rows, including seven T09 rows without SCADA?
 7. **Rights and reproducibility:** Which original source file/version and

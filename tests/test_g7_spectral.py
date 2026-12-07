@@ -1,4 +1,4 @@
-"""Tests for G7 spectral module — Haar wavelet packet decomposition."""
+"""Tests for G7 spectral module: Haar wavelet packet decomposition."""
 
 from __future__ import annotations
 

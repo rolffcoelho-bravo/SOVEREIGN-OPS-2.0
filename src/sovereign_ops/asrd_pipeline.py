@@ -1,28 +1,28 @@
-"""G8 — Adaptive Spectral Regime Detection (ASRD) Pipeline.
+"""G8: Adaptive Spectral Regime Detection (ASRD) Pipeline.
 
 End-to-end orchestrator chaining the four pillars of ASRD into a
 single auditable evidence structure:
 
-**Pillar 1 — Spectral Tracking:**
+**Pillar 1: Spectral Tracking:**
     Sliding-window wavelet packet decomposition tracks the spectral
     divergence of a signal from its reference distribution via
     Jensen-Shannon divergence, with Silverman-adaptive bandwidth.
 
-**Pillar 2 — Change-Point Detection:**
+**Pillar 2: Change-Point Detection:**
     Page's CUSUM (Page, 1954) detects regime transitions in the
     spectral divergence series with provable ARL₀ guarantees.
 
-**Pillar 3 — Regime Classification:**
+**Pillar 3: Regime Classification:**
     Rényi α-spectrum signatures characterise each segment between
     change points; PAM clustering groups them into distinct regimes
     with transition matrix analysis.
 
-**Pillar 4 — Conformal Scoring:**
+**Pillar 4: Conformal Scoring:**
     Distribution-free conformal prediction calibrates per-regime
     quantile thresholds and scores new observations with regime-
     conditioned p-values.
 
-The pipeline returns an ``ASRDReport`` — a frozen, SHA-256 chained
+The pipeline returns an ``ASRDReport``: a frozen, SHA-256 chained
 contract embedding every intermediate artefact for full auditability
 and reproducibility.
 
@@ -37,7 +37,7 @@ Usage::
     )
     print(report.canonical_json())
 
-Configuration is via ``ASRDConfig`` — a frozen Pydantic model that
+Configuration is via ``ASRDConfig``: a frozen Pydantic model that
 captures every tuneable parameter for full provenance.
 """
 
@@ -78,12 +78,12 @@ class ASRDConfig(Contract):
 
     Every tuneable parameter is captured here so that any
     ``ASRDReport`` can be paired with the exact configuration
-    that produced it — essential for reproducibility.
+    that produced it: essential for reproducibility.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    # Pillar 1 — Spectral Tracking
+    # Pillar 1: Spectral Tracking
     window_size: int = Field(default=128, ge=4, description="Base window size in samples")
     step_size: int | None = Field(
         default=None,
@@ -97,14 +97,14 @@ class ASRDConfig(Contract):
         description="Number of initial windows for reference spectrum",
     )
 
-    # Pillar 2 — CUSUM Change-Point Detection
+    # Pillar 2: CUSUM Change-Point Detection
     cusum_k: float = Field(default=0.5, gt=0, description="CUSUM allowance parameter k")
     cusum_h: float = Field(default=4.0, gt=0, description="CUSUM decision threshold h")
 
-    # Pillar 3 — Regime Classification
+    # Pillar 3: Regime Classification
     max_regimes: int = Field(default=4, ge=2, le=16, description="Maximum regime count for PAM")
 
-    # Pillar 4 — Conformal Scoring
+    # Pillar 4: Conformal Scoring
     significance_level: float = Field(
         default=0.05,
         gt=0,
@@ -157,7 +157,7 @@ def run_asrd_pipeline(
         Pre-computed non-conformity scores for conformal
         calibration.  When ``None``, the spectral divergence
         series itself is used as the calibration set
-        (self-calibration mode — valid for exploration and
+        (self-calibration mode: valid for exploration and
         research but not for production deployment).
 
     Returns
@@ -236,7 +236,7 @@ def run_asrd_pipeline(
         n_points = segment.signature.n_points
         regime_assignments.extend([segment.regime_id] * n_points)
 
-    # Determine calibration scores — must align with regime_assignments
+    # Determine calibration scores: must align with regime_assignments
     n_assign = len(regime_assignments)
 
     if calibration_scores is not None:
@@ -244,7 +244,7 @@ def run_asrd_pipeline(
     else:
         # Self-calibration: use divergence series as the
         # calibration set (valid for research exploration,
-        # not for production — see docstring).
+        # not for production: see docstring).
         raw_cal = divergence_series
 
     # Align: pad or trim to match regime assignment vector length.
@@ -253,7 +253,7 @@ def run_asrd_pipeline(
         cal_scores = raw_cal[:n_assign]
     else:
         # Pad with the mean score for segments beyond the
-        # calibration set — conservative fill that avoids
+        # calibration set: conservative fill that avoids
         # artificial inflation of anomaly counts.
         pad_val = float(np.mean(raw_cal)) if len(raw_cal) > 0 else 0.0
         pad_len = n_assign - len(raw_cal)

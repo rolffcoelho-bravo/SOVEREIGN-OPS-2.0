@@ -1,6 +1,6 @@
-# Status audit — updated 2026-11-22
+# Status audit: updated 2026-11-22
 
-## Versioned source availability — 2026-11-22
+## Versioned source availability: 2026-11-22
 
 The publisher's version 1 description claims eight files and approximately
 417,000 SCADA rows, but its versioned public API root-level listing currently
@@ -28,11 +28,11 @@ shared measurement values are equal or that the release used the published
 notebook unchanged. The row-level comparison receipt remains outside Git.
 
 For the same 21 failure-log lookbacks and three failure-clock interpretations,
-F99 adds **1–53 unique slots** per scenario; every candidate gains at least
+F99 adds **1-53 unique slots** per scenario; every candidate gains at least
 one slot under every tested interpretation. The largest gain is 53/1,008
 (5.26 percentage points), with F95 684 versus F99 737 in that window.
-Across all 63 candidate-scenario pairs, the observed range is 159–867 F95
-slots versus 161–871 F99 slots. Two candidates' added-slot counts vary by
+Across all 63 candidate-scenario pairs, the observed range is 159-867 F95
+slots versus 161-871 F99 slots. Two candidates' added-slot counts vary by
 clock interpretation. An independent comparison of the new F95 counts with
 the earlier exposure receipt found **63/63 exact matches** for assumed
 instants, numerator counts and grid denominators. This tests arithmetic and
@@ -48,7 +48,7 @@ Europe/Berlin. The CLI reverified all 14 publisher files before analysis.
 
 Each window has 1,008 possible ten-minute slots. Across candidate rows and
 the stated assumptions, observed presence ranges from **159 to 867 slots**
-(15.8%–86.0%). **18 of 21** candidates have different counts between the
+(15.8%-86.0%). **18 of 21** candidates have different counts between the
 three clock interpretations, but their largest within-row range is only
 **12 slots** (1.19 percentage points). No candidate's event time fell inside
 an ambiguous autumn fold under the selected zones. These are descriptive
@@ -100,7 +100,7 @@ A spacecraft adapter follows once the exact ESA archives can be verified.
 | G1, ESA | Publisher ZIP directory preflight through confirmed HTTP ranges | Download and verify three complete archives, inspect member notices |
 | G2, EDP | Headers across 12 workbooks, pinned source schemas, failure counts, bounded typed reads from eight turbine workbooks, complete scans of four F95 workbooks | Resolve repeated observation keys, failure timing and filtering provenance, then profile the F99 sensitivity view |
 | G2, ESA | Three mission containers and their nested channel layout confirmed | Nested-channel reader, safely bounded expansion, label/event semantics and benchmark compatibility |
-| G3–G4 | Detector, evaluation and decision logic exercised by synthetic tests | Dataset-specific baseline and evidence-backed replay |
+| G3-G4 | Detector, evaluation and decision logic exercised by synthetic tests | Dataset-specific baseline and evidence-backed replay |
 | G5 | Disjoint chronological blocks and paired comparison code | Frozen split membership, clustered inference design, meaningful calibration and empirical results |
 | Later stages | Static project dashboard and research documentation | Data-backed operator view, durable audit, bounded retrieval, deployment and recovery evidence |
 
@@ -162,7 +162,7 @@ because their full rows differ. Model fitting now rejects repeated keys, and
 chronological splitting keeps each timestamp group within one partition.
 
 The 2026-11-21 duplicate diagnostic located all 42 repeated keys. Each group
-has two conflicting rows. Every group occurs at 02:00–02:50 on either
+has two conflicting rows. Every group occurs at 02:00-02:50 on either
 2016-10-30 or 2017-10-29, the two European autumn clock-change dates.
 T01/T07/T11 have six groups in each year; T06 has six in 2017 only. This is
 strong evidence for a clock-handling problem, but does not identify the original
@@ -310,7 +310,7 @@ comparison.
 Baseline and confirmatory scores remain unmeasured. Detailed local audit and
 receipt instructions are in [Reproducing Sovereign Ops](../REPRODUCING.md).
 
-## Research-value priorities — 2026-11-21
+## Research-value priorities: 2026-11-21
 
 These are proposed directions, not established novelty or measured benefits.
 

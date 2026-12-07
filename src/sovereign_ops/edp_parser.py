@@ -1,4 +1,4 @@
-"""G2 EDP Wind Turbine SCADA v2 adapter — structural audit and telemetry parsing.
+"""G2 EDP Wind Turbine SCADA v2 adapter: structural audit and telemetry parsing.
 
 Reads Excel workbooks (.xlsx) for each turbine, validates them against the
 declared EDP schemas, and emits ``TelemetryPoint`` contracts.
@@ -11,7 +11,7 @@ The EDP dataset comprises:
   and remarks.
 - **Supporting workbooks**: Meteorological mast data and turbine event logs.
 
-Like the ESA parser, this module never downloads data — it operates on files
+Like the ESA parser, this module never downloads data: it operates on files
 already acquired by the G1 pipeline and verified via ``AcquisitionManifest``.
 """
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SOVEREIGN OPS 2.0 — Full Empirical Demonstration (G5→G7→G8→G9).
+"""SOVEREIGN OPS 2.0: Full Empirical Demonstration (G5→G7→G8→G9).
 
 Exercises the complete DARP pipeline on realistic synthetic telemetry,
 producing verifiable JSON evidence artefacts with cryptographic
@@ -10,23 +10,23 @@ Gates exercised
   G5  5-layer statistical comparison (Wilcoxon, Holm-Bonferroni,
       Cliff's δ, BCa bootstrap, Kendall's W)
   G6  Instrumented observability (PipelineLogger, ObservabilityReport)
-  G7  SEES — Spectral-Entropic Evidence Synthesis
+  G7  SEES: Spectral-Entropic Evidence Synthesis
         Pillar 1: Airy Wavelet CWT (GMW β=3,γ=3) + Haar WPT
         Pillar 2: Rényi entropy α-spectrum & divergence
         Pillar 3: Conformal prediction (split-conformal)
         Pillar 4: Dempster-Shafer evidence fusion
-  G8  ASRD — Adaptive Spectral Regime Detection
+  G8  ASRD: Adaptive Spectral Regime Detection
         Pillar 1: Sliding-window spectral tracking (Airy)
         Pillar 2: CUSUM change-point detection
         Pillar 3: PAM-clustering regime classification
         Pillar 4: Regime-conditioned conformal scoring
-  G9  CDTV — Cross-Domain Transfer Validation (5-pillar)
+  G9  CDTV: Cross-Domain Transfer Validation (5-pillar)
 
 Usage:
     uv run --locked python scripts/run_empirical_demo.py
 
 Output:
-    evidence/empirical_demo/*.json  — sealed evidence artefacts
+    evidence/empirical_demo/*.json : sealed evidence artefacts
 """
 
 from __future__ import annotations
@@ -187,11 +187,11 @@ def run_domain_pipeline(  # noqa: PLR0915
     test_sha = hashlib.sha256(test_signal.tobytes()).hexdigest()
 
     # ═══════════════════════════════════════════════════════════
-    # G7 SEES — Spectral-Entropic Evidence Synthesis
+    # G7 SEES: Spectral-Entropic Evidence Synthesis
     # ═══════════════════════════════════════════════════════════
 
     # ── Pillar 1a: Airy Wavelet CWT (GMW β=3,γ=3) ──
-    step("G7 Pillar 1a — Airy Wavelet Scalogram (β=3, γ=3)")
+    step("G7 Pillar 1a: Airy Wavelet Scalogram (β=3, γ=3)")
     t0 = time.perf_counter()
     ref_airy = build_airy_spectrum(
         ref_signal,
@@ -221,7 +221,7 @@ def run_domain_pipeline(  # noqa: PLR0915
     save_artefact(out_dir, f"{domain_label}_airy_divergence", airy_div)
 
     # ── Pillar 1b: Haar WPT (legacy comparison) ──
-    step("G7 Pillar 1b — Haar Wavelet Packet Spectrum (legacy)")
+    step("G7 Pillar 1b: Haar Wavelet Packet Spectrum (legacy)")
     ref_haar = build_energy_spectrum(
         ref_signal,
         dataset_id=dataset_id,
@@ -240,7 +240,7 @@ def run_domain_pipeline(  # noqa: PLR0915
     )
 
     # ── Pillar 2: Rényi Entropy ──
-    step("G7 Pillar 2 — Rényi Entropy α-Spectrum")
+    step("G7 Pillar 2: Rényi Entropy α-Spectrum")
     ref_entropy_spec = build_alpha_spectrum(
         ref_signal,
         dataset_id=dataset_id,
@@ -263,7 +263,7 @@ def run_domain_pipeline(  # noqa: PLR0915
     save_artefact(out_dir, f"{domain_label}_entropy_divergence", entropy_div)
 
     # ── Pillar 3: Conformal Prediction ──
-    step("G7 Pillar 3 — Split Conformal Prediction")
+    step("G7 Pillar 3: Split Conformal Prediction")
     # Anomaly scores: absolute deviation from mean (simple detector)
     ref_scores = np.abs(ref_signal - np.mean(ref_signal))
     test_scores = np.abs(test_signal - np.mean(test_signal))
@@ -291,7 +291,7 @@ def run_domain_pipeline(  # noqa: PLR0915
     save_artefact(out_dir, f"{domain_label}_conformal_prediction", pred_set)
 
     # ── Pillar 4 / SEES Synthesis: Dempster-Shafer Fusion ──
-    step("G7 Pillar 4 — SEES Synthesis (Dempster-Shafer)")
+    step("G7 Pillar 4: SEES Synthesis (Dempster-Shafer)")
     sees = sees_synthesise(
         dataset_id=dataset_id,
         model_id="abs_deviation",
@@ -308,12 +308,12 @@ def run_domain_pipeline(  # noqa: PLR0915
     sees_digest = save_artefact(out_dir, f"{domain_label}_sees_report", sees)
 
     # ═══════════════════════════════════════════════════════════
-    # G8 ASRD — Adaptive Spectral Regime Detection
+    # G8 ASRD: Adaptive Spectral Regime Detection
     # ═══════════════════════════════════════════════════════════
     t_asrd_start = time.perf_counter()
 
     # ── Pillar 1: Spectral Tracking (Airy) ──
-    step("G8 Pillar 1 — Airy Spectral Divergence Tracking")
+    step("G8 Pillar 1: Airy Spectral Divergence Tracking")
     tracking = track_spectral_divergence_airy(
         signal,
         dataset_id=dataset_id,
@@ -330,7 +330,7 @@ def run_domain_pipeline(  # noqa: PLR0915
     save_artefact(out_dir, f"{domain_label}_spectral_tracking", tracking)
 
     # ── Pillar 2: CUSUM Change-Point Detection ──
-    step("G8 Pillar 2 — CUSUM Change-Point Detection")
+    step("G8 Pillar 2: CUSUM Change-Point Detection")
     cp_series = build_change_point_series(divs, dataset_id=dataset_id)
     print(
         f"    {cp_series.n_detected} change points detected "
@@ -344,7 +344,7 @@ def run_domain_pipeline(  # noqa: PLR0915
     save_artefact(out_dir, f"{domain_label}_change_points", cp_series)
 
     # ── Pillar 3: Regime Classification (PAM) ──
-    step("G8 Pillar 3 — Regime Classification (PAM Clustering)")
+    step("G8 Pillar 3: Regime Classification (PAM Clustering)")
     cp_locations = [cp.location for cp in cp_series.change_points]
     regimes = classify_regimes(
         signal,
@@ -366,7 +366,7 @@ def run_domain_pipeline(  # noqa: PLR0915
     save_artefact(out_dir, f"{domain_label}_regime_classification", regimes)
 
     # ── Pillar 4: Regime-Conditioned Conformal ──
-    step("G8 Pillar 4 — Regime-Conditioned Conformal Scoring")
+    step("G8 Pillar 4: Regime-Conditioned Conformal Scoring")
     # Build per-window anomaly scores
     window_scores = np.abs(divs - np.mean(divs))
     # Build regime assignment per divergence window
@@ -418,7 +418,7 @@ def run_domain_pipeline(  # noqa: PLR0915
     )
 
     # ── Full ASRD Report ──
-    step("G8 — Synthesising ASRD Report")
+    step("G8: Synthesising ASRD Report")
     t_asrd = time.perf_counter() - t_asrd_start
     asrd = synthesise_asrd_report(
         dataset_id=dataset_id,
@@ -485,7 +485,7 @@ def main() -> None:  # noqa: PLR0915
     """Run the full SOVEREIGN OPS 2.0 empirical demonstration."""
     t_global = time.perf_counter()
 
-    banner("SOVEREIGN OPS 2.0 — Full Empirical Demonstration")
+    banner("SOVEREIGN OPS 2.0: Full Empirical Demonstration")
     print("  Domain-Aware Reliability Protocol (DARP)")
     print("  Contract-First · Abstention-Aware · Cryptographic Provenance")
     print(f"  Python {sys.version.split()[0]} · NumPy {np.__version__}")
@@ -536,9 +536,9 @@ def main() -> None:  # noqa: PLR0915
     )
 
     # ══════════════════════════════════════════════════════════
-    # G9 — Cross-Domain Transfer Validation (CDTV)
+    # G9: Cross-Domain Transfer Validation (CDTV)
     # ══════════════════════════════════════════════════════════
-    banner("G9 — Cross-Domain Transfer Validation (CDTV)")
+    banner("G9: Cross-Domain Transfer Validation (CDTV)")
     step("Building domain pipeline profiles")
 
     esa_profile = build_domain_profile(
@@ -593,22 +593,22 @@ def main() -> None:  # noqa: PLR0915
     reg = cdtv.regime_transfer
     bnd = cdtv.decision_boundary
     chn = cdtv.chain_completeness
-    print(f"    Pillar 1 — Structural Isomorphism: {'✓' if iso.is_isomorphic else '✗'}")
+    print(f"    Pillar 1: Structural Isomorphism: {'✓' if iso.is_isomorphic else '✗'}")
     print(
         f"      Chi² = {iso.chi_squared_statistic:.4f}, "
         f"p = {iso.p_value:.4f}, "
         f"Cramér's V = {iso.cramers_v:.4f}"
     )
-    print(f"    Pillar 2 — Pipeline Fidelity: {'✓' if fid.overall_fidelity else '✗'}")
+    print(f"    Pillar 2: Pipeline Fidelity: {'✓' if fid.overall_fidelity else '✗'}")
     print(
         f"      Mann-Whitney U = {fid.spectral_divergence_u_statistic:.1f}, "
         f"p = {fid.spectral_divergence_p_value:.4f}"
     )
-    print(f"    Pillar 3 — Regime Transfer: {'✓' if reg.overall_coherence else '✗'}")
+    print(f"    Pillar 3: Regime Transfer: {'✓' if reg.overall_coherence else '✗'}")
     print(f"      Stability diff = {reg.stability_difference:.4f}")
-    print(f"    Pillar 4 — Decision Boundaries: {'✓' if bnd.thresholds_converged else '✗'}")
+    print(f"    Pillar 4: Decision Boundaries: {'✓' if bnd.thresholds_converged else '✗'}")
     print(f"      Relative threshold diff = {bnd.relative_difference:.4f}")
-    print(f"    Pillar 5 — Provenance Chain: {'✓' if chn.both_complete else '✗'}")
+    print(f"    Pillar 5: Provenance Chain: {'✓' if chn.both_complete else '✗'}")
     print(
         f"      ESA complete: {chn.domain_a_chain_complete}, "
         f"EDP complete: {chn.domain_b_chain_complete}"
@@ -624,7 +624,7 @@ def main() -> None:  # noqa: PLR0915
     banner("Empirical Demonstration Complete")
     print()
     print("  ┌────────────────────────────────────────────────────┐")
-    print("  │  SOVEREIGN OPS 2.0 — Pipeline Execution Summary    │")
+    print("  │  SOVEREIGN OPS 2.0: Pipeline Execution Summary    │")
     print("  ├────────────────────────────────────────────────────┤")
     print(f"  │  Elapsed time:        {elapsed:>8.2f}s                   │")
     print("  │  Domains processed:   2 (ESA-AD-v2, EDP-SCADA-v2) │")

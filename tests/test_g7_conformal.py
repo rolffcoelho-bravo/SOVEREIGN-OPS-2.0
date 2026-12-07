@@ -1,4 +1,4 @@
-"""Tests for G7 conformal module — distribution-free conformal prediction."""
+"""Tests for G7 conformal module: distribution-free conformal prediction."""
 
 from __future__ import annotations
 

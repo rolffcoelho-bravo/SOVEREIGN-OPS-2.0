@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SOVEREIGN OPS 2.0 — Cross-Sector Transfer Validation (4 Domains).
+"""SOVEREIGN OPS 2.0: Cross-Sector Transfer Validation (4 Domains).
 
 Exercises CDTV across all pairwise combinations of four operational
 domains (aerospace, energy, financial, defense/cyber), proving that
@@ -8,10 +8,10 @@ sectors.
 
 Domains
 -------
-  1. ESA-AD-v2     — Aerospace satellite telemetry
-  2. EDP-SCADA-v2  — Energy wind-turbine SCADA
-  3. FRED-MARKET-v1 — Financial market time-series
-  4. CICIDS-2017    — Defense/cybersecurity network flows
+  1. ESA-AD-v2    : Aerospace satellite telemetry
+  2. EDP-SCADA-v2 : Energy wind-turbine SCADA
+  3. FRED-MARKET-v1: Financial market time-series
+  4. CICIDS-2017   : Defense/cybersecurity network flows
 
 Pairwise CDTV tests (C(4,2) = 6)
 ---------------------------------
@@ -23,17 +23,17 @@ Pairwise CDTV tests (C(4,2) = 6)
   FRED ↔ CICIDS (financial ↔ defense)
 
 Each test runs the 5-pillar CDTV pipeline:
-  Pillar 1 — Structural Isomorphism  (Chi² + Cramér's V)
-  Pillar 2 — Pipeline Fidelity       (Mann-Whitney U)
-  Pillar 3 — Regime Transfer Coherence (stability diff)
-  Pillar 4 — Decision Boundary Stability (threshold diff)
-  Pillar 5 — Provenance Chain Completeness
+  Pillar 1: Structural Isomorphism  (Chi² + Cramér's V)
+  Pillar 2: Pipeline Fidelity       (Mann-Whitney U)
+  Pillar 3: Regime Transfer Coherence (stability diff)
+  Pillar 4: Decision Boundary Stability (threshold diff)
+  Pillar 5: Provenance Chain Completeness
 
 Usage:
     uv run --locked python scripts/run_cross_sector_validation.py
 
 Output:
-    evidence/cross_sector/*.json — sealed CDTV reports per pair
+    evidence/cross_sector/*.json: sealed CDTV reports per pair
 """
 
 from __future__ import annotations
@@ -254,7 +254,7 @@ def run_domain_pipeline(
     test_sha = hashlib.sha256(test_signal.tobytes()).hexdigest()
 
     # ── G7 Pillar 1: Airy Wavelet CWT ──
-    step("G7 — Airy Wavelet Scalogram (GMW β=3, γ=3)")
+    step("G7: Airy Wavelet Scalogram (GMW β=3, γ=3)")
     ref_airy = build_airy_spectrum(
         ref_signal,
         dataset_id=dataset_id,
@@ -284,7 +284,7 @@ def run_domain_pipeline(
     print(f"    Haar JSD: {haar_div.js_divergence:.6f} → Airy {ratio:.1f}× more discriminative")
 
     # ── G7 Pillar 2: Rényi Entropy ──
-    step("G7 — Rényi Entropy α-Spectrum")
+    step("G7: Rényi Entropy α-Spectrum")
     entropy_div = entropy_divergence_profile(
         ref_signal,
         test_signal,
@@ -293,7 +293,7 @@ def run_domain_pipeline(
     print(f"    Mean divergence: {entropy_div.mean_divergence:.6f}")
 
     # ── G7 Pillar 3: Conformal Prediction ──
-    step("G7 — Split Conformal Prediction")
+    step("G7: Split Conformal Prediction")
     ref_scores = np.abs(ref_signal - np.mean(ref_signal))
     test_scores = np.abs(test_signal - np.mean(test_signal))
     cal = calibrate_conformal(
@@ -309,7 +309,7 @@ def run_domain_pipeline(
     )
 
     # ── G7 Pillar 4: SEES Synthesis ──
-    step("G7 — SEES Synthesis (Dempster-Shafer)")
+    step("G7: SEES Synthesis (Dempster-Shafer)")
     sees = sees_synthesise(
         dataset_id=dataset_id,
         model_id="abs_deviation",
@@ -327,7 +327,7 @@ def run_domain_pipeline(
     t_asrd_start = time.perf_counter()
 
     # Pillar 1: Spectral Tracking
-    step("G8 — Airy Spectral Tracking")
+    step("G8: Airy Spectral Tracking")
     tracking = track_spectral_divergence_airy(
         signal,
         dataset_id=dataset_id,
@@ -341,12 +341,12 @@ def run_domain_pipeline(
     print(f"    {tracking.n_windows} windows, mean JSD: {tracking.mean_divergence:.4f}")
 
     # Pillar 2: CUSUM Change-Points
-    step("G8 — CUSUM Change-Point Detection")
+    step("G8: CUSUM Change-Point Detection")
     cp_series = build_change_point_series(divs, dataset_id=dataset_id)
     print(f"    {cp_series.n_detected} change points detected")
 
     # Pillar 3: Regime Classification (PAM)
-    step("G8 — Regime Classification (PAM)")
+    step("G8: Regime Classification (PAM)")
     cp_locs = [cp.location for cp in cp_series.change_points]
     regimes = classify_regimes(
         signal,
@@ -357,7 +357,7 @@ def run_domain_pipeline(
     print(f"    {regimes.n_regimes} regimes, silhouette: {regimes.silhouette_score:.4f}")
 
     # Pillar 4: Regime-Conditioned Conformal
-    step("G8 — Regime-Conditioned Conformal Scoring")
+    step("G8: Regime-Conditioned Conformal Scoring")
     window_scores = np.abs(divs - np.mean(divs))
     regime_assignments: list[int] = []
     for w_idx in range(len(divs)):
@@ -576,7 +576,7 @@ def run_pairwise_cdtv(
 def _print_pillar(num: str, name: str, passed: bool) -> None:
     """Print a single pillar result line."""
     icon = "✓" if passed else "✗"
-    print(f"    Pillar {num} — {name}: {icon}")
+    print(f"    Pillar {num}: {name}: {icon}")
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -588,7 +588,7 @@ def main() -> None:  # noqa: PLR0915
     """Run the full 4-domain cross-sector CDTV validation."""
     t_global = time.perf_counter()
 
-    banner("SOVEREIGN OPS 2.0 — Cross-Sector Transfer Validation")
+    banner("SOVEREIGN OPS 2.0: Cross-Sector Transfer Validation")
     print("  Domain-Aware Reliability Protocol (DARP)")
     print("  4 Domains × 6 Pairwise CDTV Tests")
     print(f"  Python {sys.version.split()[0]} · NumPy {np.__version__}")
@@ -614,7 +614,7 @@ def main() -> None:  # noqa: PLR0915
     # ══════════════════════════════════════════════════════════
     # Phase 1: Run all 4 domain pipelines
     # ══════════════════════════════════════════════════════════
-    banner("Phase 1 — Domain Pipeline Execution (4 Sectors)")
+    banner("Phase 1: Domain Pipeline Execution (4 Sectors)")
 
     domain_results: dict[str, dict[str, Any]] = {}
     for dataset_id, label, seed, sector in DOMAINS:
@@ -630,7 +630,7 @@ def main() -> None:  # noqa: PLR0915
     # ══════════════════════════════════════════════════════════
     # Phase 2: Pairwise CDTV (6 combinations)
     # ══════════════════════════════════════════════════════════
-    banner("Phase 2 — Pairwise Cross-Domain Transfer Validation")
+    banner("Phase 2: Pairwise Cross-Domain Transfer Validation")
     print("  Testing all C(4,2) = 6 domain pairs")
 
     labels = [d[1] for d in DOMAINS]
@@ -652,7 +652,7 @@ def main() -> None:  # noqa: PLR0915
     banner("Cross-Sector Validation Complete")
     print()
     print("  ┌─────────────────────────────────────────────────────────┐")
-    print("  │  SOVEREIGN OPS 2.0 — Cross-Sector CDTV Summary         │")
+    print("  │  SOVEREIGN OPS 2.0: Cross-Sector CDTV Summary         │")
     print("  ├─────────────────────────────────────────────────────────┤")
     print(f"  │  Elapsed time:        {elapsed:>8.2f}s                      │")
     print(f"  │  Domains processed:   {str(len(DOMAINS)):<36s}│")

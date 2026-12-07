@@ -1,4 +1,4 @@
-# Architecture — SOVEREIGN-OPS
+# Architecture: SOVEREIGN-OPS
 
 > Domain-Aware Reliability Protocol (DARP) for mission-critical telemetry
 
@@ -8,9 +8,9 @@
 |---|---|
 | **Contract-first** | All data flows through immutable Pydantic models (`extra="forbid"`, `frozen=True`) |
 | **Domain isolation** | Cross-domain evidence is a type error, not a policy choice |
-| **Explicit abstention** | Five-outcome taxonomy — the system says "I don't know" with structured reasons |
+| **Explicit abstention** | Five-outcome taxonomy: the system says "I don't know" with structured reasons |
 | **Cryptographic provenance** | SHA-256 chains from source bytes through every decision |
-| **Historical replay only** | No live telemetry connections — research operates on archived data |
+| **Historical replay only** | No live telemetry connections: research operates on archived data |
 
 ## System Layers
 
@@ -41,7 +41,7 @@
 ├─────────────────────────────────────────────────────┤
 │              Data Registry (registry.json)           │
 │  Pinned DOIs, checksums, license references         │
-│  Frozen at registration — changes break provenance  │
+│  Frozen at registration: changes break provenance  │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -70,11 +70,11 @@ The five-outcome `DecisionEnvelope` is DARP's core contribution:
 ## Domain Isolation
 
 Evidence records carry a `dataset_id` that must match the `DecisionEnvelope` they appear in.
-This is enforced at the type level — a `model_validator` rejects any evidence where
+This is enforced at the type level: a `model_validator` rejects any evidence where
 `evidence.dataset_id != envelope.dataset_id`.  This means:
 
 - **No accidental cross-contamination** between spacecraft and wind turbine models
-- **New domains are opt-in** — adding a domain requires a new `DatasetId` literal
+- **New domains are opt-in**: adding a domain requires a new `DatasetId` literal
 - **The constraint is structural**, not a runtime policy flag that can be toggled
 
 ## Provenance Chain

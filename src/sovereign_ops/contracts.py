@@ -2,7 +2,7 @@
 
 Every contract uses ``extra="forbid"`` and ``frozen=True`` so that:
   - Unexpected fields are structural errors, not silent data loss.
-  - Once constructed, a contract cannot be mutated — provenance chains
+  - Once constructed, a contract cannot be mutated: provenance chains
     remain verifiable from creation through final decision.
 
 No contract in this module encodes domain-specific parsing, model logic,
@@ -57,7 +57,7 @@ Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=
 """Non-empty, whitespace-stripped string used for all human-readable identifiers."""
 
 SHA256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
-"""Lowercase hex-encoded SHA-256 digest — 64 characters exactly."""
+"""Lowercase hex-encoded SHA-256 digest: 64 characters exactly."""
 
 Fraction = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 """A real number in [0, 1], used for proportions like missing-data fractions."""
@@ -153,7 +153,7 @@ class AcquiredFile(Contract):
 class AcquisitionManifest(Contract):
     """G1 receipt: everything needed to prove which bytes were acquired and from where.
 
-    ``rights_review_reference`` must point to the license review record —
+    ``rights_review_reference`` must point to the license review record :
     this is *not* an assertion that rights have been approved.
     """
 
@@ -189,7 +189,7 @@ class AcquisitionManifest(Contract):
 class TelemetryPoint(Contract):
     """A single observed measurement, pinned to its source file by SHA-256.
 
-    ``value`` may be ``None`` for explicitly missing readings — a valid
+    ``value`` may be ``None`` for explicitly missing readings: a valid
     observation that the signal was not available at that instant.
     """
 
@@ -205,7 +205,7 @@ class TelemetryPoint(Contract):
 class DataQualityReport(Contract):
     """Measured data-quality statistics over a time window.
 
-    Cannot be constructed from zero rows — an empty input is a data
+    Cannot be constructed from zero rows: an empty input is a data
     pipeline error, not a measured quality observation.
     """
 
@@ -227,7 +227,7 @@ class DataQualityReport(Contract):
 
 
 # ---------------------------------------------------------------------------
-# G3 — Baseline models & evaluation
+# G3: Baseline models & evaluation
 # ---------------------------------------------------------------------------
 
 
@@ -366,7 +366,7 @@ class ModelEvidence(Contract):
 class AbstentionReason(StrEnum):
     """Explicit reasons for declining to issue an actionable decision.
 
-    Every abstention must cite at least one reason — the protocol does not
+    Every abstention must cite at least one reason: the protocol does not
     allow silent refusal.
     """
 
@@ -422,7 +422,7 @@ class DecisionEnvelope(Contract):
 class CaseRecord(Contract):
     """Persisted decision record for audit trail.
 
-    Status begins at ``DRAFT`` — no contract may skip directly to a
+    Status begins at ``DRAFT``: no contract may skip directly to a
     terminal state.  Future gates will add transition validation.
     """
 

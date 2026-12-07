@@ -1,4 +1,4 @@
-"""DARP Decision Engine — maps detector evidence to the five-outcome taxonomy.
+"""DARP Decision Engine: maps detector evidence to the five-outcome taxonomy.
 
 The decision engine is the protocol's core: it takes one or more
 ``ModelEvidence`` records from a single domain and produces a
@@ -6,15 +6,15 @@ The decision engine is the protocol's core: it takes one or more
 
 **Decision rules** (in priority order):
 
-1. **BLOCK_DATA_INTEGRITY** — data quality below threshold or evidence
+1. **BLOCK_DATA_INTEGRITY**: data quality below threshold or evidence
    chain integrity check fails.
-2. **DEGRADED_SERVICE** — required detector components missing or
+2. **DEGRADED_SERVICE**: required detector components missing or
    evaluation metrics below minimum thresholds.
-3. **ABSTAIN_INSUFFICIENT_EVIDENCE** — not enough decisive evidence
+3. **ABSTAIN_INSUFFICIENT_EVIDENCE**: not enough decisive evidence
    (high abstention rate or no confident signals).
-4. **SUPPORTED_ALERT** — high-confidence anomaly detection with
+4. **SUPPORTED_ALERT**: high-confidence anomaly detection with
    corroborating evidence.
-5. **INVESTIGATE** — anomaly signals present but confidence below
+5. **INVESTIGATE**: anomaly signals present but confidence below
    the alert threshold.
 
 **Domain isolation** is enforced structurally: the engine refuses
@@ -272,7 +272,7 @@ def make_case(
 def _compute_confidence(evaluation: EvaluationResult) -> Fraction | None:
     """Derive a confidence score from evaluation metrics.
 
-    Uses ``coverage × f1`` as the confidence proxy — a detector that
+    Uses ``coverage × f1`` as the confidence proxy: a detector that
     abstains on many cases or scores poorly gets a lower confidence
     regardless of which metric is weak.
 

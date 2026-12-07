@@ -1,13 +1,13 @@
-"""SOVEREIGN-OPS API — research-mode endpoints for liveness, readiness, and provenance.
+"""SOVEREIGN-OPS API: research-mode endpoints for liveness, readiness, and provenance.
 
 Liveness: the process is running.
 Readiness: the data registry is loaded and structurally valid.
 Provenance: immutable metadata about registered datasets and gate status.
 Quality: G2 schema definitions and conformance metadata.
-Pipeline: G4 DARP Core — pipeline configuration and decision protocol metadata.
+Pipeline: G4 DARP Core: pipeline configuration and decision protocol metadata.
 Comparison: G5 exploratory statistical comparison metadata.
 
-No data ingestion, inference, or live infrastructure connection exists at G0–G5.
+No data ingestion, inference, or live infrastructure connection exists at G0-G5.
 """
 
 from __future__ import annotations
@@ -257,7 +257,7 @@ class ComparisonProtocolResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Schema registry — G2 schema definitions
+# Schema registry: G2 schema definitions
 # ---------------------------------------------------------------------------
 
 _SCHEMA_REGISTRY: dict[str, tuple[DatasetSchema, ...]] = {
@@ -272,7 +272,7 @@ _SCHEMA_REGISTRY: dict[str, tuple[DatasetSchema, ...]] = {
 
 
 # ---------------------------------------------------------------------------
-# Detector info registry — G3
+# Detector info registry: G3
 # ---------------------------------------------------------------------------
 
 _DETECTOR_INFO: dict[str, DetectorInfo] = {
@@ -412,7 +412,7 @@ def create_app() -> FastAPI:
         version=__version__,
         description=(
             "Domain-Aware Reliability Protocol (DARP) research API. "
-            "Historical replay only — no live telemetry connections."
+            "Historical replay only: no live telemetry connections."
         ),
         docs_url="/docs",
         redoc_url=None,
@@ -508,7 +508,7 @@ def create_app() -> FastAPI:
         """G2 schema definitions for all registered domains.
 
         Each schema defines expected columns, types, ranges, and nullable
-        constraints. The SHA-256 digest pins the schema version — any
+        constraints. The SHA-256 digest pins the schema version: any
         structural change produces a different digest.
         """
         infos: list[SchemaInfo] = []
@@ -649,7 +649,7 @@ def create_app() -> FastAPI:
                     priority=3,
                     actionable=False,
                     description=(
-                        "Not enough decisive evidence — high abstention rate "
+                        "Not enough decisive evidence: high abstention rate "
                         "or no confident signals."
                     ),
                 ),

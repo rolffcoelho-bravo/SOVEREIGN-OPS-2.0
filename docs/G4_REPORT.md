@@ -1,9 +1,9 @@
-# G4 — DARP Core Report
+# G4: DARP Core Report
 
 > **Evidence scope:** This gate report records an engineering milestone verified with synthetic fixtures. It does not certify acquisition, structural audit, or empirical results on the publisher datasets. See [Status Audit](STATUS_AUDIT.md) for current evidence status.
 
 
-**Gate:** G4 — Cross-domain decision protocol with shared abstention vocabulary  
+**Gate:** G4: Cross-domain decision protocol with shared abstention vocabulary  
 **Status:** COMPLETE  
 **Date:** 2024-12  
 
@@ -12,12 +12,12 @@
 ## Objective
 
 Implement the **Domain-Aware Reliability Protocol (DARP)** core: a pipeline
-orchestrator that ties together all G0–G3 components into a single-domain
+orchestrator that ties together all G0-G3 components into a single-domain
 analysis spine, and a decision engine that maps pipeline results to the
 five-outcome decision taxonomy.
 
 This gate bridges the gap between individual detectors (G3) and actionable
-operational decisions — the protocol's raison d'être.
+operational decisions: the protocol's raison d'être.
 
 ## Architecture
 
@@ -110,14 +110,14 @@ metric naturally penalises both failure modes.
 ### Test Breakdown
 
 **Pipeline tests (10):**
-- `full_pipeline_produces_result` — end-to-end with synthetic data
-- `provenance_chain_hashes` — SHA-256 chain integrity verification
-- `isolation_forest_pipeline` — alternative detector family
-- `evaluation_metrics_coherent` — metric consistency checks
-- `mismatched_lengths_rejected` — points/labels length validation
-- `empty_points_rejected` — empty input validation
-- `domain_mismatch_manifest_rejected` — manifest/config domain mismatch
-- `domain_mismatch_points_rejected` — point/config domain mismatch
+- `full_pipeline_produces_result`: end-to-end with synthetic data
+- `provenance_chain_hashes`: SHA-256 chain integrity verification
+- `isolation_forest_pipeline`: alternative detector family
+- `evaluation_metrics_coherent`: metric consistency checks
+- `mismatched_lengths_rejected`: points/labels length validation
+- `empty_points_rejected`: empty input validation
+- `domain_mismatch_manifest_rejected`: manifest/config domain mismatch
+- `domain_mismatch_points_rejected`: point/config domain mismatch
 - Immutability: attribute mutation blocked, new attribute blocked
 
 **Decision engine tests (18):**
@@ -137,10 +137,10 @@ metric naturally penalises both failure modes.
 |---|---|---|---|
 | Tests | 169 | 199 | +30 |
 | Source modules | 14 | 16 | +2 |
-| Contract types | 26 | 26 | — |
+| Contract types | 26 | 26 |: |
 | API endpoints | 9 | 11 | +2 |
-| mypy --strict | ✓ | ✓ | — |
-| ruff clean | ✓ | ✓ | — |
+| mypy --strict | ✓ | ✓ |: |
+| ruff clean | ✓ | ✓ |: |
 
 ## Cross-Domain Isolation Guarantee
 
@@ -150,7 +150,7 @@ The DARP Core enforces domain isolation at every layer:
    all points share the same `dataset_id`.
 2. **Decision level:** `DecisionEnvelope` contract enforces that all evidence
    citations share the envelope's `dataset_id`.
-3. **Type level:** `DatasetId = Literal["ESA-AD-v2", "EDP-SCADA-v2"]` —
+3. **Type level:** `DatasetId = Literal["ESA-AD-v2", "EDP-SCADA-v2"]` : 
    adding a domain requires a code change, not a configuration update.
 
 No ESA model output can ever enter an EDP decision envelope, and vice versa.
@@ -169,4 +169,4 @@ No ESA model output can ever enter an EDP decision envelope, and vice versa.
 - [x] Dashboard updated with G4 metrics
 - [x] Smoke HTTP tests updated with G4 endpoints
 
-**G4 is COMPLETE.  Next: G5 — Confirmatory Evaluation.**
+**G4 is COMPLETE.  Next: G5: Confirmatory Evaluation.**

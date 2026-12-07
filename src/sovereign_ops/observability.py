@@ -1,19 +1,19 @@
-"""G6 Observability — structured logging and metrics for DARP pipelines.
+"""G6 Observability: structured logging and metrics for DARP pipelines.
 
 This module provides:
 
-1. **Structured Logging** — JSON-formatted log events with correlation IDs,
+1. **Structured Logging**: JSON-formatted log events with correlation IDs,
    domain tags, severity levels, and SHA-256 event fingerprints.
-2. **Metrics Collection** — event-sourced metrics tracking pipeline runs,
+2. **Metrics Collection**: event-sourced metrics tracking pipeline runs,
    decision outcomes, latency budgets, and data-quality scores.
-3. **Audit Trail** — immutable event records with cryptographic provenance
+3. **Audit Trail**: immutable event records with cryptographic provenance
    for post-hoc analysis and regulatory compliance.
 
 Design Principles:
 - Every log event is an immutable Pydantic model (extra="forbid", frozen=True)
 - All events carry a SHA-256 fingerprint for tamper detection
-- Domain isolation is enforced — events are tagged by DatasetId
-- No external telemetry connections — historical replay only
+- Domain isolation is enforced: events are tagged by DatasetId
+- No external telemetry connections: historical replay only
 
 Usage:
     logger = PipelineLogger(domain="ESA-AD-v2", run_id="run-001")
@@ -64,7 +64,7 @@ class Severity(StrEnum):
 
 
 # ---------------------------------------------------------------------------
-# Log Event — immutable, fingerprinted
+# Log Event: immutable, fingerprinted
 # ---------------------------------------------------------------------------
 
 
@@ -130,7 +130,7 @@ class LogEvent(BaseModel, frozen=True, extra="forbid"):
 
 
 # ---------------------------------------------------------------------------
-# Metric Record — immutable, typed
+# Metric Record: immutable, typed
 # ---------------------------------------------------------------------------
 
 
@@ -205,7 +205,7 @@ class StageTiming(BaseModel, frozen=True, extra="forbid"):
 
 
 # ---------------------------------------------------------------------------
-# Observability Report — the final immutable record
+# Observability Report: the final immutable record
 # ---------------------------------------------------------------------------
 
 
@@ -247,7 +247,7 @@ class ObservabilityReport(BaseModel, frozen=True, extra="forbid"):
 
 
 # ---------------------------------------------------------------------------
-# Pipeline Logger — the main interface
+# Pipeline Logger: the main interface
 # ---------------------------------------------------------------------------
 
 

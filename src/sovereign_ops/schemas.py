@@ -4,7 +4,7 @@ Each domain declares its expected column layout, types, and value
 constraints.  Parsers validate raw data against these schemas and
 produce typed conformance reports.
 
-Schema definitions are immutable contracts — changing a schema is a
+Schema definitions are immutable contracts: changing a schema is a
 registry-level event that invalidates all downstream provenance.
 """
 
@@ -38,7 +38,7 @@ __all__ = [
 
 
 class ColumnDtype(StrEnum):
-    """Portable data types — independent of any dataframe library."""
+    """Portable data types: independent of any dataframe library."""
 
     DATETIME = "datetime"
     FLOAT64 = "float64"
@@ -119,7 +119,7 @@ class SchemaConformanceReport(Contract):
     """G2 output: how well a parsed file matches its declared schema.
 
     ``conforms`` is True only when zero ERROR-level violations exist.
-    WARNING and INFO violations are permitted — they indicate data
+    WARNING and INFO violations are permitted: they indicate data
     quality observations, not structural failures.
     """
 
@@ -142,7 +142,7 @@ class SchemaConformanceReport(Contract):
 
 
 # ---------------------------------------------------------------------------
-# ESA Anomaly Dataset v2 — telemetry CSV schema
+# ESA Anomaly Dataset v2: telemetry CSV schema
 # ---------------------------------------------------------------------------
 
 ESA_SCHEMA = DatasetSchema(
@@ -187,7 +187,7 @@ ESA_SCHEMA = DatasetSchema(
 
 
 # ---------------------------------------------------------------------------
-# EDP Wind Turbine SCADA v2 — turbine workbook schema
+# EDP Wind Turbine SCADA v2: turbine workbook schema
 # ---------------------------------------------------------------------------
 
 EDP_SCADA_SCHEMA = DatasetSchema(

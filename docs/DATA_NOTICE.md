@@ -1,6 +1,6 @@
 # Data Transparency Notice
 
-> **SOVEREIGN-OPS 2.0** — Domain-Aware Reliability Protocol  
+> **SOVEREIGN-OPS 2.0**: Domain-Aware Reliability Protocol  
 > This document clarifies the data provenance, licensing, and usage
 > across the entire project.
 
@@ -16,7 +16,7 @@ these categories.
 
 These are publicly available, peer-reviewed datasets used for
 empirical validation. They are **never redistributed** in this
-repository — only referenced by DOI and downloaded at runtime by
+repository: only referenced by DOI and downloaded at runtime by
 the acquisition scripts.
 
 | Dataset | Sector | Size | License | DOI / Source |
@@ -64,7 +64,7 @@ The empirical results reported in the paper and documentation
 come from running the DARP pipeline on **real datasets** (Category 1).
 These results are stored as JSON artefacts in `evidence/` and include:
 
-- Jensen–Shannon divergence scores (Airy vs Haar wavelets)
+- Jensen-Shannon divergence scores (Airy vs Haar wavelets)
 - CDTV transfer validation verdicts
 - Conformal prediction coverage statistics
 - SEES plausibility scores
@@ -112,12 +112,12 @@ results is permanently citable and retrievable.
 To verify the data distinction yourself:
 
 ```bash
-# 1. Run all tests (synthetic fixtures only — no download needed)
+# 1. Run all tests (synthetic fixtures only: no download needed)
 uv run --locked pytest -x -q
 
 # 2. Check that no real data is committed
 git ls-files | grep -E '\.(csv|xlsx|parquet|h5|zip)$'
-# Should return empty — only references, never data files
+# Should return empty: only references, never data files
 
 # 3. Run empirical demo (requires dataset download)
 uv run --locked python scripts/run_empirical_demo.py

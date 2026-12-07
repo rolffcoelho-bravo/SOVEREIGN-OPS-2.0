@@ -291,7 +291,7 @@ class TestWilcoxonSignedRank:
             wilcoxon_signed_rank([], [], model_a="a", model_b="b")
 
     def test_single_observation(self) -> None:
-        """Single paired observation — degenerate but valid."""
+        """Single paired observation: degenerate but valid."""
         result = wilcoxon_signed_rank([0.9], [0.5], model_a="a", model_b="b")
         # One nonzero difference: T = 0 (min of 1, 0), exact p = 1.0
         # because 1 out of 2 possibilities gives T <= 0
@@ -581,7 +581,7 @@ class TestCompareDetectors:
 
 
 # ---------------------------------------------------------------------------
-# Numerical correctness — hand-computed example
+# Numerical correctness: hand-computed example
 # ---------------------------------------------------------------------------
 
 

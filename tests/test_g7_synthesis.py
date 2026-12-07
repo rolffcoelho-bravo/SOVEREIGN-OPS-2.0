@@ -1,4 +1,4 @@
-"""Tests for G7 synthesis module — Dempster-Shafer fusion and SEES."""
+"""Tests for G7 synthesis module: Dempster-Shafer fusion and SEES."""
 
 from __future__ import annotations
 

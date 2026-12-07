@@ -1,4 +1,4 @@
-"""Single-domain analysis pipeline — the DARP orchestration spine.
+"""Single-domain analysis pipeline: the DARP orchestration spine.
 
 The pipeline ties together the entire provenance chain for one domain:
 
@@ -44,7 +44,7 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# Pipeline result (plain container — not a Contract because it bundles
+# Pipeline result (plain container: not a Contract because it bundles
 # mutable intermediate artefacts for inspection)
 # ---------------------------------------------------------------------------
 

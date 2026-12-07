@@ -1,7 +1,7 @@
 """G7 · Information-Theoretic Anomaly Profiling via Rényi Entropy.
 
-Implements the **Rényi α-spectrum** — a parameterised family of
-entropies that generalises Shannon entropy — for characterising
+Implements the **Rényi α-spectrum**: a parameterised family of
+entropies that generalises Shannon entropy: for characterising
 distributional complexity of telemetry signals at multiple
 sensitivity levels.
 
@@ -28,14 +28,14 @@ Rényi divergence of order α:
     D_α(P‖Q) = 1/(α−1) · log₂(Σᵢ pᵢ^α · qᵢ^{1−α})
 
 The divergence profile across α identifies *which* distributional
-features drive the anomaly — a richer characterisation than
+features drive the anomaly: a richer characterisation than
 single-α (KL) divergence alone.
 
 **Novel contribution**: the α-spectrum divergence profile as an
 anomaly characterisation tool is, to our knowledge, not previously
 used in industrial anomaly detection pipelines.
 
-**No live telemetry** — operates on historical arrays only.
+**No live telemetry**: operates on historical arrays only.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""G2 Quality Profiler — unified entry point for schema validation and quality reporting.
+"""G2 Quality Profiler: unified entry point for schema validation and quality reporting.
 
 The profiler orchestrates domain adapters (ESA and EDP parsers) through
 a single ``profile()`` call that:
@@ -9,7 +9,7 @@ a single ``profile()`` call that:
 4. Produces a ``DataQualityReport`` via the adapter's ``inspect()`` method.
 5. Returns a ``QualityProfile`` contract aggregating all results.
 
-This module depends on no dataframe library — it coordinates the
+This module depends on no dataframe library: it coordinates the
 domain-specific parsers, which handle their own formats (CSV-in-ZIP
 for ESA, XLSX for EDP).
 """

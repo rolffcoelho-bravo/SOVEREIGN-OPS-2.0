@@ -8,7 +8,7 @@ ESA and EDP; `audit.py` defines ingest event validation and a persistence interf
 No adapter or audit sink implementation exists. No background work or downloads
 occur on application import or startup.
 
-## Target design — not implemented
+## Target design: not implemented
 
 ```mermaid
 flowchart TD

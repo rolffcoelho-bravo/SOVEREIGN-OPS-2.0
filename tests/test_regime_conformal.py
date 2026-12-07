@@ -1,4 +1,4 @@
-"""Comprehensive tests for G8.4 — Regime-conditioned conformal scoring.
+"""Comprehensive tests for G8.4: Regime-conditioned conformal scoring.
 
 Covers:
 - Per-regime conformal calibration (quantile computation, edge cases)

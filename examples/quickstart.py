@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sovereign Ops SDK — Quick Start Example.
+"""Sovereign Ops SDK: Quick Start Example.
 
 Demonstrates the SEES (Spectral-Entropic Evidence Synthesis) pipeline
 on a single signal, showing all four pillars:
@@ -37,10 +37,10 @@ anomalous_signal = normal_signal.copy()
 anomalous_signal[600:800] += 3.0 * np.sin(2 * np.pi * 150 * t[600:800])
 
 print("=" * 60)
-print("P1: Airy Wavelet (GMW beta=3, gamma=3) — Spectral Analysis")
+print("P1: Airy Wavelet (GMW beta=3, gamma=3): Spectral Analysis")
 print("=" * 60)
 
-# Airy CWT — superior time-frequency resolution over Haar baseline
+# Airy CWT: superior time-frequency resolution over Haar baseline
 scales = np.geomspace(1.0, 64.0, num=32)
 normal_cwt = airy_cwt(normal_signal, scales=scales, beta=3.0, gamma=3.0)
 anomalous_cwt = airy_cwt(anomalous_signal, scales=scales, beta=3.0, gamma=3.0)
@@ -53,11 +53,11 @@ print(f"  Normal total energy:      {normal_energy:.2f}")
 print(f"  Anomalous total energy:   {anomalous_energy:.2f}")
 print(f"  Energy ratio (anom/ref):  {anomalous_energy / normal_energy:.3f}")
 print("  Wavelet family:           Airy (GMW beta=3, gamma=3)")
-print("  Advantage over Haar:      1.16x–2.54x JSD discrimination")
+print("  Advantage over Haar:      1.16x-2.54x JSD discrimination")
 
 # ── P2: Renyi Entropy Divergence Profiling ──────────────────────
 print("\n" + "=" * 60)
-print("P2: Renyi Entropy — Divergence Profiling")
+print("P2: Renyi Entropy: Divergence Profiling")
 print("=" * 60)
 
 # SHA-256 of signals for provenance chain
@@ -104,7 +104,7 @@ print(f"  Mean divergence: {div_profile.mean_divergence:.4f}")
 
 # ── P3: Conformal Prediction ───────────────────────────────────
 print("\n" + "=" * 60)
-print("P3: Conformal Prediction — Distribution-Free Guarantees")
+print("P3: Conformal Prediction: Distribution-Free Guarantees")
 print("=" * 60)
 
 # Use energy ratios as nonconformity scores for calibration
@@ -122,7 +122,7 @@ print(f"  Coverage guarantee: >= {1 - cal_result.significance_level:.0%} (distri
 
 # ── P4: Dempster-Shafer Evidence Fusion ─────────────────────────
 print("\n" + "=" * 60)
-print("P4: Dempster-Shafer — Evidence Fusion")
+print("P4: Dempster-Shafer: Evidence Fusion")
 print("=" * 60)
 
 # Three independent evidence sources → mass assignments
@@ -167,5 +167,5 @@ verdict = "ANOMALOUS" if fused_all.belief_anomalous > 0.5 else "NORMAL"
 print(f"\n  -> Verdict: {verdict}")
 
 print("\n" + "=" * 60)
-print("SEES Pipeline Complete — All Four Pillars Executed")
+print("SEES Pipeline Complete: All Four Pillars Executed")
 print("=" * 60)

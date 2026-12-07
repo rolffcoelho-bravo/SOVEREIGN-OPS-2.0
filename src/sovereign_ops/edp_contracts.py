@@ -4,9 +4,9 @@ Every research module in the EDP domain returns a typed, immutable Pydantic
 model that inherits from :class:`~sovereign_ops.contracts.Contract`.  This
 ensures the same guarantees as the core pipeline:
 
-* ``extra="forbid"`` — no undeclared fields survive construction
-* ``frozen=True`` — immutability after construction
-* ``canonical_json()`` / ``sha256_digest()`` — deterministic serialisation
+* ``extra="forbid"``: no undeclared fields survive construction
+* ``frozen=True``: immutability after construction
+* ``canonical_json()`` / ``sha256_digest()``: deterministic serialisation
   and cryptographic provenance for every research artefact
 """
 
@@ -15,7 +15,7 @@ from __future__ import annotations
 from sovereign_ops.contracts import Contract
 
 # ---------------------------------------------------------------------------
-# edp_duplicates  —  DuplicateDiagnosticReport
+# edp_duplicates :  DuplicateDiagnosticReport
 # ---------------------------------------------------------------------------
 
 
@@ -42,7 +42,7 @@ class DuplicateDiagnosticReport(Contract):
 
 
 # ---------------------------------------------------------------------------
-# edp_events  —  FailureEligibilityReport
+# edp_events :  FailureEligibilityReport
 # ---------------------------------------------------------------------------
 
 
@@ -83,7 +83,7 @@ class FailureEligibilityReport(Contract):
 
 
 # ---------------------------------------------------------------------------
-# edp_exposure  —  ExposureReport
+# edp_exposure :  ExposureReport
 # ---------------------------------------------------------------------------
 
 
@@ -124,7 +124,7 @@ class ExposureReport(Contract):
 
 
 # ---------------------------------------------------------------------------
-# edp_version_audit  —  VersionSummary
+# edp_version_audit :  VersionSummary
 # ---------------------------------------------------------------------------
 
 
@@ -144,7 +144,7 @@ class VersionSummary(Contract):
 
 
 # ---------------------------------------------------------------------------
-# edp_view_comparison  —  ViewComparisonReport
+# edp_view_comparison :  ViewComparisonReport
 # ---------------------------------------------------------------------------
 
 
@@ -202,7 +202,7 @@ class ViewComparisonReport(Contract):
 
 
 # ---------------------------------------------------------------------------
-# edp_acquisition  —  AcquisitionReport
+# edp_acquisition :  AcquisitionReport
 # ---------------------------------------------------------------------------
 
 

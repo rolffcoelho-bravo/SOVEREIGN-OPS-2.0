@@ -33,7 +33,7 @@ flowchart LR
 | 21 Nov | [Source and ingestion audit](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/066e81e) | 14 publisher files verified; complete F95 profiles; native ingestion blocks conflicting keys | No silent duplicate repair or model fitting |
 | 21 Nov | [Clock diagnostic](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/3db7122) and [event ledger](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/772243d) | 42 conflicting repeated keys at two autumn clock changes; 28 failure rows classified into seven without SCADA and 21 unresolved | Neither time offsets nor event onsets inferred |
 | 21 Nov | [Exposure sensitivity](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/1ab7ae4) | Seven-day F95 timestamp presence under UTC, Lisbon and Berlin failure-clock assumptions | Presence is not uptime or an eligible prediction event |
-| 21 Nov | [Paired F95/F99 audit](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/d193900) | F95 keys are nested in F99; 2,146 F99-only keys; paired candidate windows gain 1–53 slots | Exact filter recipe, shared values and prospective validity remain unresolved |
+| 21 Nov | [Paired F95/F99 audit](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/d193900) | F95 keys are nested in F99; 2,146 F99-only keys; paired candidate windows gain 1-53 slots | Exact filter recipe, shared values and prospective validity remain unresolved |
 | 22 Nov | [Versioned source access audit](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/1ca0ff1) | Version 1 root listing returns two PNGs and no workbook; version 2 root listing's 14 files match pinned names, sizes and hashes | Version 1 folders were not enumerated; raw lineage, clocks and retention remain unverified |
 
 ## Evidence gained and research gates
@@ -43,7 +43,7 @@ flowchart LR
 | Can the exact release be identified? | All 14 versioned files, 188,823,550 bytes total, match publisher size and SHA-256 | Verified locally |
 | Can both filtered views be described? | F95: 211,465 rows; F99: 213,611 rows; both have 42 repeated keys and two missing cells | Verified locally; ingestion blocked |
 | Are logged records eligible events? | 28 failure-log rows; seven lack an asset-matched SCADA source; 21 remain `UNDETERMINED` | Open |
-| Is a seven-day observation window populated? | F95 has 159–867 of 1,008 slots across 21 candidate windows and three failure-clock interpretations; F99 adds 1–53 slots | Scenario diagnostic |
+| Is a seven-day observation window populated? | F95 has 159-867 of 1,008 slots across 21 candidate windows and three failure-clock interpretations; F99 adds 1-53 slots | Scenario diagnostic |
 | Are source clocks and filter fit boundaries known? | Original source pages, released Excel and linked notebook do not jointly explain conversion or generation | Open provenance gate |
 | Can the original raw release be paired to the filtered view? | [Versioned root-listing audit](EDP_VERSION_ACCESS_AUDIT.md) found no v1 workbook at the root; other folders were not enumerated | Open source-access gate |
 | Is a prospective model benefit demonstrated? | No frozen labels, incident units, independent holdout or real-data fitted comparison | Not established |

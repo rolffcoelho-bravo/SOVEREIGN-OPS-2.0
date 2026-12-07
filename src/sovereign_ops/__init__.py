@@ -1,8 +1,8 @@
-"""ShockBridge Sovereign Ops — Domain-Aware Reliability Protocol (DARP) SDK.
+"""ShockBridge Sovereign Ops: Domain-Aware Reliability Protocol (DARP) SDK.
 
 A Python SDK for cross-domain anomaly detection with mathematical
 reliability guarantees.  Implements the SEES (Spectral-Entropic
-Evidence Synthesis) pipeline — a four-pillar methodology combining
+Evidence Synthesis) pipeline: a four-pillar methodology combining
 Airy wavelets, Rényi entropy profiling, conformal prediction, and
 Dempster-Shafer evidence fusion.
 

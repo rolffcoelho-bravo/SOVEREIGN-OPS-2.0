@@ -3,12 +3,12 @@
 Implements **two** wavelet analysis engines from first principles
 (no external wavelet library):
 
-1. **Haar Wavelet Packet Transform (WPT)** — full binary tree
+1. **Haar Wavelet Packet Transform (WPT)**: full binary tree
    decomposition into 2^J time-frequency sub-bands.  Retained for
    backward compatibility and step-change detection.
 
 2. **Airy Wavelet (GMW β=3, γ=3) Continuous Wavelet Transform
-   (CWT)** — analytic wavelet with near-optimal Heisenberg
+   (CWT)**: analytic wavelet with near-optimal Heisenberg
    time-frequency concentration.  The default for high-dimensional
    telemetry data where frequency resolution matters.
 
@@ -22,7 +22,7 @@ domain:
 The special case **β = γ = 3** ("Airy wavelet") yields:
   - Time-bandwidth product P = √(βγ) = 3
   - Peak frequency ω_p = (β/γ)^{1/γ} = 1
-  - Near-optimal Heisenberg box — significantly superior to Haar
+  - Near-optimal Heisenberg box: significantly superior to Haar
     (which has the worst localisation of any wavelet family)
 
 The CWT is computed via frequency-domain multiplication:
@@ -34,7 +34,7 @@ Energy at scale s:
   E_s = (1/N) Σ_t |W(s, t)|²
 
 The normalised energy spectrum across scales provides a continuous
-spectral fingerprint — far richer than the dyadic WPT.
+spectral fingerprint: far richer than the dyadic WPT.
 
 **Novel contribution**: Generalized Morse Wavelet scalogram
 fingerprints with information-theoretic divergence scoring in a
@@ -44,11 +44,11 @@ high-dimensional industrial telemetry and spacecraft data.
 References
 ----------
 Olhede, S. C. & Walden, A. T. (2002). Generalized Morse Wavelets.
-    IEEE Transactions on Signal Processing, 50(11), 2661–2670.
+    IEEE Transactions on Signal Processing, 50(11), 2661-2670.
 Lilly, J. M. & Olhede, S. C. (2012). Generalized Morse Wavelets
-    as a Superfamily of Analytic Wavelets. IEEE TSP, 60(11), 6036–6041.
+    as a Superfamily of Analytic Wavelets. IEEE TSP, 60(11), 6036-6041.
 
-**No live telemetry** — operates on historical arrays only.
+**No live telemetry**: operates on historical arrays only.
 """
 
 from __future__ import annotations
@@ -161,7 +161,7 @@ def haar_wavelet_packet_decompose(
         for parent_idx in range(2 ** (level - 1)):
             parent = tree.get((level - 1, parent_idx))
             if parent is None or len(parent) < 2:
-                # Leaf reached before target depth — propagate as-is
+                # Leaf reached before target depth: propagate as-is
                 tree[(level, 2 * parent_idx)] = parent if parent is not None else np.array([0.0])
                 tree[(level, 2 * parent_idx + 1)] = np.array([0.0])
                 continue
@@ -395,9 +395,9 @@ def airy_cwt(
     scales:
         1-D array of CWT scales (> 0).
     beta:
-        GMW β parameter (default 3.0 — Airy wavelet).
+        GMW β parameter (default 3.0: Airy wavelet).
     gamma:
-        GMW γ parameter (default 3.0 — Airy wavelet).
+        GMW γ parameter (default 3.0: Airy wavelet).
 
     Returns
     -------
@@ -596,7 +596,7 @@ def airy_spectral_divergence(
 
     Returns
     -------
-    SpectralDivergenceScore — same type as ``spectral_divergence()``,
+    SpectralDivergenceScore: same type as ``spectral_divergence()``,
     ensuring full backward compatibility with the synthesis layer.
 
     Raises

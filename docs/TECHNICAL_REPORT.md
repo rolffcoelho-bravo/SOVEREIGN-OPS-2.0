@@ -15,7 +15,7 @@ Mission-critical telemetry systems (spacecraft housekeeping, wind-turbine SCADA,
 
 This report presents **Sovereign Ops**, a research software platform implementing the **Domain-Aware Reliability Protocol (DARP)**: a shared governance layer for alerting, abstention, and evidence synthesis across physically distinct telemetry domains. The protocol has been empirically validated across **four critical infrastructure sectors**: aerospace (ESA Anomaly Dataset v2), energy (EDP SCADA v2), financial markets (FRED), and defense/cybersecurity (CICIDS-2017). The key contribution is not another detector but a reliability framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions).
 
-The system comprises four novel methodological pillars (a 5-layer confirmatory evaluation pipeline (G5), Spectral-Entropic Evidence Synthesis using Airy wavelets and Dempster-Shafer fusion (G7), Adaptive Spectral Regime Detection with CUSUM change-point analysis (G8), and Cross-Domain Transfer Validation proving structural generalisability across all four sectors (G9)) atop a foundation of contract-first design with cryptographic provenance and type-enforced domain isolation. Empirical results show Airy wavelet discrimination ratios of 1.16×–2.54× over Haar across all sectors, conformal coverage at the target 0.950, and after bidirectional SACP calibration, **6/6 pairwise domain transfers fully validated** (max Δ_rel = 0.008, tolerance 0.15).
+The system comprises four novel methodological pillars (a 5-layer confirmatory evaluation pipeline (G5), Spectral-Entropic Evidence Synthesis using Airy wavelets and Dempster-Shafer fusion (G7), Adaptive Spectral Regime Detection with CUSUM change-point analysis (G8), and Cross-Domain Transfer Validation proving structural generalisability across all four sectors (G9)) atop a foundation of contract-first design with cryptographic provenance and type-enforced domain isolation. Empirical results show Airy wavelet discrimination ratios of 1.16×-2.54× over Haar across all sectors, conformal coverage at the target 0.950, and after bidirectional SACP calibration, **6/6 pairwise domain transfers fully validated** (max Δ_rel = 0.008, tolerance 0.15).
 
 The platform has been empirically validated across **four critical infrastructure sectors** (aerospace (ESA), energy (EDP SCADA), financial markets (FRED), and defense/cybersecurity (CICIDS-2017)) using real, DOI-pinned datasets. The codebase contains 47 source modules, 99 frozen contract types, and 965 tests across 40 test modules, with full CI enforcement (lint, format, strict type checking, test suite, secret scanning, dependency audit).
 
@@ -23,7 +23,7 @@ The platform has been empirically validated across **four critical infrastructur
 
 > Can a common, independently audited *reliability decision protocol* control alerting and abstention across fundamentally different high-dimensional systems, while preserving domain-specific physical models and event definitions?
 
-This question addresses a gap in the cross-domain anomaly detection literature, where existing approaches fall into two categories:
+This question addresses a gap in the cross-domain operational reliability literature, where existing approaches fall into two categories:
 
 1. **Universal models** that train a single architecture across domains. These silently degrade on out-of-distribution regimes because the training distribution conflates physically distinct generating processes.
 
@@ -76,7 +76,7 @@ FRED market data tests whether DARP's governance framework transfers to a domain
 | License | Public |
 | Key challenge | High-dimensional categorical features; attack signatures embedded in network flow metadata; binary normal/attack regime structure distinct from continuous telemetry |
 
-CICIDS-2017 validates DARP in a fundamentally different signal modality: discrete network flow features rather than continuous time-series telemetry. The domain tests whether the decision envelope and abstention vocabulary transfer to classification-style anomaly detection.
+CICIDS-2017 validates DARP in a fundamentally different signal modality: discrete network flow features rather than continuous time-series telemetry. The domain tests whether the decision envelope and abstention vocabulary transfer to classification-style reliability assessment.
 
 ## 3. Architecture
 
@@ -112,11 +112,11 @@ The five-outcome `DecisionEnvelope` taxonomy and five `AbstentionReason` values 
 
 | Outcome | Priority | When Used | Requires |
 |---|---|---|---|
-| `BLOCK_DATA_INTEGRITY` | P1 — Halt | Source provenance or hash verification failed | ≥1 abstention reason |
-| `DEGRADED_SERVICE` | P2 — Degrade | Upstream component unavailable | ≥1 abstention reason |
-| `ABSTAIN_INSUFFICIENT_EVIDENCE` | P3 — Abstain | Data quality or coverage too low | ≥1 abstention reason |
-| `SUPPORTED_ALERT` | P4 — Actionable | ≥1 model provides evidence | Evidence, no blocking reasons |
-| `INVESTIGATE` | P5 — Review | Mixed or partial evidence; human review warranted | Evidence, no blocking reasons |
+| `BLOCK_DATA_INTEGRITY` | P1: Halt | Source provenance or hash verification failed | ≥1 abstention reason |
+| `DEGRADED_SERVICE` | P2: Degrade | Upstream component unavailable | ≥1 abstention reason |
+| `ABSTAIN_INSUFFICIENT_EVIDENCE` | P3: Abstain | Data quality or coverage too low | ≥1 abstention reason |
+| `SUPPORTED_ALERT` | P4: Actionable | ≥1 model provides evidence | Evidence, no blocking reasons |
+| `INVESTIGATE` | P5: Review | Mixed or partial evidence; human review warranted | Evidence, no blocking reasons |
 
 This taxonomy is enforced by the type system: an actionable finding (SUPPORTED_ALERT, INVESTIGATE) requires evidence and prohibits abstention reasons; a non-actionable outcome requires at least one reason. The confidence formula is `coverage × F1`.
 
@@ -142,7 +142,7 @@ The first methodological pillar is a **5-layer non-parametric confirmatory evalu
 | Layer | Method | Purpose |
 |---|---|---|
 | L1 | Wilcoxon signed-rank | Non-parametric paired comparison (exact enumeration ≤25, normal approx >25) |
-| L2 | Holm–Bonferroni | Step-down FWER correction across all pairwise comparisons |
+| L2 | Holm-Bonferroni | Step-down FWER correction across all pairwise comparisons |
 | L3 | Cliff's delta (δ) | Non-parametric ordinal effect size [−1, +1] with Romano et al. 2006 thresholds |
 | L4 | BCa bootstrap CI | Bias-corrected and accelerated confidence intervals (10,000 resamples) |
 | L5 | Kendall's W | Rank concordance across chronological splits for stability assessment |
@@ -152,13 +152,13 @@ The first methodological pillar is a **5-layer non-parametric confirmatory evalu
 | Capability | Standard Practice | Advanced ML Eval | DARP |
 |---|---|---|---|
 | Significance testing | ✓ | ✓ | ✓ |
-| FWER control | — | partial | ✓ |
-| Effect size (Cliff's δ) | — | ✓ | ✓ |
-| Bootstrap CI (BCa) | — | partial | ✓ |
-| Rank stability | — | — | ✓ |
-| Cryptographic provenance | — | — | ✓ |
-| Domain isolation | — | — | ✓ |
-| Abstention-aware eval | — | — | ✓ |
+| FWER control |: | partial | ✓ |
+| Effect size (Cliff's δ) |: | ✓ | ✓ |
+| Bootstrap CI (BCa) |: | partial | ✓ |
+| Rank stability |: |: | ✓ |
+| Cryptographic provenance |: |: | ✓ |
+| Domain isolation |: |: | ✓ |
+| Abstention-aware eval |: |: | ✓ |
 
 The evaluation protocol proposes a **confirmatory study** design: the protocol, metrics, and splits are frozen before any model sees test data. Post-hoc changes create a new exploratory study. Chronological splits prevent future information leakage.
 
@@ -195,7 +195,7 @@ where `a_{β,γ}` is the normalising constant ensuring unit energy. For β = γ 
 
 The implementation computes the continuous wavelet transform via frequency-domain multiplication, producing an `AiryScalogramSpectrum` with per-scale energy decomposition and SHA-256 provenance hashing.
 
-Additionally, **wavelet packet decomposition** via standard orthogonal wavelets provides complementary spectral analysis. Each node in the decomposition tree produces a `WaveletNode` with Jensen-Shannon divergence against a reference distribution, enabling spectral anomaly detection through distributional shift measurement.
+Additionally, **wavelet packet decomposition** via standard orthogonal wavelets provides complementary spectral analysis. Each node in the decomposition tree produces a `WaveletNode` with Jensen-Shannon divergence against a reference distribution, enabling spectral reliability assessment through distributional shift measurement.
 
 #### Pillar 2: Rényi Entropy Analysis
 
@@ -302,7 +302,7 @@ The `CDTVReport` synthesises all five pillars into a **TransferVerdict**:
 
 ## 5. Gated Development Model
 
-The project follows a 10-gate staged development (G0–G9), where each gate has explicit entry criteria, verification procedures, and pass/fail evidence:
+The project follows a 10-gate staged development (G0-G9), where each gate has explicit entry criteria, verification procedures, and pass/fail evidence:
 
 | Gate | Description | Key Deliverables | Tests | Status |
 |---|---|---|---|---|
@@ -407,7 +407,7 @@ Six pairwise CDTV tests across all sector combinations.
 | Energy ↔ Financial | PARTIAL_TRANSFER | 4/5 | 0.919 |
 | Financial ↔ Defense | PARTIAL_TRANSFER | 4/5 | 0.908 |
 
-Pre-SACP, all FRED pairs fail Pillar 4 (Decision Boundary Stability) due to heteroskedastic volatility producing an inflated conformal threshold (2.85 vs infrastructure cluster at 1.31–1.51).
+Pre-SACP, all FRED pairs fail Pillar 4 (Decision Boundary Stability) due to heteroskedastic volatility producing an inflated conformal threshold (2.85 vs infrastructure cluster at 1.31-1.51).
 
 **Post-SACP (bidirectional, 6/6 fully validated):**
 

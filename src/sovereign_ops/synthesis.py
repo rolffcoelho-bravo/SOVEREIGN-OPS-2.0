@@ -28,16 +28,16 @@ The normalisation by (1−K) redistributes conflicting mass
 proportionally among non-empty intersections.
 
 **Belief** and **Plausibility** (the evidential interval):
-  Bel(A)  = Σ_{B⊆A} m(B)        — lower bound on evidence for A
-  Pl(A)   = Σ_{B∩A≠∅} m(B)      — upper bound on evidence for A
-  Bel(A) ≤ P(A) ≤ Pl(A)         — the true probability lies within
+  Bel(A)  = Σ_{B⊆A} m(B)       : lower bound on evidence for A
+  Pl(A)   = Σ_{B∩A≠∅} m(B)     : upper bound on evidence for A
+  Bel(A) ≤ P(A) ≤ Pl(A)        : the true probability lies within
 
 **Novel contribution**: SEES synthesises Dempster-Shafer fusion with
 wavelet packet spectral analysis, Rényi entropy profiling, and
-conformal prediction — four mathematically orthogonal pillars — into
+conformal prediction: four mathematically orthogonal pillars: into
 a single auditable evidence structure with cryptographic provenance.
 
-**No live telemetry** — operates on historical arrays only.
+**No live telemetry**: operates on historical arrays only.
 """
 
 from __future__ import annotations
@@ -165,7 +165,7 @@ def dempster_combine(
     k = a1 * n2 + n1 * a2
 
     if k >= 1.0 - _EPS:
-        # Total conflict — sources completely contradict
+        # Total conflict: sources completely contradict
         # Return vacuous assignment (all mass to uncertainty)
         return DempsterShaferResult(
             n_sources=2,
@@ -279,7 +279,7 @@ def _spectral_to_score(spectral: SpectralDivergenceScore) -> float:
     """Convert spectral divergence to [0, 1] anomaly indicator.
 
     Uses Jensen-Shannon divergence (bounded in [0, ln2]) as the
-    primary signal — it is symmetric and always finite, unlike
+    primary signal: it is symmetric and always finite, unlike
     KL divergence which can be unbounded.
 
     Mapping: sigmoid(JS / (ln2/2) − 1)
@@ -296,7 +296,7 @@ def _spectral_to_score(spectral: SpectralDivergenceScore) -> float:
 def _entropy_to_score(entropy: EntropyDivergenceProfile) -> float:
     """Convert entropy divergence profile to [0, 1] anomaly indicator.
 
-    Uses max α-divergence as the primary signal — the worst-case
+    Uses max α-divergence as the primary signal: the worst-case
     divergence across all α orders captures the most discriminative
     distributional feature.
 
@@ -374,7 +374,7 @@ def sees_synthesise(
     5. Classify the anomaly characterisation
 
     The ``sees_score`` is the **plausibility of anomaly** from the
-    fused result — the upper bound on evidence for anomalous
+    fused result: the upper bound on evidence for anomalous
     behaviour.  This is intentionally conservative: the plausibility
     includes both committed anomaly mass and uncertain mass.
 
@@ -393,7 +393,7 @@ def sees_synthesise(
 
     Returns
     -------
-    SEESReport — the complete Gate 7 evidence synthesis contract.
+    SEESReport: the complete Gate 7 evidence synthesis contract.
     """
     # Step 1: Convert pillar outputs to anomaly indicators
     s_score = _spectral_to_score(spectral)

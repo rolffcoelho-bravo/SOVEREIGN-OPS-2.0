@@ -1,5 +1,5 @@
 """
-Sovereign Ops — Quick-Start Vignette
+Sovereign Ops: Quick-Start Vignette
 =====================================
 
 Demonstrates the contract system, decision envelope construction,
@@ -94,9 +94,9 @@ print(f"Rows: {quality.rows:,}, Missing: {quality.missing_fraction:.1%}")
 print(f"Duplicates: {quality.duplicate_rows}, Issues: {quality.issues}")
 
 
-# ── 4. Decision envelope — SUPPORTED_ALERT ──────────────────────
+# ── 4. Decision envelope: SUPPORTED_ALERT ──────────────────────
 
-section("4. Decision Envelope — Supported Alert")
+section("4. Decision Envelope: Supported Alert")
 
 citation = EvidenceCitation(
     evidence_id="finding-001",
@@ -133,9 +133,9 @@ print(f"Evidence models: {len(alert.evidence)}")
 print(f"Score: {alert.evidence[0].score}")
 
 
-# ── 5. Decision envelope — ABSTAIN ──────────────────────────────
+# ── 5. Decision envelope: ABSTAIN ──────────────────────────────
 
-section("5. Decision Envelope — Abstention (insufficient evidence)")
+section("5. Decision Envelope: Abstention (insufficient evidence)")
 
 abstain = DecisionEnvelope(
     dataset_id="EDP-SCADA-v2",

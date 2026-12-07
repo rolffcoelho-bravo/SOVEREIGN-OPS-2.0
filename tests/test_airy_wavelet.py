@@ -74,7 +74,7 @@ class TestAiryWaveletFrequency:
         assert abs(peak_33 - peak_52) > 0.1
 
     def test_exponential_decay(self) -> None:
-        """Wavelet should decay past peak — values decrease after ω_p."""
+        """Wavelet should decay past peak: values decrease after ω_p."""
         # For β=γ=3, peak is at ω=1.  Use values past the peak but
         # before underflow (exp(-ω^3) underflows for large ω).
         omega = np.array([1.5, 2.0, 3.0])
@@ -106,7 +106,7 @@ class TestAiryCWT:
         """A slow sine should concentrate energy at larger scales."""
         n = 256
         t = np.arange(n, dtype=np.float64)
-        # Very low-frequency sine — energy should sit at large scales
+        # Very low-frequency sine: energy should sit at large scales
         signal = np.sin(2 * np.pi * 0.01 * t)
         scales = np.array([1.0, 2.0, 4.0, 16.0, 64.0])
         result = airy_cwt(signal, scales)
@@ -383,7 +383,7 @@ class TestGMWvsHaar:
         assert len(airy_spec.nodes) == 64
 
     def test_airy_provides_instantaneous_frequency(self) -> None:
-        """GMW nodes have mean_instantaneous_frequency — Haar nodes don't."""
+        """GMW nodes have mean_instantaneous_frequency: Haar nodes don't."""
         signal = np.arange(64, dtype=np.float64)
         spec = build_airy_spectrum(
             signal,

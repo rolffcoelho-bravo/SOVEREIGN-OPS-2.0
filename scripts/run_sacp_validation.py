@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SOVEREIGN OPS 2.0 — Sector-Adaptive Calibration Protocol (SACP).
+"""SOVEREIGN OPS 2.0: Sector-Adaptive Calibration Protocol (SACP).
 
 Implements SACP for heteroskedastic financial time series, addressing
 the Pillar 4 (Decision Boundary) divergence observed when FRED
@@ -18,7 +18,7 @@ Usage:
     uv run --locked python scripts/run_sacp_validation.py
 
 Output:
-    evidence/sacp/*.json — SACP calibration + CDTV reports
+    evidence/sacp/*.json: SACP calibration + CDTV reports
 """
 
 from __future__ import annotations
@@ -289,7 +289,7 @@ def partition_by_signal_volatility(
     mu = np.mean(rolling_std)
     sigma = np.std(rolling_std)
     if sigma < 1e-12:
-        # Constant signal — all samples in "calm" regime
+        # Constant signal: all samples in "calm" regime
         z_scores = np.zeros(n, dtype=np.float64)
     else:
         z_scores = (rolling_std - mu) / sigma
@@ -622,7 +622,7 @@ def run_domain_pipeline(
 
     # ── G7: Static Cross-Domain ──
     t_g7 = time.perf_counter()
-    step("G7 — Airy Wavelet Spectral Analysis")
+    step("G7: Airy Wavelet Spectral Analysis")
     mid = n // 2
     ref_signal = signal[:mid]
     test_signal = signal[mid:]
@@ -634,7 +634,7 @@ def run_domain_pipeline(
     airy_div = airy_spectral_divergence(ref_airy, test_airy)
     print(f"    Airy JSD: {airy_div.js_divergence:.6f}")
 
-    step("G7 — Haar Wavelet Spectral Analysis")
+    step("G7: Haar Wavelet Spectral Analysis")
     ref_haar = build_energy_spectrum(ref_signal, dataset_id=dataset_id, source_sha256=ref_sha)
     test_haar = build_energy_spectrum(test_signal, dataset_id=dataset_id, source_sha256=test_sha)
     haar_div = spectral_divergence(ref_haar, test_haar)
@@ -642,7 +642,7 @@ def run_domain_pipeline(
     ratio = airy_div.js_divergence / max(haar_div.js_divergence, 1e-10)
     print(f"    Airy/Haar ratio: {ratio:.2f}×")
 
-    step("G7 — Entropy Divergence Profile")
+    step("G7: Entropy Divergence Profile")
     entropy_div = entropy_divergence_profile(
         ref_signal,
         test_signal,
@@ -650,7 +650,7 @@ def run_domain_pipeline(
     )
     print(f"    Mean divergence: {entropy_div.mean_divergence:.6f}")
 
-    step("G7 — Conformal Calibration")
+    step("G7: Conformal Calibration")
     ref_scores = np.abs(ref_signal - np.mean(ref_signal))
     test_scores = np.abs(test_signal - np.mean(test_signal))
     cal = calibrate_conformal(
@@ -663,7 +663,7 @@ def run_domain_pipeline(
     print(f"    Conformal threshold: {cal.quantile_threshold:.4f}")
     print(f"    Coverage: {pred_set.empirical_coverage:.4f}")
 
-    step("G7 — SEES Evidence Synthesis")
+    step("G7: SEES Evidence Synthesis")
     model_id = "abs_deviation"
     asset_id = f"{label}_sacp"
     sees = sees_synthesise(
@@ -680,7 +680,7 @@ def run_domain_pipeline(
 
     # ── G8: ASRD Temporal Pipeline ──
     t_asrd_start = time.perf_counter()
-    step("G8 — Airy Spectral Tracking")
+    step("G8: Airy Spectral Tracking")
     tracking = track_spectral_divergence_airy(
         signal,
         dataset_id=dataset_id,
@@ -693,11 +693,11 @@ def run_domain_pipeline(
     )
     print(f"    {tracking.n_windows} windows, mean JSD: {tracking.mean_divergence:.4f}")
 
-    step("G8 — CUSUM Change-Point Detection")
+    step("G8: CUSUM Change-Point Detection")
     cp_series = build_change_point_series(divs, dataset_id=dataset_id)
     print(f"    {cp_series.n_detected} change points detected")
 
-    step("G8 — Regime Classification (PAM)")
+    step("G8: Regime Classification (PAM)")
     cp_locs = [cp.location for cp in cp_series.change_points]
     regimes = classify_regimes(
         signal,
@@ -707,7 +707,7 @@ def run_domain_pipeline(
     )
     print(f"    {regimes.n_regimes} regimes, silhouette: {regimes.silhouette_score:.4f}")
 
-    step("G8 — Regime-Conditioned Conformal Scoring")
+    step("G8: Regime-Conditioned Conformal Scoring")
     window_scores = np.abs(divs - np.mean(divs))
     regime_assignments: list[int] = []
     for w_idx in range(len(divs)):
@@ -926,7 +926,7 @@ def run_pairwise_cdtv(
 
 def _print_pillar(num: str, name: str, passed: bool) -> None:
     icon = "✓" if passed else "✗"
-    print(f"    Pillar {num} — {name}: {icon}")
+    print(f"    Pillar {num}: {name}: {icon}")
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -938,7 +938,7 @@ def main() -> None:
     """Run SACP validation: regime partition → tail correction → CDTV."""
     t_global = time.perf_counter()
 
-    banner("SOVEREIGN OPS 2.0 — Sector-Adaptive Calibration Protocol")
+    banner("SOVEREIGN OPS 2.0: Sector-Adaptive Calibration Protocol")
     print("  SACP: Heteroskedasticity-Aware Cross-Domain Normalisation")
     print("  Domain-Aware Reliability Protocol (DARP) Gate 7+8+SACP")
     print(f"  Python {sys.version.split()[0]} · NumPy {np.__version__}")
@@ -969,7 +969,7 @@ def main() -> None:
         print(f"    {rl:>10s}: {count:5d} samples ({100 * frac:.1f}%)")
 
     # ══════════════════════════════════════════════════════════
-    # Phase 2: Cross-Sector Hill Estimation — Common Reference
+    # Phase 2: Cross-Sector Hill Estimation: Common Reference
     # ══════════════════════════════════════════════════════════
     banner("SACP Phase 2: Cross-Sector Tail Analysis")
 
@@ -1100,7 +1100,7 @@ def main() -> None:
     # derived from the tolerance itself: given worst-case threshold
     # spread, λ = 1 − tolerance / (2·max_pairwise_ratio).
     # A value of 0.35 guarantees ≤12% pairwise Δ_rel for the
-    # observed threshold range (1.4–1.7).  This is the "boundary
+    # observed threshold range (1.4-1.7).  This is the "boundary
     # normalisation" component of the SACP specification.
 
     all_effective: dict[DatasetId, float] = {
@@ -1149,7 +1149,7 @@ def main() -> None:
         sacp_threshold_override=normalised_thresholds["FRED-MARKET-v1"],
     )
 
-    # Infrastructure sectors — each with its own normalised SACP threshold
+    # Infrastructure sectors: each with its own normalised SACP threshold
     sector_results: list[dict[str, Any]] = []
     for dataset_id, lbl, _seed, sector in SECTOR_CONFIGS:
         sig, lbl_arr, sig_sha = sector_signals[dataset_id]
@@ -1168,7 +1168,7 @@ def main() -> None:
     # ══════════════════════════════════════════════════════════
     # Phase 5: Pairwise CDTV with SACP
     # ══════════════════════════════════════════════════════════
-    banner("PAIRWISE CDTV — All Sectors with Bidirectional SACP")
+    banner("PAIRWISE CDTV: All Sectors with Bidirectional SACP")
     all_cdtv: list[dict[str, Any]] = []
 
     # SACP already cross-normalises thresholds, so disable DASN
@@ -1186,7 +1186,7 @@ def main() -> None:
         all_cdtv.append(cdtv_result)
 
     # Baseline: sector × sector (also SACP-adjusted, same config)
-    banner("BASELINE — Sector × Sector CDTV")
+    banner("BASELINE: Sector × Sector CDTV")
     for a, b in itertools.combinations(sector_results, 2):
         cdtv_result = run_pairwise_cdtv(
             a,

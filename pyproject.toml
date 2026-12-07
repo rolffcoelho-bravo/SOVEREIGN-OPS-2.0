@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "shockbridge-sovereign-ops"
 version = "2.1.0"
-description = "Cross-domain anomaly detection with mathematical reliability guarantees — DARP/SEES methodology"
+description = "Cross-domain anomaly detection with mathematical reliability guarantees: DARP/SEES methodology"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = "Apache-2.0"
