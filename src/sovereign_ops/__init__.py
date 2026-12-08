@@ -9,15 +9,12 @@ Dempster-Shafer evidence fusion.
 Quick start
 -----------
 >>> import numpy as np
->>> from sovereign_ops import SEES, SEESConfig
+>>> from sovereign_ops import airy_cwt
 >>>
->>> signal = np.random.randn(2048)
->>> reference = np.random.randn(2048)
->>>
->>> sees = SEES(config=SEESConfig())
->>> report = sees.analyse(signal, reference)
->>> print(report.verdict)         # 'normal' | 'anomalous' | 'uncertain'
->>> print(report.belief_anomaly)  # Dempster-Shafer belief in [0, 1]
+>>> signal = np.sin(2 * np.pi * 5 * np.linspace(0, 1, 256))
+>>> scales = np.logspace(-1, 1, 64)
+>>> W = airy_cwt(signal, scales, beta=3.0, gamma=3.0)
+>>> scalogram = np.abs(W) ** 2  # energy scalogram
 
 Modules
 -------

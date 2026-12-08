@@ -2181,7 +2181,7 @@ The complete DARP implementation (v2.1.1) is archived at Zenodo under Apache 2.0
 \subsection*{Python SDK}
 
 The \texttt{sovereign\_ops} package exposes 13 public symbols for programmatic use.
-Install from source and run the full SEES pipeline in four lines:
+Install from source:
 
 \vspace{6pt}
 \noindent\textbf{Installation:}
@@ -2191,24 +2191,27 @@ Install from source and run the full SEES pipeline in four lines:
     uv sync --locked
 \end{verbatim}
 
-\noindent\textbf{SEES Pipeline (core entry point):}
+\noindent\textbf{P1: Airy Wavelet Spectral Analysis}
 \begin{verbatim}
-    from sovereign_ops import SEES, SEESConfig
+    import numpy as np
+    from sovereign_ops import airy_cwt
 
-    sees = SEES(config=SEESConfig())         # Airy wavelet, beta=3, gamma=3
-    report = sees.analyse(signal, reference)
-    print(report.verdict)                    # 'normal' | 'anomalous' | 'uncertain'
-    print(report.belief_anomaly)             # Dempster-Shafer belief in [0, 1]
-    print(report.conflict_mass)              # Evidence conflict (kappa)
+    signal = np.load("telemetry.npy")          # shape (N,)
+    scales = np.logspace(-1, 1, 64)            # 64 log-spaced scales
+    W = airy_cwt(signal, scales, beta=3, gamma=3)  # shape (64, N)
+    scalogram = np.abs(W) ** 2                 # energy scalogram
 \end{verbatim}
 
-\noindent\textbf{Individual pillars:}
+\noindent\textbf{P2--P4: Entropy, Conformal, Dempster--Shafer Fusion}
 \begin{verbatim}
-    from sovereign_ops import airy_cwt           # P1: Airy wavelet spectral analysis
-    from sovereign_ops import renyi_spectrum     # P2: Renyi entropy profiling
-    from sovereign_ops import conformal_threshold # P3: Conformal prediction
-    from sovereign_ops import dempster_combine   # P4: Dempster-Shafer fusion
-    from sovereign_ops import run_cdtv_pipeline  # Cross-domain transfer validation
+    from sovereign_ops import renyi_spectrum      # alpha-spectrum
+    from sovereign_ops import conformal_threshold # calibrated threshold
+    from sovereign_ops import dempster_combine    # evidence fusion
+\end{verbatim}
+
+\noindent\textbf{Cross-Domain Transfer Validation (CDTV):}
+\begin{verbatim}
+    from sovereign_ops import run_cdtv_pipeline, CDTVConfig
 \end{verbatim}
 
 \subsection*{Datasets}
