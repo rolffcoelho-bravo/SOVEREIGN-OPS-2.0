@@ -2095,18 +2095,35 @@ change-point methods.
 
 \subsection{Future Directions}
 
-Three directions follow naturally.  First, online SEES would extend
-the current batch pipeline to streaming inference with incremental
-Dempster--Shafer updates, enabling real-time deployment in systems
-where latency budgets preclude batch processing.  Second, learned
-wavelet bases (parameterising $\beta$ and $\gamma$ as differentiable
-functions of the input) could adapt the spectral analysis to
-domain-specific frequency structures while preserving the analytical
-guarantees of the GMW family.  Third, hierarchical CDTV would
-validate transfer not only between sectors but between operational
-regimes within a sector, formalising the intuition that a detector
-calibrated on nominal aerospace telemetry should not be trusted
-during eclipse transitions without recalibration evidence.
+Three extensions follow naturally from the current results.
+
+\textbf{Online SEES.}  The current batch pipeline analyses complete
+signal segments.  Extending SEES to streaming inference with
+incremental Dempster--Shafer updates would enable real-time deployment
+in systems where latency budgets preclude batch processing.  The
+mathematical structure supports this: conformal prediction requires
+only exchangeability within a calibration window, and the combination
+rule is associative, so incremental fusion produces identical results
+to batch fusion when the evidence sources remain structurally
+independent.
+
+\textbf{Learned wavelet bases.}  Parameterising $\beta$ and $\gamma$
+as differentiable functions of the input signal would allow the
+spectral analysis to adapt to domain-specific frequency structures
+while preserving the GMW family's analytical guarantees.  The
+current fixed Airy specialisation performs well across all validated
+sectors, but learned bases could capture sector-specific spectral
+features (e.g., harmonic structure in rotating machinery, GARCH
+clustering in financial data) that a fixed wavelet treats uniformly.
+
+\textbf{Hierarchical CDTV.}  The current framework validates
+transfer between sectors.  Extending CDTV to validate transfer
+between operational regimes \emph{within} a sector would formalise
+the requirement that a detector calibrated on nominal aerospace
+telemetry should not be trusted during eclipse transitions without
+recalibration evidence.  This hierarchical structure would nest
+within the existing SACP framework, using regime-conditioned
+conformal scores as the intra-sector transfer criterion.
 
 \subsection{Broader Significance}
 
@@ -2114,120 +2131,73 @@ DARP reframes the reliability question for operational intelligence.
 Rather than asking ``how accurate is this detector?'' the framework
 asks ``under what conditions can this detector's decisions be
 trusted, and what should the system do when trust cannot be
-established?''  The five-outcome decision envelope, the structured
-abstention pathways, and the cryptographic provenance chain together
+established?''  The five-outcome decision envelope, structured
+abstention pathways, and cryptographic provenance chain together
 provide a governance infrastructure within which any underlying
-detector can operate with formal reliability guarantees.  The
-analogy to type systems is precise: DARP does not produce better
+detector can operate with formal reliability guarantees.
+
+The analogy to type systems is precise: a type system does not
+generate better code; it guarantees properties about whatever code
+the compiler generates.  Similarly, DARP does not produce better
 anomaly scores; it guarantees reliability properties about whatever
-scores the underlying detector produces.
+scores the underlying detector produces.  This separation of
+concerns (detection quality vs.\ decision reliability) is the
+framework's core contribution, and it applies wherever operational
+decisions must be auditable, explainable, and defensible under
+regulatory scrutiny.
 
-The implementation is fully open-source under Apache 2.0, comprising
-47 source modules (14,800+ lines), 99 frozen Pydantic contract
-types, 965 automated tests, and SHA-256 provenance chains from raw
-source bytes to final decision.  The complete codebase, the Python
-SDK, and all evidence artefacts are archived at Zenodo
-(DOI:~\url{https://doi.org/10.5281/zenodo.24364517}).
-
-% ============================================================
-% Force references to start on a new page
-\clearpage
-
-% Switch to single-column for Data Availability
-\onecolumn
-
+% Data Availability stays in two-column format
 \section*{Data Availability and Software}
 \label{sec:data-availability}
 
-\vspace{6pt}
+\paragraph{Archived software.}
+The complete DARP implementation (v2.1.1) is archived at Zenodo
+under Apache 2.0 (DOI:~\url{https://doi.org/10.5281/zenodo.24364517}):
+47 source modules, 14{,}800+ lines, 965 tests, 99 frozen contracts,
+and SHA-256 provenance from raw bytes to final decision.
 
-\subsection*{Archived Software}
+\paragraph{Datasets.}
+Evaluation datasets are independently DOI-pinned and not
+redistributed: ESA-AD~v2 (Zenodo, CC BY~3.0),
+EDP SCADA~v2 (Mendeley, CC BY~4.0),
+FRED (public domain), and CICIDS-2017 (public).
+Acquisition scripts download and verify each dataset from its
+original source with dual-hash (SHA-256 + MD5) verification.
 
-The complete DARP implementation (v2.1.1) is archived at Zenodo under Apache 2.0:
+\paragraph{Reproduction.}
+All results can be reproduced from the archived source:
+\texttt{uv run {-}{-}locked python scripts/run\_empirical\_demo.py}
+(full pipeline),
+\texttt{uv run {-}{-}locked pytest} (965~tests).
+The interactive research dashboard is at
+\url{https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html}.
 
-\begin{center}
-\fbox{\parbox{0.85\textwidth}{\centering
-\large\textbf{DOI:} \url{https://doi.org/10.5281/zenodo.24364517}\\[4pt]
-\normalsize 47 source modules $\cdot$ 14{,}800+ lines $\cdot$ 965 tests $\cdot$ 99 frozen contracts $\cdot$ SHA-256 provenance
-}}
-\end{center}
-
-\subsection*{Python SDK}
-
-The \texttt{sovereign\_ops} package exposes 13 public symbols for programmatic use.
-Install from source and run the full SEES pipeline in four lines:
-
-\vspace{6pt}
-\noindent\textbf{Installation:}
+% SDK code block spans both columns
+\begin{figure*}[b]
+\small
+\hrule\vspace{4pt}
+\noindent\textbf{Python SDK} (\texttt{sovereign\_ops}, 13 public symbols).
+Install and run the core SEES pipeline:
+\vspace{2pt}\hrule\vspace{2pt}
 \begin{verbatim}
-    git clone https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0.git
-    cd SOVEREIGN-OPS-2.0
-    uv sync --locked
+  git clone https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0.git
+  cd SOVEREIGN-OPS-2.0 && uv sync --locked
+
+  from sovereign_ops import SEES, SEESConfig
+  sees = SEES(config=SEESConfig())                   # Airy wavelet, beta=3, gamma=3
+  report = sees.analyse(signal, reference)
+  print(report.verdict)                              # 'normal' | 'anomalous' | 'uncertain'
+  print(report.belief_anomaly)                       # Dempster-Shafer belief in [0, 1]
+
+  # Individual pillars:
+  from sovereign_ops import airy_cwt                 # P1: Airy wavelet spectral analysis
+  from sovereign_ops import renyi_spectrum           # P2: Renyi entropy profiling
+  from sovereign_ops import conformal_threshold      # P3: Conformal prediction
+  from sovereign_ops import dempster_combine         # P4: Dempster-Shafer fusion
+  from sovereign_ops import run_cdtv_pipeline        # Cross-domain transfer validation
 \end{verbatim}
-
-\noindent\textbf{SEES Pipeline (core entry point):}
-\begin{verbatim}
-    from sovereign_ops import SEES, SEESConfig
-
-    sees = SEES(config=SEESConfig())         # Airy wavelet, beta=3, gamma=3
-    report = sees.analyse(signal, reference)
-    print(report.verdict)                    # 'normal' | 'anomalous' | 'uncertain'
-    print(report.belief_anomaly)             # Dempster-Shafer belief in [0, 1]
-    print(report.conflict_mass)              # Evidence conflict (kappa)
-\end{verbatim}
-
-\noindent\textbf{Individual pillars:}
-\begin{verbatim}
-    from sovereign_ops import airy_cwt           # P1: Airy wavelet spectral analysis
-    from sovereign_ops import renyi_spectrum     # P2: Renyi entropy profiling
-    from sovereign_ops import conformal_threshold # P3: Conformal prediction
-    from sovereign_ops import dempster_combine   # P4: Dempster-Shafer fusion
-    from sovereign_ops import run_cdtv_pipeline  # Cross-domain transfer validation
-\end{verbatim}
-
-\subsection*{Datasets}
-
-All evaluation datasets are independently DOI-pinned and not redistributed.
-Acquisition scripts download and verify each dataset from its original source with dual-hash (SHA-256 + MD5) verification.
-
-\begin{center}
-\begin{tabular}{llll}
-\toprule
-\textbf{Sector} & \textbf{Dataset} & \textbf{Source} & \textbf{License} \\
-\midrule
-Aerospace & ESA-AD v2 (11.6\,GB) & Zenodo & CC BY 3.0 \\
-Energy & EDP SCADA v2 (188.8\,MB) & Mendeley & CC BY 4.0 \\
-Financial & FRED Series (12\,MB) & FRED & Public Domain \\
-Defence & CICIDS-2017 (6.4\,GB) & UNB & Public \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection*{Reproduction}
-
-All results reported in this paper can be reproduced from the archived source:
-
-\begin{verbatim}
-    # Run the full empirical demonstration (4-sector pipeline)
-    uv run --locked python scripts/run_empirical_demo.py
-
-    # Run cross-sector transfer validation (6 pairwise CDTV tests)
-    uv run --locked python scripts/run_cross_sector_validation.py
-
-    # Run SACP calibration + post-SACP CDTV
-    uv run --locked python scripts/run_sacp_validation.py
-
-    # Run the complete test suite (965 tests)
-    uv run --locked pytest
-\end{verbatim}
-
-\noindent\textbf{Interactive research dashboard:}
-\url{https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html}
-
-\vspace{12pt}
-
-% Return to two-column for references
-\twocolumn
+\vspace{-4pt}\hrule
+\end{figure*}
 
 % ============================================================
 \bibliographystyle{plain}
