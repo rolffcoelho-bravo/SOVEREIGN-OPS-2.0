@@ -2225,8 +2225,8 @@ Requires Python~$\geq$3.12. Install from source:
 
 \noindent\textbf{Full SEES Pipeline (all pillars combined):}
 \begin{verbatim}
-    from sovereign_ops import sees_synthesise, SEESReport
-    report: SEESReport = sees_synthesise(
+    from sovereign_ops import SEES, SEESReport
+    report: SEESReport = SEES(
         dataset_id="ESA-AD-v2",
         model_id="darp-v2.1.1",
         asset_id="mission-1",
