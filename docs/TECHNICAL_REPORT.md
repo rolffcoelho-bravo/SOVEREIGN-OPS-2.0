@@ -449,7 +449,22 @@ The methodology builds on several established foundations:
 
 All novel methodology, algorithms, and research findings are the intellectual property of **ShockBridge Pulse Research Lab**. The public repository is released under the Apache 2.0 License for the software implementation; proprietary algorithms and commercial methods are maintained in a separate private repository.
 
-## 12. Research Roadmap
+## 12. EU AI Act Compliance (Regulation 2024/1689)
+
+The EU AI Act establishes mandatory requirements for high-risk AI systems, including transparency, auditability, and human oversight. DARP's architecture directly addresses these requirements:
+
+| EU AI Act Requirement | DARP Implementation |
+|---|---|
+| **Transparency** (Art. 13) | Structured 5-outcome decision envelope with explicit abstention vocabulary (BLOCK, DEGRADE, ABSTAIN, ALERT, INVESTIGATE) |
+| **Auditability** (Art. 12) | SHA-256 provenance chains from raw source bytes to final decision, verifiable by independent audit |
+| **Human Oversight** (Art. 14) | INVESTIGATE and ABSTAIN outcomes route uncertain cases to human operators rather than forcing automated decisions |
+| **Immutability** | 99 frozen Pydantic contracts (`extra="forbid"`, `frozen=True`) prevent silent modification of decision logic after deployment |
+| **Risk Management** (Art. 9) | Conflict mass monitoring (kappa >= 0.15 triggers escalation) with per-pillar evidence diagnostics |
+| **Data Governance** (Art. 10) | DOI-pinned datasets with dual-hash (SHA-256 + MD5) verification; acquisition receipts for every source |
+
+The cryptographic provenance chain provides end-to-end auditability: every decision can be traced from raw source bytes through every intermediate computation to the final sealed outcome. The frozen contract types ensure that decision logic cannot be silently modified after deployment, addressing the immutability requirements that regulatory auditors expect from production AI systems.
+
+## 13. Research Roadmap
 
 ### Completed milestones
 

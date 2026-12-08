@@ -628,6 +628,20 @@ SOVEREIGN OPS enforces reliability through **99 frozen Pydantic models** with `e
 
 Full contract catalogue is available in the [Technical Report](docs/TECHNICAL_REPORT.md#contract-type-catalogue).
 
+### EU AI Act Compliance (Regulation 2024/1689)
+
+DARP's architecture directly addresses the mandatory requirements for high-risk AI systems established by the EU AI Act:
+
+| EU AI Act Requirement | DARP Implementation |
+|---|---|
+| **Transparency** | Structured 5-outcome decision envelope with explicit abstention vocabulary |
+| **Auditability** | SHA-256 provenance chains from raw source bytes to final decision |
+| **Human oversight** | INVESTIGATE/ABSTAIN outcomes route uncertain cases to human operators |
+| **Immutability** | 99 frozen Pydantic contracts (`extra="forbid"`, `frozen=True`) |
+| **Risk management** | Conflict mass monitoring ($\kappa \geq 0.15$ triggers escalation) |
+
+As regulatory frameworks mature across jurisdictions, DARP provides a concrete, validated foundation for deploying AI systems that are auditable, explainable, and defensible under regulatory scrutiny.
+
 ## Documentation
 
 | Document | Description |
