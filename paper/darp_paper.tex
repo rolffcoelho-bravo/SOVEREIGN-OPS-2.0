@@ -2163,9 +2163,6 @@ SDK, and all evidence artefacts are archived at Zenodo
 
 \section*{Data Availability and Software}
 \label{sec:data-availability}
-\enlargethispage{12\baselineskip}
-
-\small
 
 \subsection*{Archived Software}
 
@@ -2181,7 +2178,7 @@ The complete DARP implementation (v2.1.1) is archived at Zenodo under Apache 2.0
 \subsection*{Python SDK}
 
 The \texttt{shockbridge-sovereign-ops} Python package (import name:
-\texttt{sovereign\_ops}) exposes 13 public symbols.
+\texttt{sovereign\_ops}) exposes 13 public symbols for programmatic use.
 Requires Python~$\geq$3.12. Install from source:
 
 \vspace{6pt}
@@ -2192,22 +2189,22 @@ Requires Python~$\geq$3.12. Install from source:
     uv sync --locked
 \end{verbatim}
 
-\noindent\textbf{P1: Airy Wavelet Spectral Analysis}
+\noindent\textbf{P1: Airy Wavelet Spectral Analysis (GMW $\beta$=3, $\gamma$=3)}
 \begin{verbatim}
     import numpy as np
     from sovereign_ops import airy_cwt
 
-    signal = np.load("telemetry.npy")          # shape (N,)
-    scales = np.logspace(-1, 1, 64)            # 64 log-spaced scales
-    W = airy_cwt(signal, scales, beta=3, gamma=3)  # shape (64, N)
-    scalogram = np.abs(W) ** 2                 # energy scalogram
+    signal = np.load("telemetry.npy")              # shape (N,)
+    scales = np.logspace(-1, 1, 64)                # 64 log-spaced scales
+    W = airy_cwt(signal, scales, beta=3, gamma=3)  # shape (64, N), complex128
+    scalogram = np.abs(W) ** 2                     # energy scalogram
 \end{verbatim}
 
 \noindent\textbf{P2--P4: Entropy, Conformal, Dempster--Shafer Fusion}
 \begin{verbatim}
-    from sovereign_ops import renyi_spectrum      # alpha-spectrum
-    from sovereign_ops import conformal_threshold # calibrated threshold
-    from sovereign_ops import dempster_combine    # evidence fusion
+    from sovereign_ops import renyi_spectrum        # P2: alpha-spectrum
+    from sovereign_ops import conformal_threshold   # P3: calibrated threshold
+    from sovereign_ops import dempster_combine      # P4: evidence fusion
 \end{verbatim}
 
 \noindent\textbf{Cross-Domain Transfer Validation (CDTV):}
@@ -2215,29 +2212,40 @@ Requires Python~$\geq$3.12. Install from source:
     from sovereign_ops import run_cdtv_pipeline, CDTVConfig
 \end{verbatim}
 
-\noindent\textbf{R Interface.}
-An R package (\texttt{sovereignops}) provides access to the full
-DARP pipeline via \texttt{reticulate}, enabling integration with
-R-based statistical workflows.  Source: \texttt{r\_package/} in the
-repository.
+\subsection*{R Interface}
 
-\noindent\textbf{Quick Start Vignette.}
+An R package (\texttt{sovereignops}) provides access to the full DARP
+pipeline via \texttt{reticulate}, enabling integration with R-based
+statistical workflows.  The package exports three functions:
+\texttt{darp\_configure()} (environment setup),
+\texttt{darp\_verify\_contracts()} (contract validation), and
+\texttt{darp\_run\_vignette()} (end-to-end demonstration).
+Source: \texttt{r\_package/} in the repository.
+
+\subsection*{Quick Start Vignette}
+
 A self-contained example (\texttt{examples/quickstart.py}) executes
 all four SEES pillars on synthetic data with annotated output,
 providing a working entry point in under 30 lines:
+
 \begin{verbatim}
     uv run python examples/quickstart.py
 \end{verbatim}
 
+\noindent The vignette produces a full SEES report including Airy wavelet
+scalogram, R\'{e}nyi $\alpha$-spectrum divergence, conformal thresholds,
+and the final Dempster--Shafer fusion with belief intervals and conflict
+mass.  A cross-domain transfer example is also provided
+(\texttt{examples/cross\_domain\_transfer.py}).
+
 \subsection*{Datasets}
 
-\footnotesize
-\noindent All evaluation datasets are independently DOI-pinned and not redistributed.
-Acquisition scripts verify each dataset with dual-hash (SHA-256 + MD5) verification.
+All evaluation datasets are independently DOI-pinned and not redistributed.
+Acquisition scripts download and verify each dataset from its original source
+with dual-hash (SHA-256 + MD5) verification.
 
 \vspace{4pt}
 \begin{center}
-\small
 \begin{tabular}{llll}
 \toprule
 \textbf{Sector} & \textbf{Dataset} & \textbf{Source} & \textbf{License} \\
@@ -2252,12 +2260,24 @@ Defence & CICIDS-2017 (6.4\,GB) & UNB & Public \\
 
 \subsection*{Reproduction}
 
-\noindent All results can be reproduced:
-\texttt{uv run {-}{-}locked python scripts/run\_empirical\_demo.py} (full pipeline),
-\texttt{uv run {-}{-}locked python scripts/run\_cross\_sector\_validation.py} (CDTV),
-\texttt{uv run {-}{-}locked python scripts/run\_sacp\_validation.py} (SACP),
-\texttt{uv run {-}{-}locked pytest} (965 tests).
-Dashboard: \url{https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html}.
+All results reported in this paper can be reproduced from the archived source:
+
+\begin{verbatim}
+    # Full 4-sector empirical demonstration
+    uv run --locked python scripts/run_empirical_demo.py
+
+    # Cross-sector transfer validation (6 pairwise CDTV tests)
+    uv run --locked python scripts/run_cross_sector_validation.py
+
+    # SACP calibration + post-SACP CDTV
+    uv run --locked python scripts/run_sacp_validation.py
+
+    # Complete test suite (965 tests, mypy --strict, ruff)
+    uv run --locked pytest
+\end{verbatim}
+
+\noindent\textbf{Interactive research dashboard:}
+\url{https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html}
 
 % ============================================================
 % References on a new page, back to two-column
