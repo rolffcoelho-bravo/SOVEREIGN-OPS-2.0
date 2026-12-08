@@ -1579,6 +1579,34 @@ html{scroll-behavior:smooth}
   </div>
 </section>
 
+<!-- ═══════════ EU AI ACT COMPLIANCE ═══════════ -->
+<section class="section reveal" id="eu-ai-act">
+  <h2 class="section__title">EU AI Act Compliance (Regulation 2024/1689)</h2>
+  <p class="section__subtitle" style="text-align:left">DARP's architecture directly addresses mandatory requirements for high-risk AI systems.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px">
+      <div style="font-weight:600;color:var(--blue);font-size:0.82rem;margin-bottom:4px">Transparency</div>
+      <div style="font-size:0.78rem;color:var(--text-secondary)">5-outcome decision envelope with explicit abstention vocabulary (BLOCK, DEGRADE, ABSTAIN, ALERT, INVESTIGATE)</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px">
+      <div style="font-weight:600;color:var(--aqua);font-size:0.82rem;margin-bottom:4px">Auditability</div>
+      <div style="font-size:0.78rem;color:var(--text-secondary)">SHA-256 provenance chains from raw source bytes to final decision, verifiable by independent audit</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px">
+      <div style="font-weight:600;color:var(--good);font-size:0.82rem;margin-bottom:4px">Human Oversight</div>
+      <div style="font-size:0.78rem;color:var(--text-secondary)">INVESTIGATE and ABSTAIN outcomes route uncertain cases to human operators rather than forcing decisions</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px">
+      <div style="font-weight:600;color:var(--purple);font-size:0.82rem;margin-bottom:4px">Immutability</div>
+      <div style="font-size:0.78rem;color:var(--text-secondary)">99 frozen Pydantic contracts (extra="forbid", frozen=True) prevent silent modification of decision logic</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px">
+      <div style="font-weight:600;color:var(--pink);font-size:0.82rem;margin-bottom:4px">Risk Management</div>
+      <div style="font-size:0.78rem;color:var(--text-secondary)">Conflict mass monitoring (kappa >= 0.15 triggers escalation) with per-pillar evidence diagnostics</div>
+    </div>
+  </div>
+</section>
+
 <!-- ═══════════ CI PIPELINE ═══════════ -->
 <section class="section reveal" id="ci">
   <h2 class="section__title">CI Pipeline</h2>
