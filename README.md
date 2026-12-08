@@ -7,6 +7,7 @@
 **A Reliability Framework with Structured Abstention and Provable Cross-Domain Transfer**
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24364517.svg)](https://doi.org/10.5281/zenodo.24364517)
+[![Working Paper](https://img.shields.io/badge/Working%20Paper-Available-orange.svg)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759)
 [![CI](https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/actions/workflows/ci.yml/badge.svg)](https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/actions)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/release/python-3120/)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-green.svg)](LICENSE)
@@ -646,6 +647,7 @@ As regulatory frameworks mature across jurisdictions, DARP provides a concrete, 
 
 | Document | Description |
 |---|---|
+| [**Scientific Working Paper**](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759) | Full research paper (in preparation for IEEE TKDE submission) |
 | [**Research Dashboard**](https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html) | Interactive project frontpage with live metrics and methodology visualization |
 | [**Technical Report**](docs/TECHNICAL_REPORT.md) | Complete methodology, mathematical foundations, and empirical findings |
 | [Product Contract](PRODUCT_CONTRACT.md) | 8 binding boundaries the system must respect |
@@ -695,6 +697,8 @@ For complete provenance details, licensing, and verification steps, see **[Data 
 This repository (`SOVEREIGN-OPS-2.0`) contains the open research platform. Proprietary algorithms, commercial methods, and sensitive configurations live in a separate private repository. The public project is fully functional without private components.
 
 ## Citation
+
+**Scientific Working Paper:** [https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759)
 
 ```bibtex
 @software{shockbridgepulse_sovereign_ops_2026,
