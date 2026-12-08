@@ -751,7 +751,9 @@ transfer validation framework.
 
 \begin{figure*}[!htbp]
 \centering
+\vspace{-8pt}
 \includegraphics[width=0.92\textwidth]{../figures/airy_wavelet_analysis.pdf}
+\vspace{-6pt}
 \caption{Airy wavelet analysis (GMW $\beta\!=\!3$, $\gamma\!=\!3$).
   \textbf{(a)}~Time-domain representation showing analytic (complex)
   structure with compact support.
@@ -2149,11 +2151,25 @@ framework's core contribution, and it applies wherever operational
 decisions must be auditable, explainable, and defensible under
 regulatory scrutiny.
 
+The EU AI Act (Regulation 2024/1689)~\cite{euaiact2024}
+establishes mandatory requirements for high-risk AI systems,
+including transparency, auditability, and human oversight.
+DARP's architecture directly addresses these requirements:
+the cryptographic provenance chain provides end-to-end
+auditability, the structured abstention vocabulary enforces
+explicit uncertainty communication, and the frozen contract
+types ensure that decision logic cannot be silently modified
+after deployment.  As regulatory frameworks mature across
+jurisdictions, the demand for reliability infrastructure
+that is both mathematically grounded and operationally
+deployable will intensify.  DARP provides a concrete,
+validated foundation for meeting that demand.
+
 The implementation is fully open-source under Apache~2.0, comprising
 47 source modules (14,800+ lines), 99 frozen Pydantic contract
 types, 965 automated tests, and SHA-256 provenance chains from raw
 source bytes to final decision.  The complete codebase, the Python
-SDK, and all evidence artefacts are archived at Zenodo
+SDK, R interface, and all evidence artefacts are archived at Zenodo
 (DOI:~\url{https://doi.org/10.5281/zenodo.24364517}).
 
 % ============================================================
