@@ -503,11 +503,11 @@ fused = dempster_combine(mass_spectral, mass_entropy)
 ### SDK Usage: Full SEES Pipeline (All Pillars Combined)
 
 ```python
-from sovereign_ops import sees_synthesise, SEESReport
+from sovereign_ops import SEES, SEESReport
 
 # Requires outputs from each pillar (P1, P2, P3) as typed contracts.
 # See individual pillar examples above for how to produce each input.
-report: SEESReport = sees_synthesise(
+report: SEESReport = SEES(
     dataset_id="ESA-AD-v2",
     model_id="darp-v2.1.1",
     asset_id="mission-1",
