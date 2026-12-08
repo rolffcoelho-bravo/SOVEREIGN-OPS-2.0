@@ -130,13 +130,13 @@ sovereign-ops-2.0-v2.1.1/
 
 | Field | Value |
 |-------|-------|
-| **Title** | Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection |
+| **Title** | Sovereign Ops 2.0: Domain-Aware Reliability Protocol for Cross-Sector Operational Assurance |
 | **Upload type** | Software |
 | **Version** | 2.1.1 |
 | **Creators** | Pereira, Rodolfo: ShockBridge Pulse Research Lab |
 | **License** | Apache-2.0 |
 | **Description** | DARP is a reliability framework for cross-domain operational assurance spanning aerospace (ESA), energy (EDP SCADA), financial (FRED), and defense (CICIDS-2017) sectors. Core innovations: Spectral-Entropic Evidence Synthesis (SEES) using Airy wavelets (GMW β=3, γ=3), Adaptive Spectral Regime Detection (ASRD), Cross-Domain Transfer Validation (CDTV), and Sector-Adaptive Calibration Protocol (SACP). 6/6 TRANSFER_VALIDATED after bidirectional SACP. Validated with 965 tests under mypy --strict type checking. |
-| **Keywords** | anomaly-detection, reliability-engineering, abstention, domain-aware, mission-critical, cross-sector, airy-wavelets, conformal-prediction, dempster-shafer, cryptographic-provenance |
+| **Keywords** | operational-reliability, reliability-engineering, abstention, domain-aware, mission-critical, cross-sector, airy-wavelets, conformal-prediction, dempster-shafer, cryptographic-provenance, eu-ai-act |
 
 4. **Related identifiers** (add each as "cites"):
 

@@ -13,7 +13,7 @@ authors = [
   { name = "Rodolfo Pereira", email = "research@shockbridgepulse.com" },
 ]
 keywords = [
-  "anomaly-detection",
+  "operational-reliability",
   "reliability",
   "cross-domain",
   "transfer-learning",

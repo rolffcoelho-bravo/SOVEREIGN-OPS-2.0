@@ -62,7 +62,7 @@ If compilation fails:
 
 **Title:**
 ```
-Domain-Aware Reliability Protocol (DARP): Abstention-First Anomaly Detection with Sector-Adaptive Calibration Across Four Critical Infrastructure Sectors
+DARP: A Reliability Framework with Structured Abstention and Provable Cross-Domain Transfer for Critical Infrastructure
 ```
 
 **Authors:**
@@ -124,10 +124,10 @@ Once you have the arXiv ID, update:
 
 Short:
 ```
-DARP: Abstention-First Cross-Sector Anomaly Detection with Sector-Adaptive Calibration
+DARP: Structured Abstention and Cross-Domain Transfer for Critical Infrastructure Reliability
 ```
 
 Medium:
 ```
-Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection with Airy Wavelet Analysis and Conformal Prediction
+Domain-Aware Reliability Protocol for Cross-Sector Operational Assurance with Airy Wavelet Analysis and Conformal Prediction
 ```

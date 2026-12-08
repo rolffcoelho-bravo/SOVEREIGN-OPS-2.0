@@ -125,7 +125,7 @@ uv run --locked python scripts/generate_figures.py       # publication figures
 ```bibtex
 @software{pereira2026darp,
   author    = {Pereira, Rodolfo},
-  title     = {Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection},
+  title     = {Sovereign Ops 2.0: Domain-Aware Reliability Protocol for Cross-Sector Operational Assurance},
   year      = {2026},
   version   = {2.1.1},
   doi       = {10.5281/zenodo.24364518},
