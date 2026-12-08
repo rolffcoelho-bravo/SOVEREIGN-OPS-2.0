@@ -2223,6 +2223,21 @@ Requires Python~$\geq$3.12. Install from source:
     from sovereign_ops import dempster_combine      # P4: evidence fusion
 \end{verbatim}
 
+\noindent\textbf{Full SEES Pipeline (all pillars combined):}
+\begin{verbatim}
+    from sovereign_ops import sees_synthesise, SEESReport
+    report: SEESReport = sees_synthesise(
+        dataset_id="ESA-AD-v2",
+        model_id="darp-v2.1.1",
+        asset_id="mission-1",
+        spectral=spectral_score,
+        entropy=entropy_profile,
+        conformal=conformal_set,
+    )
+    print(report.sees_score)        # plausibility of anomaly [0, 1]
+    print(report.characterisation)  # joint_dominant | spectral_dominant | ...
+\end{verbatim}
+
 \noindent\textbf{Cross-Domain Transfer Validation (CDTV):}
 \begin{verbatim}
     from sovereign_ops import run_cdtv_pipeline, CDTVConfig
