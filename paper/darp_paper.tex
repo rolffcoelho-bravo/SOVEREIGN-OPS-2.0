@@ -1488,7 +1488,9 @@ domain pairs.
   \texttt{TRANSFER\_VALIDATED} are reported in
   \Cref{tab:cdtv-post-sacp}.}
 \label{tab:cdtv}
-\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}ccc@{}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
 \toprule
 Domain Pair & Pass & $\Delta_{\mathrm{rel}}$ & Verdict \\
 \midrule
@@ -1502,7 +1504,7 @@ EDP--CICIDS & 5/5 & 0.121 & \textcolor{passgreen}{\textsc{valid.}} \\
 \rowcolor{airyblue!8}
 \textbf{FRED--CICIDS} & \textbf{4/5} & \textbf{0.908} & \textcolor{warnAmber}{\textsc{partial}} \\
 \bottomrule
-\end{tabular*}
+\end{tabular}
 \end{table}
 
 % ================================================================
@@ -1577,9 +1579,10 @@ operates correctly regardless of the underlying signal family.
   exceed the bound, confirming distribution-free validity across
   fundamentally different signal families.}
 \label{tab:coverage}
+\small
 \begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
 \toprule
-Sector & Emp.\ Cov. & Guarantee & Margin \\
+Sector & Emp.\ Cov. & Guar. & Margin \\
 \midrule
 Aerospace (ESA)  & 0.952 & 0.950 & $+$0.002 \\
 Energy (EDP)     & 0.954 & 0.950 & $+$0.004 \\
