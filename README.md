@@ -698,7 +698,7 @@ This repository (`SOVEREIGN-OPS-2.0`) contains the open research platform. Propr
 
 ## Citation
 
-**Scientific Working Paper:** [https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759)
+**Scientific Working Paper:** [DARP: A Reliability Framework with Structured Abstention and Provable Cross-Domain Transfer for Critical Infrastructure](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759)
 
 ```bibtex
 @software{shockbridgepulse_sovereign_ops_2026,
