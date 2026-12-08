@@ -465,22 +465,19 @@ uv sync --locked
 pip install git+https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0.git
 ```
 
-### SDK Usage: SEES Pipeline
+### SDK Usage: Airy Wavelet Spectral Analysis (P1)
 
 ```python
 import numpy as np
-from sovereign_ops import SEES, SEESConfig, SEESReport
+from sovereign_ops import airy_cwt
 
-# Configure the SEES pipeline
-config = SEESConfig()  # defaults: beta=3.0, gamma=3.0 (Airy wavelet)
+# Load telemetry signal
+signal = np.load("telemetry.npy")              # shape (N,)
+scales = np.logspace(-1, 1, 64)                # 64 log-spaced scales
 
-# Analyse a signal against a reference baseline
-sees = SEES(config=config)
-report: SEESReport = sees.analyse(signal, reference)
-
-print(report.verdict)  # 'normal' | 'anomalous' | 'uncertain'
-print(report.belief_anomaly)  # Dempster-Shafer belief in [0, 1]
-print(report.conflict_mass)  # Evidence conflict (kappa < 0.15 = concordant)
+# Compute Airy CWT (GMW beta=3, gamma=3)
+W = airy_cwt(signal, scales, beta=3.0, gamma=3.0)  # shape (64, N), complex128
+scalogram = np.abs(W) ** 2                     # energy scalogram
 ```
 
 ### SDK Usage: Individual Pillars
