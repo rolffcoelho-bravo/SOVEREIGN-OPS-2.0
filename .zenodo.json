@@ -1,6 +1,6 @@
 {
-  "title": "Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Sector Anomaly Detection",
-  "description": "Research software implementing the Domain-Aware Reliability Protocol (DARP) — a shared governance layer for alerting, abstention, and evidence synthesis across four critical infrastructure sectors: aerospace (ESA), energy (EDP SCADA), financial markets (FRED), and defense/cybersecurity (CICIDS-2017). Features Airy wavelet spectral analysis, Rényi entropy profiling, conformal prediction, Dempster-Shafer fusion, adaptive regime detection, 5-pillar cross-domain transfer validation, and sector-adaptive calibration protocol (SACP) with Hill-estimator tail correction for heteroskedastic financial data. 99 frozen Pydantic contracts with SHA-256 cryptographic provenance. 882 automated tests under strict type checking. Empirically validated with real DOI-pinned datasets across all four sectors.",
+  "title": "Sovereign Ops 2.0: Domain-Aware Reliability Protocol for Cross-Sector Operational Assurance",
+  "description": "Research software implementing the Domain-Aware Reliability Protocol (DARP), a 10-gate governance framework (G0 through G9) for structured alerting, calibrated abstention, and spectral-entropic evidence synthesis across four critical infrastructure sectors: aerospace (ESA), energy (EDP SCADA), financial markets (FRED), and defence/cybersecurity (CICIDS-2017). The methodology fuses Airy wavelet (Generalised Morse, beta=3, gamma=3) spectral analysis, Renyi entropy profiling, conformal prediction with finite-sample coverage guarantees, and Dempster-Shafer evidence combination through the Spectral-Entropic Evidence Synthesis (SEES) pipeline. Includes Adaptive Spectral Regime Detection (ASRD) with CUSUM and PAM clustering, 5-pillar Cross-Domain Transfer Validation (CDTV) achieving 6/6 sector-pair transfer validation (max relative divergence 0.008), and the Sector-Adaptive Calibration Protocol (SACP) with Hill-estimator tail correction for heteroskedastic financial data. 99 frozen Pydantic contracts with SHA-256 cryptographic provenance. 965 automated tests under strict type checking (mypy --strict). EU AI Act (Regulation 2024/1689) compliance mapping across Articles 9, 10, 12, 13, and 14. Empirically validated with real DOI-pinned datasets across all four sectors. Python SDK (shockbridge-sovereign-ops) and R interface (sovereignops) included.",
   "creators": [
     {
       "name": "Pereira, Rodolfo",
@@ -11,7 +11,7 @@
   "access_right": "open",
   "license": "Apache-2.0",
   "keywords": [
-    "anomaly-detection",
+    "operational-reliability",
     "reliability-engineering",
     "abstention",
     "domain-aware",
@@ -31,7 +31,10 @@
     "data-sovereignty",
     "sector-adaptive-calibration",
     "hill-estimator",
-    "regime-detection"
+    "regime-detection",
+    "eu-ai-act",
+    "cross-domain-transfer",
+    "evidence-synthesis"
   ],
   "doi": "10.5281/zenodo.24364518",
   "related_identifiers": [
