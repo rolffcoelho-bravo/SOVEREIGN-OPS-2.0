@@ -2023,37 +2023,111 @@ during patient state transitions.
 We presented DARP, a domain-aware reliability framework that provides
 structured abstention, cryptographic provenance, and provable
 cross-domain transfer for mission-critical operational assurance.  The
-framework introduces five novel methodological contributions (5-layer
-confirmatory evaluation, SEES, ASRD, CDTV, and SACP) and demonstrates
-their effectiveness across four critical infrastructure sectors:
-aerospace, energy, financial markets, and defence/cybersecurity.
+framework introduces five novel methodological contributions: a
+5-layer confirmatory evaluation pipeline, Spectral-Entropic Evidence
+Synthesis (SEES), Adaptive Spectral Regime Detection (ASRD),
+Cross-Domain Transfer Validation (CDTV), and the Sector-Adaptive
+Calibration Protocol (SACP).  Validation spans four critical
+infrastructure sectors with fundamentally different physical dynamics:
+aerospace telemetry, energy grid vibration, financial volatility, and
+network intrusion traffic.
 
-Five central findings emerge.  First, Airy wavelets
-($\beta{=}3,\gamma{=}3$) deliver $1.8\text{--}2.5\times$ higher
-spectral discrimination than Haar, with the strongest superiority
-($2.54\times$) on FRED financial data, confirming a domain-invariant
-advantage that \emph{strengthens} on complex heteroskedastic signals.
-Second, pre-SACP CDTV reveals an honest calibration boundary: all
-three FRED pairs pass Pillars 1--3 and 5 perfectly but fail Pillar~4
-($\Delta_{\mathrm{rel}} \approx 0.92$), correctly identifying where
-the calibration landscape changes in kind rather than scale.
-Third, the Sector-Adaptive Calibration Protocol (SACP), applied
-bidirectionally to all four sectors with regime-aware Hill tail-index
-correction, resolves this boundary: all six pairwise comparisons
-achieve \texttt{TRANSFER\_VALIDATED} (5/5) with
-$\max \Delta_{\mathrm{rel}} = 0.008$ (tolerance~$0.15$).
-Fourth, distribution-free conformal coverage holds at
-$0.950 \pm 0.003$ across all sectors without domain-specific
-calibration.
-Fifth, the complete pipeline (Airy CWT, R\'{e}nyi profiling,
-conformal prediction, Dempster--Shafer fusion, ASRD regime tracking,
-CDTV validation, and SACP normalisation) has polynomial computational
-complexity $\mathcal{O}(NS\log N \cdot K^2)$ and executes in under
-90~seconds for the four-sector configuration.
+\subsection{Principal Findings}
 
-The implementation is fully open-source under Apache 2.0, with 99
-frozen contract types, 965 automated tests, and SHA-256 provenance
-from source bytes to final decision.
+Five central findings emerge from the empirical evaluation.
+
+\textbf{F1: Airy wavelets provide domain-invariant spectral
+superiority.}  The Generalised Morse Wavelet specialisation
+($\beta{=}3,\gamma{=}3$) delivers $1.8\text{--}2.5\times$ higher
+Jensen--Shannon divergence than Haar across all four sectors, with the
+strongest advantage ($2.54\times$) on FRED financial data.  This
+confirms that the Airy wavelet's sharper bandpass selectivity and
+optimal time-bandwidth product translate to practical discrimination
+gains that \emph{strengthen} on complex heteroskedastic signals,
+precisely where conventional wavelets underperform.
+
+\textbf{F2: CDTV reveals honest calibration boundaries.}  Pre-SACP
+transfer validation exposes a genuine boundary: all three FRED pairs
+pass Pillars 1--3 and 5 perfectly but fail Pillar~4 (Decision
+Boundaries, $\Delta_{\mathrm{rel}} \approx 0.92$).  Rather than
+masking this failure, DARP correctly identifies where the calibration
+landscape changes in kind, not merely in scale.  This honest
+failure mode directly motivates the SACP extension.
+
+\textbf{F3: SACP achieves universal transfer.}  Bidirectional
+regime-aware calibration with Hill tail-index correction resolves
+every Pillar~4 failure.  All six pairwise comparisons achieve
+\texttt{TRANSFER\_VALIDATED}~(5/5) with
+$\max\Delta_{\mathrm{rel}} = 0.008$ against a tolerance of~$0.15$.
+The key insight is that SACP must be applied bidirectionally: the
+calibration landscape is asymmetric, and unidirectional normalisation
+leaves residual boundary divergence.
+
+\textbf{F4: Conformal coverage is distribution-free.}  Empirical
+coverage holds at $0.950 \pm 0.003$ across all four sectors at
+$\epsilon = 0.05$ without domain-specific calibration.  The tight
+spread ($\pm 0.003$) across signals with radically different
+distributional properties confirms that conformal prediction operates
+correctly regardless of the underlying signal family.
+
+\textbf{F5: Polynomial complexity enables operational deployment.}
+The complete pipeline (Airy CWT, R\'{e}nyi profiling, conformal
+prediction, Dempster--Shafer fusion, ASRD regime tracking, CDTV
+validation, and SACP normalisation) has computational complexity
+$\mathcal{O}(NS\log N \cdot K^2)$ and executes in under 90~seconds
+for the four-sector configuration, well within operational latency
+budgets for the target domains.
+
+\subsection{Limitations}
+
+Three limitations warrant acknowledgement.  First, FRED financial
+labels are constructed from a VIX z-score threshold rather than
+expert annotation; while this systematic proxy captures known periods
+of market stress and is standard for financial regime detection, it
+differs in kind from the expert-annotated labels available in the
+aerospace and cybersecurity sectors.  Second, the current evaluation
+covers four sectors; additional domains (healthcare monitoring,
+industrial IoT, smart grid micro-generation) would strengthen the
+generality claim.  Third, ASRD's regime detection relies on CUSUM,
+which assumes piecewise stationarity; processes with continuous
+drift rather than discrete regime transitions may require alternative
+change-point methods.
+
+\subsection{Future Directions}
+
+Three directions follow naturally.  First, online SEES would extend
+the current batch pipeline to streaming inference with incremental
+Dempster--Shafer updates, enabling real-time deployment in systems
+where latency budgets preclude batch processing.  Second, learned
+wavelet bases (parameterising $\beta$ and $\gamma$ as differentiable
+functions of the input) could adapt the spectral analysis to
+domain-specific frequency structures while preserving the analytical
+guarantees of the GMW family.  Third, hierarchical CDTV would
+validate transfer not only between sectors but between operational
+regimes within a sector, formalising the intuition that a detector
+calibrated on nominal aerospace telemetry should not be trusted
+during eclipse transitions without recalibration evidence.
+
+\subsection{Broader Significance}
+
+DARP reframes the reliability question for operational intelligence.
+Rather than asking ``how accurate is this detector?'' the framework
+asks ``under what conditions can this detector's decisions be
+trusted, and what should the system do when trust cannot be
+established?''  The five-outcome decision envelope, the structured
+abstention pathways, and the cryptographic provenance chain together
+provide a governance infrastructure within which any underlying
+detector can operate with formal reliability guarantees.  The
+analogy to type systems is precise: DARP does not produce better
+anomaly scores; it guarantees reliability properties about whatever
+scores the underlying detector produces.
+
+The implementation is fully open-source under Apache 2.0, comprising
+47 source modules (14,800+ lines), 99 frozen Pydantic contract
+types, 965 automated tests, and SHA-256 provenance chains from raw
+source bytes to final decision.  The complete codebase, the Python
+SDK, and all evidence artefacts are archived at Zenodo
+(DOI:~\url{https://doi.org/10.5281/zenodo.24364517}).
 
 % ============================================================
 % Force references to start on a new page
