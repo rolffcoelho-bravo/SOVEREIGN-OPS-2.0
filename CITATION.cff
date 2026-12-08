@@ -50,3 +50,6 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24364518"
     description: "Zenodo archive of this release"
+  - type: url
+    value: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759"
+    description: "Scientific working paper"
