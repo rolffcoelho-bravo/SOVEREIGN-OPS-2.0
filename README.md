@@ -500,6 +500,30 @@ threshold = conformal_threshold(calibration_scores, significance_level=0.05)
 fused = dempster_combine(mass_spectral, mass_entropy)
 ```
 
+### SDK Usage: Full SEES Pipeline (All Pillars Combined)
+
+```python
+from sovereign_ops import sees_synthesise, SEESReport
+
+# Requires outputs from each pillar (P1, P2, P3) as typed contracts.
+# See individual pillar examples above for how to produce each input.
+report: SEESReport = sees_synthesise(
+    dataset_id="ESA-AD-v2",
+    model_id="darp-v2.1.1",
+    asset_id="mission-1",
+    spectral=spectral_score,       # from airy_cwt pipeline
+    entropy=entropy_profile,       # from renyi_spectrum pipeline
+    conformal=conformal_set,       # from conformal_threshold pipeline
+    spectral_uncertainty=0.15,
+    entropy_uncertainty=0.15,
+    conformal_uncertainty=0.10,
+)
+
+print(report.sees_score)           # Plausibility of anomaly [0, 1]
+print(report.fusion)               # Dempster-Shafer combined result
+print(report.characterisation)     # joint_dominant | spectral_dominant | ...
+```
+
 ### SDK Usage: Cross-Domain Transfer Validation
 
 ```python
