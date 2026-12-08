@@ -2163,7 +2163,7 @@ SDK, and all evidence artefacts are archived at Zenodo
 
 \section*{Data Availability and Software}
 \label{sec:data-availability}
-\enlargethispage{2\baselineskip}
+\enlargethispage{12\baselineskip}
 
 \small
 
@@ -2180,8 +2180,9 @@ The complete DARP implementation (v2.1.1) is archived at Zenodo under Apache 2.0
 
 \subsection*{Python SDK}
 
-The \texttt{sovereign\_ops} package exposes 13 public symbols for programmatic use.
-Install from source:
+The \texttt{shockbridge-sovereign-ops} Python package (import name:
+\texttt{sovereign\_ops}) exposes 13 public symbols.
+Requires Python~$\geq$3.12. Install from source:
 
 \vspace{6pt}
 \noindent\textbf{Installation:}
@@ -2214,10 +2215,25 @@ Install from source:
     from sovereign_ops import run_cdtv_pipeline, CDTVConfig
 \end{verbatim}
 
+\noindent\textbf{R Interface.}
+An R package (\texttt{sovereignops}) provides access to the full
+DARP pipeline via \texttt{reticulate}, enabling integration with
+R-based statistical workflows.  Source: \texttt{r\_package/} in the
+repository.
+
+\noindent\textbf{Quick Start Vignette.}
+A self-contained example (\texttt{examples/quickstart.py}) executes
+all four SEES pillars on synthetic data with annotated output,
+providing a working entry point in under 30 lines:
+\begin{verbatim}
+    uv run python examples/quickstart.py
+\end{verbatim}
+
 \subsection*{Datasets}
 
+\footnotesize
 \noindent All evaluation datasets are independently DOI-pinned and not redistributed.
-Acquisition scripts download and verify each dataset with dual-hash (SHA-256 + MD5) verification.
+Acquisition scripts verify each dataset with dual-hash (SHA-256 + MD5) verification.
 
 \vspace{4pt}
 \begin{center}
@@ -2236,18 +2252,12 @@ Defence & CICIDS-2017 (6.4\,GB) & UNB & Public \\
 
 \subsection*{Reproduction}
 
-\noindent All results can be reproduced from the archived source:
-
-\begin{verbatim}
-    uv run --locked python scripts/run_empirical_demo.py          # Full 4-sector pipeline
-    uv run --locked python scripts/run_cross_sector_validation.py  # 6 pairwise CDTV
-    uv run --locked python scripts/run_sacp_validation.py          # SACP + post-SACP CDTV
-    uv run --locked pytest                                         # 965 tests
-\end{verbatim}
-
-\vspace{2pt}
-\noindent\textbf{Interactive research dashboard:}
-\url{https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html}
+\noindent All results can be reproduced:
+\texttt{uv run {-}{-}locked python scripts/run\_empirical\_demo.py} (full pipeline),
+\texttt{uv run {-}{-}locked python scripts/run\_cross\_sector\_validation.py} (CDTV),
+\texttt{uv run {-}{-}locked python scripts/run\_sacp\_validation.py} (SACP),
+\texttt{uv run {-}{-}locked pytest} (965 tests).
+Dashboard: \url{https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html}.
 
 % ============================================================
 % References on a new page, back to two-column
