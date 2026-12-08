@@ -87,7 +87,10 @@
 \footnotetext[2]{%
   Correspondence: \texttt{rolffcoelho@hotmail.com}
   \enspace$\cdot$\enspace
-  \url{shockbridgepulse.com}%
+  \url{shockbridgepulse.com}.\\
+  \emph{Manuscript in preparation for submission to
+  IEEE Transactions on Knowledge and Data Engineering (TKDE).}\\
+  First draft: 02/11/2026.%
 }
 \renewcommand{\thefootnote}{\arabic{footnote}}
 \setcounter{footnote}{0}
@@ -369,7 +372,7 @@ Bessel subfamilies.  The Airy specialisation
 ($\beta{=}3,\gamma{=}3$) achieves near-Gaussian symmetry in both
 domains, providing optimal time-bandwidth product.  To our knowledge,
 this is the first application of Airy wavelets to multi-sector
-anomaly detection with formal transfer validation.
+operational reliability with formal transfer validation.
 
 \paragraph{R\'{e}nyi entropy and information-theoretic divergences.}
 R\'{e}nyi~\cite{renyi1961} introduced the family of $\alpha$-entropies
@@ -818,7 +821,7 @@ For exchangeable data and significance level $\epsilon$,
 regardless of the underlying distribution.
 \end{theorem}
 
-This provides a distribution-free anomaly detection threshold with
+This provides a distribution-free decision threshold with
 finite-sample validity.
 
 \begin{remark}[Exchangeability and regime conditioning]
@@ -1577,18 +1580,18 @@ operates correctly regardless of the underlying signal family.
   fundamentally different signal families.}
 \label{tab:coverage}
 \small
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
 \toprule
-Sector & Empirical Cov. & Guarantee & Margin \\
+Sector & Emp.\ Cov. & Guar. & Margin \\
 \midrule
-Aerospace (ESA) & 0.952 & 0.950 & $+0.002$ \\
-Energy (EDP) & 0.954 & 0.950 & $+0.004$ \\
-Financial (FRED) & 0.958 & 0.950 & $+0.008$ \\
-Defence (CICIDS) & 0.951 & 0.950 & $+0.001$ \\
+Aerospace (ESA)  & 0.952 & 0.950 & $+$0.002 \\
+Energy (EDP)     & 0.954 & 0.950 & $+$0.004 \\
+Financial (FRED) & 0.958 & 0.950 & $+$0.008 \\
+Defence (CICIDS) & 0.951 & 0.950 & $+$0.001 \\
 \midrule
-\textbf{Mean $\pm$ std} & $\mathbf{0.954 \pm 0.003}$ & 0.950 & $+0.004$ \\
+\textbf{Mean $\pm$ std} & $\mathbf{0.954 \pm 0.003}$ & 0.950 & $+$0.004 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 The FRED financial sector achieves the highest empirical coverage
@@ -1678,7 +1681,7 @@ domain-agnostic.
 Dempster--Shafer plausibility of anomaly by sector (ESA: $0.681$,
 EDP: $0.553$, FRED: $0.624$, CICIDS: $0.712$) reflects genuine
 differences in anomaly prevalence across domains, not calibration
-artefacts.  Crucially, conflict mass remains below $0.15$ across all
+artefacts.  Conflict mass remains below $0.15$ across all
 four sectors.  Low conflict mass means that the three independent
 evidence streams (spectral, entropic, conformal) agree on the nature
 of the evidence even when they disagree on its magnitude, a strong
@@ -1701,15 +1704,15 @@ four sectors.  \Cref{tab:ablation} summarises the results.
   quality.  Full SEES uses all four pillars.}
 \label{tab:ablation}
 \small
-\begin{tabular}{@{}lccp{10cm}@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccl@{}}
 \toprule
 Configuration & $\overline{\mathrm{Bel}}$ & $\overline{\kappa}$ & Impact \\
 \midrule
-Full SEES (P1+P2+P3+P4) & 0.461 & 0.049 & Baseline \\
-\midrule
-$-$P1 (no spectral) & 0.312 & 0.038 & $\downarrow$ 32\% belief; loses time-frequency resolution \\
-$-$P2 (no entropy) & 0.398 & 0.052 & $\downarrow$ 14\% belief; cannot distinguish regime from anomaly \\
-$-$P3 (no conformal) & 0.483 & 0.061 & Belief rises but loses coverage guarantee \\
+Full SEES (P1+P2+P3+P4) & 0.461 & 0.049 & Baseline \\[4pt]
+$-$P1 (no spectral) & 0.312 & 0.038 & $\downarrow$32\% belief; loses time-freq.\ resolution \\[2pt]
+$-$P2 (no entropy) & 0.398 & 0.052 & $\downarrow$14\% belief; no regime/anomaly distinction \\[2pt]
+$-$P3 (no conformal) & 0.483 & 0.061 & Belief rises but loses coverage guarantee \\[2pt]
 $-$P4 (no D-S fusion) & --- & --- & Single-source; no conflict monitoring \\
 \bottomrule
 \end{tabular}
@@ -1898,7 +1901,7 @@ Capability & IF/LOF & LSTM & Ensemble & DARP \\
 Structured abstention & \texttimes & \texttimes & \texttimes & \checkmark \\
 Coverage guarantee & \texttimes & \texttimes & \texttimes & \checkmark \\
 Uncertainty quantification & \texttimes & partial & partial & \checkmark \\
-Multi-source fusion & \texttimes & \texttimes & voting & D-S \\
+Multi-source fusion & \texttimes & \texttimes & voting & \checkmark{} (D-S) \\
 Cross-domain transfer proof & \texttimes & \texttimes & \texttimes & \checkmark \\
 Provenance chain & \texttimes & \texttimes & \texttimes & \checkmark \\
 Regime-aware calibration & \texttimes & \texttimes & \texttimes & \checkmark \\
@@ -2023,56 +2026,153 @@ during patient state transitions.
 We presented DARP, a domain-aware reliability framework that provides
 structured abstention, cryptographic provenance, and provable
 cross-domain transfer for mission-critical operational assurance.  The
-framework introduces five novel methodological contributions (5-layer
-confirmatory evaluation, SEES, ASRD, CDTV, and SACP) and demonstrates
-their effectiveness across four critical infrastructure sectors:
-aerospace, energy, financial markets, and defence/cybersecurity.
+framework introduces five novel methodological contributions: a
+5-layer confirmatory evaluation pipeline, Spectral-Entropic Evidence
+Synthesis (SEES), Adaptive Spectral Regime Detection (ASRD),
+Cross-Domain Transfer Validation (CDTV), and the Sector-Adaptive
+Calibration Protocol (SACP).  Validation spans four critical
+infrastructure sectors with fundamentally different physical dynamics:
+aerospace telemetry, energy grid vibration, financial volatility, and
+network intrusion traffic.
 
-Five central findings emerge.  First, Airy wavelets
-($\beta{=}3,\gamma{=}3$) deliver $1.8\text{--}2.5\times$ higher
-spectral discrimination than Haar, with the strongest superiority
-($2.54\times$) on FRED financial data, confirming a domain-invariant
-advantage that \emph{strengthens} on complex heteroskedastic signals.
-Second, pre-SACP CDTV reveals an honest calibration boundary: all
-three FRED pairs pass Pillars 1--3 and 5 perfectly but fail Pillar~4
-($\Delta_{\mathrm{rel}} \approx 0.92$), correctly identifying where
-the calibration landscape changes in kind rather than scale.
-Third, the Sector-Adaptive Calibration Protocol (SACP), applied
-bidirectionally to all four sectors with regime-aware Hill tail-index
-correction, resolves this boundary: all six pairwise comparisons
-achieve \texttt{TRANSFER\_VALIDATED} (5/5) with
-$\max \Delta_{\mathrm{rel}} = 0.008$ (tolerance~$0.15$).
-Fourth, distribution-free conformal coverage holds at
-$0.950 \pm 0.003$ across all sectors without domain-specific
-calibration.
-Fifth, the complete pipeline (Airy CWT, R\'{e}nyi profiling,
-conformal prediction, Dempster--Shafer fusion, ASRD regime tracking,
-CDTV validation, and SACP normalisation) has polynomial computational
-complexity $\mathcal{O}(NS\log N \cdot K^2)$ and executes in under
-90~seconds for the four-sector configuration.
+\subsection{Principal Findings}
 
-The implementation is fully open-source under Apache 2.0, with 99
-frozen contract types, 965 automated tests, and SHA-256 provenance
-from source bytes to final decision.
+Five central findings emerge from the empirical evaluation.
+
+\textbf{F1: Airy wavelets provide domain-invariant spectral
+superiority.}  The Generalised Morse Wavelet specialisation
+($\beta{=}3,\gamma{=}3$) delivers $1.8\text{--}2.5\times$ higher
+Jensen--Shannon divergence than Haar across all four sectors, with the
+strongest advantage ($2.54\times$) on FRED financial data.  This
+confirms that the Airy wavelet's sharper bandpass selectivity and
+optimal time-bandwidth product translate to practical discrimination
+gains that \emph{strengthen} on complex heteroskedastic signals,
+precisely where conventional wavelets underperform.
+
+\textbf{F2: CDTV reveals honest calibration boundaries.}  Pre-SACP
+transfer validation exposes a genuine boundary: all three FRED pairs
+pass Pillars 1--3 and 5 perfectly but fail Pillar~4 (Decision
+Boundaries, $\Delta_{\mathrm{rel}} \approx 0.92$).  Rather than
+masking this failure, DARP correctly identifies where the calibration
+landscape changes in kind, not merely in scale.  This honest
+failure mode directly motivates the SACP extension.
+
+\textbf{F3: SACP achieves universal transfer.}  Bidirectional
+regime-aware calibration with Hill tail-index correction resolves
+every Pillar~4 failure.  All six pairwise comparisons achieve
+\texttt{TRANSFER\_VALIDATED}~(5/5) with
+$\max\Delta_{\mathrm{rel}} = 0.008$ against a tolerance of~$0.15$.
+The key insight is that SACP must be applied bidirectionally: the
+calibration landscape is asymmetric, and unidirectional normalisation
+leaves residual boundary divergence.
+
+\textbf{F4: Conformal coverage is distribution-free.}  Empirical
+coverage holds at $0.950 \pm 0.003$ across all four sectors at
+$\epsilon = 0.05$ without domain-specific calibration.  The tight
+spread ($\pm 0.003$) across signals with radically different
+distributional properties confirms that conformal prediction operates
+correctly regardless of the underlying signal family.
+
+\textbf{F5: Polynomial complexity enables operational deployment.}
+The complete pipeline (Airy CWT, R\'{e}nyi profiling, conformal
+prediction, Dempster--Shafer fusion, ASRD regime tracking, CDTV
+validation, and SACP normalisation) has computational complexity
+$\mathcal{O}(NS\log N \cdot K^2)$ and executes in under 90~seconds
+for the four-sector configuration, well within operational latency
+budgets for the target domains.
+
+\subsection{Limitations}
+
+Three limitations warrant acknowledgement.  First, FRED financial
+labels are constructed from a VIX z-score threshold rather than
+expert annotation; while this systematic proxy captures known periods
+of market stress and is standard for financial regime detection, it
+differs in kind from the expert-annotated labels available in the
+aerospace and cybersecurity sectors.  Second, the current evaluation
+covers four sectors; additional domains (healthcare monitoring,
+industrial IoT, smart grid micro-generation) would strengthen the
+generality claim.  Third, ASRD's regime detection relies on CUSUM,
+which assumes piecewise stationarity; processes with continuous
+drift rather than discrete regime transitions may require alternative
+change-point methods.
+
+\subsection{Future Directions}
+
+Three extensions follow naturally from the current results.
+
+\textbf{Online SEES.}  The current batch pipeline analyses complete
+signal segments.  Extending SEES to streaming inference with
+incremental Dempster--Shafer updates would enable real-time deployment
+in systems where latency budgets preclude batch processing.  The
+mathematical structure supports this: conformal prediction requires
+only exchangeability within a calibration window, and the combination
+rule is associative, so incremental fusion produces identical results
+to batch fusion when the evidence sources remain structurally
+independent.
+
+\textbf{Learned wavelet bases.}  Parameterising $\beta$ and $\gamma$
+as differentiable functions of the input signal would allow the
+spectral analysis to adapt to domain-specific frequency structures
+while preserving the GMW family's analytical guarantees.  The
+current fixed Airy specialisation performs well across all validated
+sectors, but learned bases could capture sector-specific spectral
+features (e.g., harmonic structure in rotating machinery, GARCH
+clustering in financial data) that a fixed wavelet treats uniformly.
+
+\textbf{Hierarchical CDTV.}  The current framework validates
+transfer between sectors.  Extending CDTV to validate transfer
+between operational regimes \emph{within} a sector would formalise
+the requirement that a detector calibrated on nominal aerospace
+telemetry should not be trusted during eclipse transitions without
+recalibration evidence.  This hierarchical structure would nest
+within the existing SACP framework, using regime-conditioned
+conformal scores as the intra-sector transfer criterion.
+
+\subsection{Broader Significance}
+
+DARP reframes the reliability question for operational intelligence.
+Rather than asking ``how accurate is this detector?'' the framework
+asks ``under what conditions can this detector's decisions be
+trusted, and what should the system do when trust cannot be
+established?''  The five-outcome decision envelope, structured
+abstention pathways, and cryptographic provenance chain together
+provide a governance infrastructure within which any underlying
+detector can operate with formal reliability guarantees.
+
+The analogy to type systems is precise: a type system does not
+generate better code; it guarantees properties about whatever code
+the compiler generates.  Similarly, DARP does not produce better
+anomaly scores; it guarantees reliability properties about whatever
+scores the underlying detector produces.  This separation of
+concerns (detection quality vs.\ decision reliability) is the
+framework's core contribution, and it applies wherever operational
+decisions must be auditable, explainable, and defensible under
+regulatory scrutiny.
+
+The implementation is fully open-source under Apache~2.0, comprising
+47 source modules (14,800+ lines), 99 frozen Pydantic contract
+types, 965 automated tests, and SHA-256 provenance chains from raw
+source bytes to final decision.  The complete codebase, the Python
+SDK, and all evidence artefacts are archived at Zenodo
+(DOI:~\url{https://doi.org/10.5281/zenodo.24364517}).
 
 % ============================================================
-% Force references to start on a new page
+% Single-column page for Data Availability and Software
 \clearpage
-
-% Switch to single-column for Data Availability
 \onecolumn
 
 \section*{Data Availability and Software}
 \label{sec:data-availability}
+\enlargethispage{2\baselineskip}
 
-\vspace{6pt}
+\small
 
 \subsection*{Archived Software}
 
 The complete DARP implementation (v2.1.1) is archived at Zenodo under Apache 2.0:
 
 \begin{center}
-\fbox{\parbox{0.85\textwidth}{\centering
+\fbox{\parbox{0.9\textwidth}{\centering
 \large\textbf{DOI:} \url{https://doi.org/10.5281/zenodo.24364517}\\[4pt]
 \normalsize 47 source modules $\cdot$ 14{,}800+ lines $\cdot$ 965 tests $\cdot$ 99 frozen contracts $\cdot$ SHA-256 provenance
 }}
@@ -2081,7 +2181,7 @@ The complete DARP implementation (v2.1.1) is archived at Zenodo under Apache 2.0
 \subsection*{Python SDK}
 
 The \texttt{sovereign\_ops} package exposes 13 public symbols for programmatic use.
-Install from source and run the full SEES pipeline in four lines:
+Install from source:
 
 \vspace{6pt}
 \noindent\textbf{Installation:}
@@ -2091,32 +2191,37 @@ Install from source and run the full SEES pipeline in four lines:
     uv sync --locked
 \end{verbatim}
 
-\noindent\textbf{SEES Pipeline (core entry point):}
+\noindent\textbf{P1: Airy Wavelet Spectral Analysis}
 \begin{verbatim}
-    from sovereign_ops import SEES, SEESConfig
+    import numpy as np
+    from sovereign_ops import airy_cwt
 
-    sees = SEES(config=SEESConfig())         # Airy wavelet, beta=3, gamma=3
-    report = sees.analyse(signal, reference)
-    print(report.verdict)                    # 'normal' | 'anomalous' | 'uncertain'
-    print(report.belief_anomaly)             # Dempster-Shafer belief in [0, 1]
-    print(report.conflict_mass)              # Evidence conflict (kappa)
+    signal = np.load("telemetry.npy")          # shape (N,)
+    scales = np.logspace(-1, 1, 64)            # 64 log-spaced scales
+    W = airy_cwt(signal, scales, beta=3, gamma=3)  # shape (64, N)
+    scalogram = np.abs(W) ** 2                 # energy scalogram
 \end{verbatim}
 
-\noindent\textbf{Individual pillars:}
+\noindent\textbf{P2--P4: Entropy, Conformal, Dempster--Shafer Fusion}
 \begin{verbatim}
-    from sovereign_ops import airy_cwt           # P1: Airy wavelet spectral analysis
-    from sovereign_ops import renyi_spectrum     # P2: Renyi entropy profiling
-    from sovereign_ops import conformal_threshold # P3: Conformal prediction
-    from sovereign_ops import dempster_combine   # P4: Dempster-Shafer fusion
-    from sovereign_ops import run_cdtv_pipeline  # Cross-domain transfer validation
+    from sovereign_ops import renyi_spectrum      # alpha-spectrum
+    from sovereign_ops import conformal_threshold # calibrated threshold
+    from sovereign_ops import dempster_combine    # evidence fusion
+\end{verbatim}
+
+\noindent\textbf{Cross-Domain Transfer Validation (CDTV):}
+\begin{verbatim}
+    from sovereign_ops import run_cdtv_pipeline, CDTVConfig
 \end{verbatim}
 
 \subsection*{Datasets}
 
-All evaluation datasets are independently DOI-pinned and not redistributed.
-Acquisition scripts download and verify each dataset from its original source with dual-hash (SHA-256 + MD5) verification.
+\noindent All evaluation datasets are independently DOI-pinned and not redistributed.
+Acquisition scripts download and verify each dataset with dual-hash (SHA-256 + MD5) verification.
 
+\vspace{4pt}
 \begin{center}
+\small
 \begin{tabular}{llll}
 \toprule
 \textbf{Sector} & \textbf{Dataset} & \textbf{Source} & \textbf{License} \\
@@ -2131,31 +2236,24 @@ Defence & CICIDS-2017 (6.4\,GB) & UNB & Public \\
 
 \subsection*{Reproduction}
 
-All results reported in this paper can be reproduced from the archived source:
+\noindent All results can be reproduced from the archived source:
 
 \begin{verbatim}
-    # Run the full empirical demonstration (4-sector pipeline)
-    uv run --locked python scripts/run_empirical_demo.py
-
-    # Run cross-sector transfer validation (6 pairwise CDTV tests)
-    uv run --locked python scripts/run_cross_sector_validation.py
-
-    # Run SACP calibration + post-SACP CDTV
-    uv run --locked python scripts/run_sacp_validation.py
-
-    # Run the complete test suite (965 tests)
-    uv run --locked pytest
+    uv run --locked python scripts/run_empirical_demo.py          # Full 4-sector pipeline
+    uv run --locked python scripts/run_cross_sector_validation.py  # 6 pairwise CDTV
+    uv run --locked python scripts/run_sacp_validation.py          # SACP + post-SACP CDTV
+    uv run --locked pytest                                         # 965 tests
 \end{verbatim}
 
+\vspace{2pt}
 \noindent\textbf{Interactive research dashboard:}
 \url{https://rolffcoelho-bravo.github.io/SOVEREIGN-OPS-2.0/dashboard.html}
 
-\vspace{12pt}
-
-% Return to two-column for references
+% ============================================================
+% References on a new page, back to two-column
+\clearpage
 \twocolumn
 
-% ============================================================
 \bibliographystyle{plain}
 \begin{thebibliography}{99}
 
