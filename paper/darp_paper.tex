@@ -1701,15 +1701,15 @@ four sectors.  \Cref{tab:ablation} summarises the results.
   quality.  Full SEES uses all four pillars.}
 \label{tab:ablation}
 \small
-\begin{tabular}{@{}lccp{10cm}@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccl@{}}
 \toprule
 Configuration & $\overline{\mathrm{Bel}}$ & $\overline{\kappa}$ & Impact \\
 \midrule
-Full SEES (P1+P2+P3+P4) & 0.461 & 0.049 & Baseline \\
-\midrule
-$-$P1 (no spectral) & 0.312 & 0.038 & $\downarrow$ 32\% belief; loses time-frequency resolution \\
-$-$P2 (no entropy) & 0.398 & 0.052 & $\downarrow$ 14\% belief; cannot distinguish regime from anomaly \\
-$-$P3 (no conformal) & 0.483 & 0.061 & Belief rises but loses coverage guarantee \\
+Full SEES (P1+P2+P3+P4) & 0.461 & 0.049 & Baseline \\[4pt]
+$-$P1 (no spectral) & 0.312 & 0.038 & $\downarrow$32\% belief; loses time-freq.\ resolution \\[2pt]
+$-$P2 (no entropy) & 0.398 & 0.052 & $\downarrow$14\% belief; no regime/anomaly distinction \\[2pt]
+$-$P3 (no conformal) & 0.483 & 0.061 & Belief rises but loses coverage guarantee \\[2pt]
 $-$P4 (no D-S fusion) & --- & --- & Single-source; no conflict monitoring \\
 \bottomrule
 \end{tabular}
