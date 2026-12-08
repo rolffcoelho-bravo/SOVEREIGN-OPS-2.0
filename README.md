@@ -511,17 +511,17 @@ report: SEESReport = SEES(
     dataset_id="ESA-AD-v2",
     model_id="darp-v2.1.1",
     asset_id="mission-1",
-    spectral=spectral_score,       # from airy_cwt pipeline
-    entropy=entropy_profile,       # from renyi_spectrum pipeline
-    conformal=conformal_set,       # from conformal_threshold pipeline
+    spectral=spectral_score,  # from airy_cwt pipeline
+    entropy=entropy_profile,  # from renyi_spectrum pipeline
+    conformal=conformal_set,  # from conformal_threshold pipeline
     spectral_uncertainty=0.15,
     entropy_uncertainty=0.15,
     conformal_uncertainty=0.10,
 )
 
-print(report.sees_score)           # Plausibility of anomaly [0, 1]
-print(report.fusion)               # Dempster-Shafer combined result
-print(report.characterisation)     # joint_dominant | spectral_dominant | ...
+print(report.sees_score)  # Plausibility of anomaly [0, 1]
+print(report.fusion)  # Dempster-Shafer combined result
+print(report.characterisation)  # joint_dominant | spectral_dominant | ...
 ```
 
 ### SDK Usage: Cross-Domain Transfer Validation
