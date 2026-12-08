@@ -3,38 +3,42 @@
 White background, academic styling, suitable for IEEE two-column papers.
 """
 
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
+from scipy.signal import hilbert
 
 # ── Academic style ──────────────────────────────────────────────
-plt.rcParams.update({
-    "font.family": "serif",
-    "font.size": 9,
-    "axes.titlesize": 10,
-    "axes.labelsize": 9,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 7.5,
-    "figure.facecolor": "white",
-    "axes.facecolor": "white",
-    "axes.edgecolor": "#333333",
-    "axes.linewidth": 0.6,
-    "grid.linewidth": 0.4,
-    "grid.alpha": 0.3,
-    "lines.linewidth": 1.2,
-})
+plt.rcParams.update(
+    {
+        "font.family": "serif",
+        "font.size": 9,
+        "axes.titlesize": 10,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 7.5,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "axes.edgecolor": "#333333",
+        "axes.linewidth": 0.6,
+        "grid.linewidth": 0.4,
+        "grid.alpha": 0.3,
+        "lines.linewidth": 1.2,
+    }
+)
 
 # ── Colours (muted academic palette) ────────────────────────────
-C_AIRY = "#2563EB"       # blue
-C_HAAR = "#9CA3AF"       # grey
-C_REAL = "#2563EB"       # blue (real part)
-C_IMAG = "#F97316"       # orange (imaginary part)
-C_ANOMALY = "#DC2626"    # red accent
-C_BAR_AIRY = "#3B82F6"   # bar blue
-C_BAR_HAAR = "#D1D5DB"   # bar grey
+C_AIRY = "#2563EB"  # blue
+C_HAAR = "#9CA3AF"  # grey
+C_REAL = "#2563EB"  # blue (real part)
+C_IMAG = "#F97316"  # orange (imaginary part)
+C_ANOMALY = "#DC2626"  # red accent
+C_BAR_AIRY = "#3B82F6"  # bar blue
+C_BAR_HAAR = "#D1D5DB"  # bar grey
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -51,7 +55,7 @@ def gmw_time_domain(t, beta=3, gamma=3):
     with np.errstate(divide="ignore", invalid="ignore"):
         psi_hat = np.where(
             omega_pos > 0,
-            omega_pos**beta * np.exp(-omega_pos**gamma),
+            omega_pos**beta * np.exp(-(omega_pos**gamma)),
             0.0,
         )
     # Normalise
@@ -68,7 +72,7 @@ def gmw_time_domain(t, beta=3, gamma=3):
 # ══════════════════════════════════════════════════════════════════
 def gmw_freq_response(omega, beta=3, gamma=3):
     """GMW frequency response (normalised)."""
-    resp = np.where(omega > 0, omega**beta * np.exp(-omega**gamma), 0.0)
+    resp = np.where(omega > 0, omega**beta * np.exp(-(omega**gamma)), 0.0)
     return resp / np.max(resp)
 
 
@@ -125,20 +129,21 @@ ratios = [1.81, 1.76, 2.54, 1.16]
 # BUILD FIGURE
 # ══════════════════════════════════════════════════════════════════
 fig = plt.figure(figsize=(7.16, 5.8))  # IEEE two-column width
-gs = GridSpec(2, 2, figure=fig, hspace=0.38, wspace=0.32,
-              left=0.08, right=0.96, top=0.93, bottom=0.08)
+gs = GridSpec(
+    2, 2, figure=fig, hspace=0.38, wspace=0.32, left=0.08, right=0.96, top=0.93, bottom=0.08
+)
 
 # ── (a) Time Domain ─────────────────────────────────────────────
 ax_a = fig.add_subplot(gs[0, 0])
 t_td = np.linspace(-8, 8, 2048)
 psi = gmw_time_domain(t_td, beta=3, gamma=3)
 # Create analytic signal for imaginary part via Hilbert
-from scipy.signal import hilbert
 psi_analytic = hilbert(psi)
 
 ax_a.plot(t_td, np.real(psi_analytic), color=C_REAL, label="Real part", linewidth=1.3)
-ax_a.plot(t_td, np.imag(psi_analytic), color=C_IMAG, label="Imaginary part",
-          linewidth=1.3, linestyle="--")
+ax_a.plot(
+    t_td, np.imag(psi_analytic), color=C_IMAG, label="Imaginary part", linewidth=1.3, linestyle="--"
+)
 # Envelope
 envelope = np.abs(psi_analytic)
 ax_a.fill_between(t_td, -envelope, envelope, alpha=0.08, color=C_REAL)
@@ -156,10 +161,10 @@ omega = np.linspace(0, 8, 500)
 airy_resp = gmw_freq_response(omega, beta=3, gamma=3)
 haar_resp = haar_freq_response(omega)
 
-ax_b.plot(omega, airy_resp, color=C_AIRY, label=r"Airy ($\beta\!=\!3, \gamma\!=\!3$)",
-          linewidth=1.5)
-ax_b.plot(omega, haar_resp, color=C_HAAR, label="Haar", linewidth=1.3,
-          linestyle="--")
+ax_b.plot(
+    omega, airy_resp, color=C_AIRY, label=r"Airy ($\beta\!=\!3, \gamma\!=\!3$)", linewidth=1.5
+)
+ax_b.plot(omega, haar_resp, color=C_HAAR, label="Haar", linewidth=1.3, linestyle="--")
 ax_b.fill_between(omega, airy_resp, alpha=0.1, color=C_AIRY)
 ax_b.set_xlabel(r"Angular frequency ($\omega$)")
 ax_b.set_ylabel("Normalised magnitude")
@@ -173,8 +178,7 @@ ax_b.grid(True, alpha=0.2)
 ax_c = fig.add_subplot(gs[1, 0])
 t_sc, scales_sc, scalo = generate_scalogram()
 
-im = ax_c.pcolormesh(t_sc, scales_sc, scalo, cmap="YlOrRd", shading="auto",
-                      rasterized=True)
+im = ax_c.pcolormesh(t_sc, scales_sc, scalo, cmap="YlOrRd", shading="auto", rasterized=True)
 ax_c.set_yscale("log")
 ax_c.set_xlabel("Time (s)")
 ax_c.set_ylabel("Scale")
@@ -183,11 +187,18 @@ ax_c.set_title("(c)  Airy Scalogram with Anomaly Detection", fontweight="bold", 
 # Anomaly annotation
 ax_c.axvline(x=2.0, color=C_ANOMALY, linewidth=0.8, linestyle=":")
 ax_c.axvline(x=3.0, color=C_ANOMALY, linewidth=0.8, linestyle=":")
-ax_c.annotate("ANOMALY", xy=(2.5, scales_sc[-1] * 0.7),
-              fontsize=7.5, fontweight="bold", color=C_ANOMALY,
-              ha="center", va="top",
-              bbox=dict(boxstyle="round,pad=0.2", facecolor="white",
-                        edgecolor=C_ANOMALY, linewidth=0.8, alpha=0.9))
+ax_c.annotate(
+    "ANOMALY",
+    xy=(2.5, scales_sc[-1] * 0.7),
+    fontsize=7.5,
+    fontweight="bold",
+    color=C_ANOMALY,
+    ha="center",
+    va="top",
+    bbox=dict(
+        boxstyle="round,pad=0.2", facecolor="white", edgecolor=C_ANOMALY, linewidth=0.8, alpha=0.9
+    ),
+)
 
 cbar = fig.colorbar(im, ax=ax_c, fraction=0.046, pad=0.04)
 cbar.set_label("|CWT|", fontsize=8)
@@ -198,18 +209,40 @@ ax_d = fig.add_subplot(gs[1, 1])
 x = np.arange(len(sectors))
 width = 0.32
 
-bars_airy = ax_d.bar(x - width / 2, airy_jsd, width, label=r"Airy ($\beta\!=\!3, \gamma\!=\!3$)",
-                      color=C_BAR_AIRY, edgecolor="white", linewidth=0.5, zorder=3)
-bars_haar = ax_d.bar(x + width / 2, haar_jsd, width, label="Haar",
-                      color=C_BAR_HAAR, edgecolor="white", linewidth=0.5, zorder=3)
+bars_airy = ax_d.bar(
+    x - width / 2,
+    airy_jsd,
+    width,
+    label=r"Airy ($\beta\!=\!3, \gamma\!=\!3$)",
+    color=C_BAR_AIRY,
+    edgecolor="white",
+    linewidth=0.5,
+    zorder=3,
+)
+bars_haar = ax_d.bar(
+    x + width / 2,
+    haar_jsd,
+    width,
+    label="Haar",
+    color=C_BAR_HAAR,
+    edgecolor="white",
+    linewidth=0.5,
+    zorder=3,
+)
 
 # Ratio annotations
-for i, (ratio, airy_val) in enumerate(zip(ratios, airy_jsd)):
-    ax_d.annotate(f"{ratio:.1f}$\\times$",
-                  xy=(x[i] - width / 2, airy_val),
-                  xytext=(0, 5), textcoords="offset points",
-                  ha="center", va="bottom", fontsize=7.5, fontweight="bold",
-                  color=C_AIRY)
+for i, (ratio, airy_val) in enumerate(zip(ratios, airy_jsd, strict=False)):
+    ax_d.annotate(
+        f"{ratio:.1f}$\\times$",
+        xy=(x[i] - width / 2, airy_val),
+        xytext=(0, 5),
+        textcoords="offset points",
+        ha="center",
+        va="bottom",
+        fontsize=7.5,
+        fontweight="bold",
+        color=C_AIRY,
+    )
 
 ax_d.set_xlabel("")
 ax_d.set_ylabel("Jensen-Shannon Divergence", labelpad=2)

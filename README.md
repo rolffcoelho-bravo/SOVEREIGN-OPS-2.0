@@ -473,12 +473,12 @@ import numpy as np
 from sovereign_ops import airy_cwt
 
 # Load telemetry signal
-signal = np.load("telemetry.npy")              # shape (N,)
-scales = np.logspace(-1, 1, 64)                # 64 log-spaced scales
+signal = np.load("telemetry.npy")  # shape (N,)
+scales = np.logspace(-1, 1, 64)  # 64 log-spaced scales
 
 # Compute Airy CWT (GMW beta=3, gamma=3)
 W = airy_cwt(signal, scales, beta=3.0, gamma=3.0)  # shape (64, N), complex128
-scalogram = np.abs(W) ** 2                     # energy scalogram
+scalogram = np.abs(W) ** 2  # energy scalogram
 ```
 
 ### SDK Usage: Individual Pillars
