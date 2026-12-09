@@ -127,3 +127,7 @@ ax_b.plot(theta_ref, [1.0] * 100, "--", color="#999999", linewidth=0.6, alpha=0.
 out_path = "figures/airy_vs_haar_jsd.pdf"
 fig.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="white")
 print(f"Saved: {out_path}")
+
+out_png = "figures/airy_vs_haar_jsd.png"
+fig.savefig(out_png, dpi=200, bbox_inches="tight", facecolor="white")
+print(f"Saved: {out_png}")
