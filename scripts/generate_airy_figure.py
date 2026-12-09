@@ -259,7 +259,8 @@ out_path = "figures/airy_wavelet_analysis.pdf"
 fig.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="white")
 print(f"Saved: {out_path}")
 
-# Also save PNG for README
-out_png = "docs/figures/airy_wavelet_analysis.png"
+# Also save PNG (white academic version, alongside the PDF)
+# NOTE: docs/figures/airy_wavelet_analysis.png is the dark-themed version for README
+out_png = "figures/airy_wavelet_analysis.png"
 fig.savefig(out_png, dpi=200, bbox_inches="tight", facecolor="white")
 print(f"Saved: {out_png}")
