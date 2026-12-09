@@ -856,7 +856,7 @@ wheels = [
 
 [[package]]
 name = "shockbridge-sovereign-ops"
-version = "2.1.1"
+version = "2.1.2"
 source = { editable = "." }
 dependencies = [
     { name = "defusedxml" },
