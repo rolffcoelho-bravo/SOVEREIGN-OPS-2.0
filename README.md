@@ -93,7 +93,7 @@ The core spectral engine uses **Airy wavelets** (Generalized Morse Wavelet famil
 
 <div align="center">
 
-<img src="docs/figures/airy_wavelet_analysis.png" alt="Airy Wavelet Analysis: Time domain, frequency response, scalogram, and cross-sector discrimination" width="900">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/docs/figures/airy_wavelet_analysis.png" alt="Airy Wavelet Analysis: Time domain, frequency response, scalogram, and cross-sector discrimination" width="900">
 
 </div>
 
@@ -119,7 +119,7 @@ Empirical results across four critical infrastructure sectors, validated through
 | **Conformal coverage** | 0.950 | 0.950 | 0.950 | 0.950 |
 
 <div align="center">
-<img src="figures/airy_vs_haar_jsd.png" alt="Airy vs Haar JSD: Cross-sector spectral discrimination comparison" width="800">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/airy_vs_haar_jsd.png" alt="Airy vs Haar JSD: Cross-sector spectral discrimination comparison" width="800">
 </div>
 
 *Figure: Airy wavelets consistently outperform Haar across all four validated sectors (1.16×-2.54× discrimination ratio).*
@@ -157,19 +157,19 @@ After applying the **Sector-Adaptive Calibration Protocol (SACP)** bidirectional
 **6/6 TRANSFER_VALIDATED** (max Δ_rel = 0.008, tolerance 0.15). Bidirectional SACP resolves all Pillar 4 failures, proving the DARP governance infrastructure transfers across all four critical infrastructure sectors.
 
 <div align="center">
-<img src="figures/cdtv_transfer_matrix.png" alt="CDTV Transfer Matrix: 4×4 pairwise transfer validation heatmap" width="750">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/cdtv_transfer_matrix.png" alt="CDTV Transfer Matrix: 4×4 pairwise transfer validation heatmap" width="750">
 </div>
 
 *Figure: Cross-domain transfer validation matrix across all four sectors. Left: pre-SACP baseline. Right: post-SACP, all pairs green (6/6 TRANSFER\_VALIDATED).*
 
 <div align="center">
-<img src="figures/sacp_threshold_compression.png" alt="SACP Threshold Compression: Regime-specific threshold landscape" width="750">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/sacp_threshold_compression.png" alt="SACP Threshold Compression: Regime-specific threshold landscape" width="750">
 </div>
 
 *Figure: SACP compresses FRED conformal thresholds from 2.85 → 1.54, resolving the heteroskedastic calibration divergence.*
 
 <div align="center">
-<img src="figures/sacp_regime_analysis.png" alt="SACP Regime Analysis: VIX z-score partitioning and Hill indices" width="750">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/sacp_regime_analysis.png" alt="SACP Regime Analysis: VIX z-score partitioning and Hill indices" width="750">
 </div>
 
 *Figure: VIX z-score regime partitioning (calm/elevated/stressed/crisis) with per-regime Hill tail-index estimates.*
@@ -224,7 +224,7 @@ flowchart TD
 Each asset receives a structural label (`spectral_dominant`, `entropic_dominant`, `joint_dominant`, or `ambiguous`) that reveals *why* an anomaly was flagged, not just *whether* it was flagged.
 
 <div align="center">
-<img src="figures/sees_pipeline.png" alt="SEES Pipeline: Four-component spectral-entropic evidence synthesis" width="800">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/sees_pipeline.png" alt="SEES Pipeline: Four-component spectral-entropic evidence synthesis" width="800">
 </div>
 
 *Figure: SEES evidence synthesis pipeline. Airy wavelet spectral analysis, Rényi entropy profiling, conformal prediction, and Dempster-Shafer fusion.*
@@ -276,7 +276,7 @@ A three-component calibration framework that resolves conformal threshold diverg
 Applied bidirectionally to all four sectors, SACP compresses conformal thresholds into convergence (max Δ_rel = 0.008, tolerance 0.15), achieving **6/6 TRANSFER_VALIDATED** across all pairwise domain comparisons.
 
 <div align="center">
-<img src="figures/methodology_comparison.png" alt="Methodology Comparison: DARP vs competing operational reliability frameworks" width="800">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/methodology_comparison.png" alt="Methodology Comparison: DARP vs competing operational reliability frameworks" width="800">
 </div>
 
 *Figure: DARP methodology compared against competing cross-domain reliability frameworks across key capability dimensions.*
@@ -346,7 +346,7 @@ graph TB
 </div>
 
 <div align="center">
-<img src="figures/darp_architecture.png" alt="DARP Architecture: 10-gate development framework with sector routing" width="850">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/darp_architecture.png" alt="DARP Architecture: 10-gate development framework with sector routing" width="850">
 </div>
 
 *Figure: DARP 10-gate development framework showing the gated progression from foundation (G0) through cross-domain transfer validation (G9).*
@@ -373,7 +373,7 @@ graph TB
 **100% complete. All 10 gates passed.** 965 tests across 40 test modules. 47 source modules. 14,926 lines. mypy strict. 4 sectors validated.
 
 <div align="center">
-<img src="figures/gate_progress.png" alt="Gate Progress: Cumulative test growth across 10 gates" width="750">
+<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/gate_progress.png" alt="Gate Progress: Cumulative test growth across 10 gates" width="750">
 </div>
 
 *Figure: Cumulative test growth from G0 (38 tests) through G9 (965 tests), showing the gated progression of validation coverage.*
