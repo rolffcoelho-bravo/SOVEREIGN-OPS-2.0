@@ -509,7 +509,7 @@ from sovereign_ops import SEES, SEESReport
 # See individual pillar examples above for how to produce each input.
 report: SEESReport = SEES(
     dataset_id="ESA-AD-v2",
-    model_id="darp-v2.1.1",
+    model_id="darp-v2.1.4",
     asset_id="mission-1",
     spectral=spectral_score,  # from airy_cwt pipeline
     entropy=entropy_profile,  # from renyi_spectrum pipeline
@@ -733,7 +733,7 @@ This repository (`SOVEREIGN-OPS-2.0`) contains the open research platform. Propr
   organization = {ShockBridge Pulse Research Lab},
   url          = {https://github.com/rolffcoelho-bravo/sovereign-ops-2.0},
   doi          = {10.5281/zenodo.24364517},
-  version      = {2.1.1},
+  version      = {2.1.4},
   note         = {DARP, SEES, ASRD, CDTV, SACP, Airy wavelets, conformal prediction,
                   Dempster-Shafer fusion, Hill-estimator tail correction,
                   5-layer confirmatory evaluation, 4-sector cross-domain validation}
