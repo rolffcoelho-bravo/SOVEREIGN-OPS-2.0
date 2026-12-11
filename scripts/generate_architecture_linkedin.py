@@ -5,11 +5,10 @@ Dark professional theme with ShockBridge Pulse branding.
 """
 
 import matplotlib
-import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+from matplotlib.patches import FancyBboxPatch
 
 # ── LinkedIn newsletter cover (16:9 native, no stretching) ─────
 WIDTH_PX, HEIGHT_PX = 1280, 720
