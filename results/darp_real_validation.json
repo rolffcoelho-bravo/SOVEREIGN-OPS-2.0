@@ -11,6 +11,8 @@
     "delta": 0.05,
     "spectral_alpha": 0.05,
     "fused_alpha": 0.01,
+    "block_missing_fraction": 0.5,
+    "abstain_missing_fraction": 0.2,
     "calibration_fraction": 0.3,
     "n_null": 199,
     "airy": {

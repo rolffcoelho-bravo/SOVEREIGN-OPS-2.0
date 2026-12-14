@@ -130,6 +130,9 @@ DELTA = 0.05
 SPECTRAL_ALPHA = 0.05
 # Escalation level of the fused evidence, fixed before the rule was evaluated.
 FUSED_ALPHA = 0.01
+# Missing-data limits of the decision rule.
+BLOCK_MISSING = 0.5
+ABSTAIN_MISSING = 0.2
 CAL_FRACTION = 0.30
 N_NULL = 199
 SEED = 20261213
@@ -508,7 +511,7 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
         if not test[i]:
             continue
         seg = asset.values[win.start[i] : win.start[i] + asset.window]
-        if win.missing[i] > 0.5:
+        if win.missing[i] > BLOCK_MISSING:
             outcomes.append("BLOCK_DATA_INTEGRITY")
             continue
         x = interpolate(seg)
@@ -516,7 +519,7 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
             airy_div[i] = model.divergence(x)
             pvals[i] = model.p_value(x)
             haar_div[i] = js(haar_energy(x), haar_ref)
-        if win.missing[i] > 0.2:
+        if win.missing[i] > ABSTAIN_MISSING:
             outcomes.append("ABSTAIN_INSUFFICIENT_EVIDENCE")
             continue
         p_det = detector_p_value(cal_sorted, float(win.score[i]))
@@ -747,6 +750,8 @@ def main() -> None:
             "delta": DELTA,
             "spectral_alpha": SPECTRAL_ALPHA,
             "fused_alpha": FUSED_ALPHA,
+            "block_missing_fraction": BLOCK_MISSING,
+            "abstain_missing_fraction": ABSTAIN_MISSING,
             "calibration_fraction": CAL_FRACTION,
             "n_null": N_NULL,
             "airy": {"beta": 3.0, "gamma": 3.0, "n_scales": 16},
