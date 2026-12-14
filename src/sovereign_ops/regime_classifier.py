@@ -166,11 +166,12 @@ def build_change_point_series(
     Parameters
     ----------
     series : array
-        Spectral divergence series.
+        Spectral divergence series (any scale).  The first quarter is the
+        in-control reference used for standardisation.
     dataset_id : DatasetId
         Source dataset identifier.
     k, h : float
-        CUSUM parameters.
+        CUSUM allowance and decision interval in standard-deviation units.
 
     Returns
     -------
@@ -181,16 +182,34 @@ def build_change_point_series(
     cal_end = max(1, n // 4)
     mu_0 = float(np.mean(series[:cal_end])) if n > 0 else 0.0
     std_0 = float(np.std(series[:cal_end], ddof=1)) if cal_end > 1 else 1.0
+    # k and h are expressed in in-control standard deviations (Page 1954;
+    # Montgomery 2019).  The series is standardised before monitoring so that
+    # the same (k, h) has the same meaning on any scale.  Before this fix the
+    # raw series was monitored with k = 0.5, h = 4, which can never alarm on a
+    # Jensen-Shannon series bounded by ln 2.
+    # Noise scale from first differences (median absolute deviation), which a
+    # level shift affects in one difference only; this is far more stable than
+    # the standard deviation of a short calibration window.
+    sigma = std_0
+    if n >= 3:
+        diffs = np.diff(series)
+        mad = float(np.median(np.abs(diffs - np.median(diffs))))
+        sigma_diff = mad / (0.6745 * math.sqrt(2.0))
+        if np.isfinite(sigma_diff) and sigma_diff > 1e-12:
+            sigma = sigma_diff
+    if not (np.isfinite(sigma) and sigma > 1e-12):
+        sigma = 1.0
+    std_0 = sigma
+    z = (series - mu_0) / sigma
 
-    _states, cps = cusum_detect(series, k=k, h=h, mu_0=mu_0)
+    _states, cps = cusum_detect(z, k=k, h=h, mu_0=0.0)
 
-    # Estimate in-control ARL₀
-    # ARL₀ ≈ exp(2hk/σ²) / (2hk/σ²) for small k
-    ratio = 2 * h * k / max(std_0**2, 1e-12)
-    if ratio > 0:
-        # Cap exponent to prevent OverflowError: exp(700) ≈ 1e304
-        capped_ratio = min(ratio, 700.0)
-        arl_0 = math.exp(capped_ratio) / max(ratio, 1e-12)
+    # In-control ARL via Siegmund's approximation for a standardised
+    # Gaussian CUSUM: ARL0 = (exp(2kb) - 2kb - 1) / (2k^2), b = h + 1.166.
+    if k > 0:
+        b = h + 1.166
+        exponent = min(2.0 * k * b, 700.0)
+        arl_0 = (math.exp(exponent) - exponent - 1.0) / (2.0 * k * k)
     else:
         arl_0 = float("inf")
     arl_0 = min(arl_0, 1e10)  # cap for numerical sanity

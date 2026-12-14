@@ -56,12 +56,14 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
 
 from sovereign_ops.contracts import DatasetId
 from sovereign_ops.g7_contracts import (
+    AiryDivergenceCalibration,
     AiryScaleNode,
     AiryScalogramSpectrum,
     AiryWaveletConfig,
@@ -80,6 +82,9 @@ __all__ = [
     "airy_cwt",
     "build_airy_spectrum",
     "airy_spectral_divergence",
+    "airy_cone_of_influence",
+    "airy_divergence_pvalue",
+    "AiryNullModel",
 ]
 
 # ---------------------------------------------------------------------------
@@ -383,6 +388,8 @@ def airy_cwt(
     scales: NDArray[np.float64],
     beta: float = 3.0,
     gamma: float = 3.0,
+    *,
+    padding: Literal["reflect", "none"] = "reflect",
 ) -> NDArray[np.complex128]:
     """Compute the CWT using Generalized Morse Wavelets via FFT.
 
@@ -398,6 +405,11 @@ def airy_cwt(
         GMW β parameter (default 3.0: Airy wavelet).
     gamma:
         GMW γ parameter (default 3.0: Airy wavelet).
+    padding:
+        ``"reflect"`` (default) removes the mean and mirrors the signal at
+        both ends before the FFT, so the transform does not wrap the end of
+        the signal onto its start.  ``"none"`` reproduces the circular
+        transform of releases up to 2.1.4.
 
     Returns
     -------
@@ -420,24 +432,41 @@ def airy_cwt(
     clean = np.where(np.isnan(signal), 0.0, signal).astype(np.float64)
     n = len(clean)
 
-    # FFT of the signal
-    signal_fft = np.fft.fft(clean)
+    if padding == "reflect":
+        centred = clean - float(np.mean(clean))
+        work = np.concatenate([centred[::-1], centred, centred[::-1]])
+        offset = n
+    else:
+        work = clean
+        offset = 0
+    m = len(work)
+
+    # FFT of the (padded) signal
+    signal_fft = np.fft.fft(work)
 
     # Angular frequencies for the FFT
-    omega = 2.0 * np.pi * np.fft.fftfreq(n)
+    omega = 2.0 * np.pi * np.fft.fftfreq(m)
 
     # Allocate output
     coefficients = np.empty((len(scales), n), dtype=np.complex128)
 
     for i, s in enumerate(scales):
-        # Scaled wavelet in frequency domain: √s · Ψ̂(s·ω)
+        # Scaled wavelet in frequency domain: √s · Ψ̂(s·ω).  Ψ̂ is real, so
+        # its conjugate is itself.
         psi_scaled = math.sqrt(s) * airy_wavelet_frequency(s * omega, beta, gamma)
-        # Convolution via multiplication in frequency domain
-        # Using conjugate because CWT definition uses Ψ* in some conventions;
-        # for real-valued Airy wavelets in frequency domain, conj is identity.
-        coefficients[i, :] = np.fft.ifft(signal_fft * psi_scaled)
+        coefficients[i, :] = np.fft.ifft(signal_fft * psi_scaled)[offset : offset + n]
 
     return coefficients
+
+
+def airy_cone_of_influence(scale: float, beta: float = 3.0, gamma: float = 3.0) -> int:
+    """Number of samples at each edge affected by the boundary at ``scale``.
+
+    Uses the wavelet duration P·s/ω_p (Lilly 2017), with P = √(βγ) the
+    time-bandwidth product and ω_p the peak frequency.
+    """
+    p = math.sqrt(beta * gamma)
+    return int(math.ceil(p * scale / _airy_peak_frequency(beta, gamma)))
 
 
 def _make_airy_config(
@@ -495,15 +524,26 @@ def build_airy_spectrum(
     min_scale:
         Minimum scale (default 1.0).
     max_scale:
-        Maximum scale (default: signal_length / 4).
+        Maximum scale.  Default: the largest scale whose wavelet duration
+        P·s/ω_p fits in a quarter of the signal, so at least half of every
+        row lies outside the cone of influence.
 
     Returns
     -------
     AiryScalogramSpectrum contract.
+
+    Notes
+    -----
+    Scale energy is averaged over coefficients outside the cone of
+    influence only, so boundary artefacts do not enter the fingerprint.
+    Releases up to 2.1.4 used max_scale = n/4 (a wavelet longer than the
+    signal) and averaged over all coefficients.
     """
     n = len(signal)
+    p_tb = math.sqrt(beta * gamma)
     if max_scale is None:
-        max_scale = max(float(n) / 4.0, min_scale + 1.0)
+        fit = float(n) * _airy_peak_frequency(beta, gamma) / (4.0 * p_tb)
+        max_scale = max(fit, min_scale + 1.0)
 
     # Logarithmically spaced scales
     scales = np.logspace(
@@ -521,8 +561,9 @@ def build_airy_spectrum(
     nodes: list[AiryScaleNode] = []
 
     for i, s in enumerate(scales):
-        row = coefficients[i, :]
-        energy = float(np.sum(np.abs(row) ** 2)) / max(n, 1)
+        edge = min(airy_cone_of_influence(float(s), beta, gamma), max((n - 2) // 2, 0))
+        row = coefficients[i, edge : n - edge] if n - 2 * edge >= 2 else coefficients[i, :]
+        energy = float(np.mean(np.abs(row) ** 2)) if len(row) else 0.0
         total_energy += energy
 
         # Centre frequency at this scale (relative to sampling rate)
@@ -546,7 +587,7 @@ def build_airy_spectrum(
                 centre_frequency=round(centre_freq, 10),
                 energy=round(energy, 10),
                 mean_instantaneous_frequency=round(mean_if, 10),
-                coefficient_count=n,
+                coefficient_count=len(row),
             )
         )
 
@@ -654,4 +695,161 @@ def airy_spectral_divergence(
         dominant_anomaly_band=max_ratio_band,
         reference_sha256=ref_hash,
         test_sha256=test_hash,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Null calibration of the Airy divergence
+# ---------------------------------------------------------------------------
+
+
+def _window_energies(
+    x: NDArray[np.float64], n_scales: int, beta: float, gamma: float, max_scale: float
+) -> NDArray[np.float64]:
+    """Cone-of-influence-trimmed mean scale energies of one window."""
+    n = len(x)
+    scales = np.logspace(0.0, np.log10(max_scale), n_scales, dtype=np.float64)
+    coefficients = airy_cwt(np.asarray(x, dtype=np.float64), scales, beta=beta, gamma=gamma)
+    out = np.empty(n_scales, dtype=np.float64)
+    for i, sc in enumerate(scales):
+        edge = min(airy_cone_of_influence(float(sc), beta, gamma), max((n - 2) // 2, 0))
+        row = coefficients[i, edge : n - edge] if n - 2 * edge >= 2 else coefficients[i, :]
+        out[i] = float(np.mean(np.abs(row) ** 2))
+    return out
+
+
+def _js(p_energy: NDArray[np.float64], q_energy: NDArray[np.float64]) -> float:
+    p = np.maximum(p_energy / max(float(p_energy.sum()), _EPS), _EPS)
+    q = np.maximum(q_energy / max(float(q_energy.sum()), _EPS), _EPS)
+    m = 0.5 * (p + q)
+    return float(0.5 * np.sum(p * np.log(p / m)) + 0.5 * np.sum(q * np.log(q / m)))
+
+
+class AiryNullModel:
+    """Reference fingerprint and null divergences for one asset.
+
+    Built once from nominal history; scoring a window is then one transform
+    and one comparison.  Windows with non-finite values must be handled by
+    the caller (they carry no spectral evidence).
+    """
+
+    def __init__(
+        self,
+        history: NDArray[np.float64],
+        window_length: int,
+        *,
+        n_null: int = 199,
+        seed: int = 0,
+        n_scales: int = 16,
+        beta: float = 3.0,
+        gamma: float = 3.0,
+    ) -> None:
+        ref = np.asarray(history, dtype=np.float64)
+        if window_length < 8:
+            raise ValueError("window_length must be at least 8")
+        if len(ref) < 2 * window_length:
+            raise ValueError("history must be at least twice the window length")
+        if not np.all(np.isfinite(ref)):
+            raise ValueError("history must be finite")
+        self.window_length = window_length
+        self.n_scales = n_scales
+        self.beta = beta
+        self.gamma = gamma
+        self.seed = seed
+        self.max_scale = max(
+            float(window_length)
+            * _airy_peak_frequency(beta, gamma)
+            / (4.0 * math.sqrt(beta * gamma)),
+            2.0,
+        )
+        n_blocks = len(ref) // window_length
+        blocks = [ref[k * window_length : (k + 1) * window_length] for k in range(n_blocks)]
+        self.reference_energy = np.mean([self._energies(b) for b in blocks], axis=0)
+        rng = np.random.default_rng(seed)
+        starts = rng.integers(0, len(ref) - window_length + 1, size=n_null)
+        self.null = np.sort(
+            np.array([self.divergence(ref[st : st + window_length]) for st in starts])
+        )
+
+    def _energies(self, x: NDArray[np.float64]) -> NDArray[np.float64]:
+        return _window_energies(x, self.n_scales, self.beta, self.gamma, self.max_scale)
+
+    def divergence(self, window: NDArray[np.float64]) -> float:
+        """Jensen-Shannon divergence (nats) of a window from the reference."""
+        if len(window) != self.window_length:
+            raise ValueError("window has the wrong length")
+        return _js(self.reference_energy, self._energies(window))
+
+    def p_value(self, window: NDArray[np.float64]) -> float:
+        """Monte Carlo p-value of a window's divergence under the null."""
+        observed = self.divergence(window)
+        n_ge = len(self.null) - int(np.searchsorted(self.null, observed, side="left"))
+        return (1.0 + n_ge) / (len(self.null) + 1.0)
+
+
+def airy_divergence_pvalue(
+    reference_history: NDArray[np.float64],
+    test_window: NDArray[np.float64],
+    *,
+    dataset_id: DatasetId,
+    n_null: int = 99,
+    seed: int = 0,
+    n_scales: int = 16,
+    beta: float = 3.0,
+    gamma: float = 3.0,
+) -> AiryDivergenceCalibration:
+    """Calibrate an Airy divergence against windows of nominal history.
+
+    A raw Jensen-Shannon divergence depends on the number of scales, the
+    window length and the noise level, so it cannot be compared across
+    domains or against another transform.  This function returns a Monte
+    Carlo p-value: how unusual the test window's divergence is relative to
+    windows of the same length taken from the nominal reference history.
+
+    Parameters
+    ----------
+    reference_history:
+        Nominal history, at least twice as long as ``test_window``.
+    test_window:
+        Window to score.
+    dataset_id:
+        Domain identifier.
+    n_null:
+        Number of historical windows drawn for the null distribution.
+    seed:
+        Seed for the window draws (recorded in the contract).
+    n_scales, beta, gamma:
+        Scalogram settings, shared by reference, null and test.
+
+    Returns
+    -------
+    AiryDivergenceCalibration contract.
+    """
+    test = np.asarray(test_window, dtype=np.float64)
+    length = len(test)
+    if length < 8:
+        raise ValueError("Test window must have at least 8 samples")
+    if len(reference_history) < 2 * length:
+        raise ValueError("Reference history must be at least twice the window length")
+    if n_null < 1:
+        raise ValueError("n_null must be positive")
+    model = AiryNullModel(
+        np.asarray(reference_history, dtype=np.float64),
+        length,
+        n_null=n_null,
+        seed=seed,
+        n_scales=n_scales,
+        beta=beta,
+        gamma=gamma,
+    )
+    observed = model.divergence(test)
+    return AiryDivergenceCalibration(
+        dataset_id=dataset_id,
+        observed_js_divergence=round(float(observed), 10),
+        null_median_js_divergence=round(float(np.median(model.null)), 10),
+        p_value=round(model.p_value(test), 10),
+        n_null=n_null,
+        window_length=length,
+        reference_length=len(reference_history),
+        seed=seed,
     )

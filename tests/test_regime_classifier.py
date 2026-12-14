@@ -584,3 +584,27 @@ class TestAssignRegimeLabel:
         valid = {"nominal", "degraded", "anomalous", "transitional"}
         for c in complexities:
             assert _assign_regime_label(c, complexities) in valid
+
+
+class TestCUSUMStandardisationRegression:
+    """Regression for the audit finding that raw-scale CUSUM could never alarm."""
+
+    def test_bounded_jsd_series_with_shift_is_detected(self) -> None:
+        rng = np.random.default_rng(20261213)
+        before = 0.10 + 0.01 * rng.standard_normal(40)
+        after = 0.16 + 0.01 * rng.standard_normal(20)
+        series = np.clip(np.concatenate([before, after]), 0.0, np.log(2.0))
+        result = build_change_point_series(series, dataset_id="ESA-AD-v2")
+        assert result.n_detected >= 1
+        assert min(cp.location for cp in result.change_points) >= 40
+
+    def test_stationary_bounded_series_rarely_alarms(self) -> None:
+        rng = np.random.default_rng(7)
+        series = 0.10 + 0.01 * rng.standard_normal(60)
+        result = build_change_point_series(series, dataset_id="ESA-AD-v2")
+        assert result.n_detected <= 1
+
+    def test_arl0_matches_siegmund_for_standard_parameters(self) -> None:
+        series = np.linspace(0.0, 1.0, 40)
+        result = build_change_point_series(series, dataset_id="ESA-AD-v2", k=0.5, h=4.0)
+        assert 300.0 < result.average_run_length_0 < 380.0
