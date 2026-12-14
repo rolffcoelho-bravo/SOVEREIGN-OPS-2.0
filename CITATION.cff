@@ -15,7 +15,7 @@ abstract: >-
   markets (FRED, with NBER recession labels). Features Airy wavelet spectral
   evidence calibrated against nominal history, Renyi entropy profiling,
   conformal prediction with measured coverage, Dempster-Shafer fusion and
-  regime tracking, with SHA-256 provenance from source bytes to decisions.
+  regime tracking. Every input file is verified against a pinned SHA-256.
   Results published with releases up to 2.1.4 are withdrawn; see CORRECTIONS.md.
 keywords:
   - operational-reliability
@@ -37,13 +37,11 @@ keywords:
   - data-sovereignty
   - regime-detection
 license: Apache-2.0
-version: 2.1.4
-date-released: "2026-12-07"
-doi: "10.5281/zenodo.24364518"
+version: "2.2.0.dev0"
+# Development version on branch fix/real-data-integrity. No DOI yet: Zenodo
+# assigns one when 2.2.0 is released. The 2.1.4 archive
+# (10.5281/zenodo.24364518) carries withdrawn results; see CORRECTIONS.md.
 identifiers:
-  - type: doi
-    value: "10.5281/zenodo.24364518"
-    description: "Zenodo archive of this release"
   - type: url
     value: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759"
-    description: "Scientific working paper"
+    description: "Working paper on releases up to 2.1.4; its empirical results are withdrawn (see CORRECTIONS.md)"

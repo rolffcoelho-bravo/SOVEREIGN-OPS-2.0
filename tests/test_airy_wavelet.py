@@ -433,3 +433,37 @@ class TestAuditCalibrationFixes:
         assert p_nom.p_value > 0.05
         assert p_shift.p_value <= 0.02
         assert p_shift.observed_js_divergence > p_shift.null_median_js_divergence
+
+
+class TestAiryNullMissingData:
+    """Audit round 3: null windows must obey the scored-window gap rule."""
+
+    def test_null_uses_only_observed_windows(self) -> None:
+        from sovereign_ops.spectral import AiryNullModel
+
+        rng = np.random.default_rng(0)
+        n, w = 4000, 64
+        x = rng.standard_normal(n)
+        valid = np.ones(n, dtype=bool)
+        valid[2000:3500] = False  # long gap in the null half
+        x_filled = x.copy()
+        x_filled[2000:3500] = np.linspace(x[1999], x[3500], 1500)
+        m = AiryNullModel(x_filled, w, n_null=50, seed=1, valid=valid)
+        # observed null stretch is [1500, 2000) of the null half; up to 12 of
+        # 64 samples may be gap-filled, so starts 1488..1936 are eligible
+        assert m.n_null_candidates == 1936 - 1488 + 1
+
+    def test_rejects_history_without_valid_reference(self) -> None:
+        from sovereign_ops.spectral import AiryNullModel
+
+        x = np.random.default_rng(1).standard_normal(1000)
+        valid = np.zeros(1000, dtype=bool)
+        with pytest.raises(ValueError):
+            AiryNullModel(x, 64, n_null=10, valid=valid)
+
+    def test_valid_length_must_match(self) -> None:
+        from sovereign_ops.spectral import AiryNullModel
+
+        x = np.random.default_rng(2).standard_normal(1000)
+        with pytest.raises(ValueError):
+            AiryNullModel(x, 64, n_null=10, valid=np.ones(999, dtype=bool))

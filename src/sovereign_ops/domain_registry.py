@@ -194,13 +194,12 @@ _FINANCIAL_CONFIG = DomainConfig(
     sector="financial",
     display_name="FRED Market Regime Data",
     description=(
-        "Daily macroeconomic and market time series from the Federal "
-        "Reserve Economic Data (FRED) system.  Series: S&P 500 index, "
-        "CBOE Volatility Index (VIX), Federal Funds Rate (DFF), and "
-        "10-Year Treasury Constant Maturity Rate (DGS10)."
+        "Daily market series from the Federal Reserve Economic Data (FRED) "
+        "system: NASDAQ Composite (NASDAQCOM) and CBOE Volatility Index "
+        "(VIXCLS), with NBER recession months (USREC) as labels."
     ),
     doi="fred.stlouisfed.org/series",
-    license_id="public-domain",
+    license_id="mixed: USREC public domain; NASDAQCOM, VIXCLS copyrighted by source",
     version="1",
     source_url="https://fred.stlouisfed.org/",
     file_format="csv",
@@ -219,8 +218,8 @@ _FINANCIAL_CONFIG = DomainConfig(
         abstention_rate_ceiling=0.50,  # financial data is noisier
         conformal_significance=0.05,
     ),
-    primary_signals=("close", "volume", "vix", "fed_funds_rate", "treasury_10y"),
-    derived_signals=("log_return", "realized_volatility", "volume_ratio", "yield_spread"),
+    primary_signals=("close", "vix"),
+    derived_signals=("log_return", "realized_volatility"),
     cusum_drift=0.8,
     cusum_threshold=3.5,
     regime_min_cluster_size=10,

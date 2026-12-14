@@ -11,6 +11,9 @@ and inspection scope.
 | EDP Mendeley version 2 | CC BY 4.0 displayed on version-specific page | Metadata licence confirmed; individual file coverage and notices must be checked at G1 |
 | ESA-ADB top-level code | MIT at reviewed commit | Not vendored or executed; individual algorithms have separate licences |
 | ShockBridge original code | Apache-2.0 | See [LICENSE](LICENSE) for the released software |
+| FRED USREC (NBER-based recession indicator) | Public domain (FRED terms) | Used as labels; not redistributed |
+| FRED NASDAQCOM | Copyright Nasdaq, Inc.; reprinted in FRED with permission | Downloaded by each user; not redistributed in this repository |
+| FRED VIXCLS | Copyright Chicago Board Options Exchange; reprinted in FRED with permission | Downloaded by each user; not redistributed in this repository |
 
 ## Attribution and separation
 

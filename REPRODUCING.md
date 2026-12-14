@@ -27,8 +27,14 @@ make verify
 ```
 
 This runs lint, format check, strict type checking, the test suite, the HTTP
-smoke test, the secret scanner, and a dependency vulnerability audit. All must
-pass. The expected output matches [docs/G0_REPORT.md](docs/G0_REPORT.md).
+smoke test, the secret scanner, and a dependency vulnerability audit.
+
+Known open item on branch `fix/real-data-integrity`: the secret scanner
+(`detect-secrets`, hex high-entropy plugin) flags the SHA-256 digests of the
+public datasets in `DATASET_REGISTRY.json` and `results/darp_real_validation.json`.
+They are dataset checksums, not credentials, but the scan step fails until the
+owner decides how to handle them (for example a reviewed detect-secrets
+baseline). Every other step passes.
 
 ## Step 2: Run the quickstart vignette
 
@@ -38,7 +44,7 @@ make quickstart
 
 This demonstrates the contract system with synthetic data: immutable types,
 domain isolation enforcement, explicit abstention, and provenance chains.
-No real telemetry is required.
+No real telemetry is required. Its output is not evidence about any method.
 
 ## Step 3: Acquire datasets (G1)
 
@@ -173,24 +179,43 @@ The EDP workbook inspection covers the publisher workbook structure and checks
 the failure log. Read the [Status Audit](docs/STATUS_AUDIT.md) for the measured
 scope and the remaining quality profiling and timestamp-semantic decisions.
 
-## Step 5: Model training and evaluation (G3+)
+## Step 5: Real-data validation (release 2.2.0)
 
-The real-data validation is reproduced with `scripts/research/prepare_real_data.py`
-and `scripts/research/run_darp_real_validation.py` (protocol in the script
-docstring; results in `results/darp_real_validation.json`). The paragraphs
-below describe the earlier synthetic engineering pipeline. The synthetic pipeline accepts
-one asset, signal and unit per run. It rejects repeated observation keys and
-source hashes absent from the acquisition manifest. Fractions apply to distinct
-timestamps, with ties kept together. Calibration rows are reserved but their
-use for selecting thresholds is still pending.
+Every published number comes from three real datasets. Each input file is
+checked against the SHA-256 pinned in `DATASET_REGISTRY.json` before it is read.
 
-Isolation Forest scales scores using training-only decision magnitudes and
-clips them to [0, 1]. Previously configured abstention thresholds need fresh
-validation after this change. Scores are not calibrated probabilities.
-Evaluation rejects empty inputs and mismatched prediction identities, duplicate
-keys or observations outside the test window. F1 uses confusion counts and
-is zero when TP is zero and FP+FN is positive. It remains undefined when all
-decisions are true negatives or every observation abstains.
+```bash
+mkdir -p data/raw/esa data/raw/fred
+# ESA Anomaly Dataset v2, Mission 1 only (Zenodo, CC BY 3.0 IGO)
+curl -L -o data/raw/esa/ESA-Mission1.zip \
+  "https://zenodo.org/api/records/15237121/files/ESA-Mission1.zip/content"
+# EDP SCADA v2 (Mendeley, CC BY 4.0): download the release into data/raw/edp-v2,
+# for example with scripts/acquire_local_edp.py (Step 3)
+# FRED series, bounded by observation dates so later downloads return the same file
+curl -o data/raw/fred/NASDAQCOM.csv \
+  "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM&cosd=1971-02-05&coed=2026-12-11"
+curl -o data/raw/fred/VIXCLS.csv \
+  "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS&cosd=1990-01-02&coed=2026-12-10"
+curl -o data/raw/fred/USREC.csv \
+  "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USREC&cosd=1854-12-01&coed=2026-11-01"
+
+uv run --locked --group research python scripts/research/prepare_real_data.py \
+  --esa-zip data/raw/esa/ESA-Mission1.zip --edp-dir data/raw/edp-v2 \
+  --fred-dir data/raw/fred --out data/derived
+uv run --locked python scripts/research/run_darp_real_validation.py --derived data/derived
+uv run --locked python scripts/research/render_results.py
+```
+
+The protocol and its limitations are in the docstring of
+`scripts/research/run_darp_real_validation.py`; the output is
+`results/darp_real_validation.json`, rendered into `README.md` and
+`results/darp_real_validation.md`. NASDAQCOM and VIXCLS are copyrighted by
+their sources (FRED reprints them with permission), so the repository does not
+redistribute them; if FRED revises a past observation, the hash check fails
+by design.
+
+The older synthetic engineering pipeline (`pipeline`, `decision_engine`) is
+not used for any published result.
 
 ## Reproducibility guarantees
 
@@ -198,7 +223,7 @@ decisions are true negatives or every observation abstains.
 |---|---|
 | **Exact dependencies** | `uv.lock` pins every transitive dependency |
 | **Source provenance** | SHA-256 + MD5 dual hashing, DOI-pinned versions |
-| **Evaluation integrity** | Protocol frozen before test unsealing |
+| **Evaluation integrity** | Chronological calibration/test split; protocol in the validation script docstring. It was revised during the December 2026 audit rounds after results had been seen (see CORRECTIONS.md), so it is not a pre-registered evaluation |
 | **Build reproducibility** | Hatchling build, `py.typed` PEP 561 marker |
 | **CI equivalence** | Local `make verify` mirrors the GitHub Actions pipeline |
 | **Audit trail** | Machine-readable evidence in `evidence/` directory |

@@ -1,3 +1,5 @@
+> **Historical document (G0).** It records the project state when it was written and is superseded where it conflicts with [CORRECTIONS.md](CORRECTIONS.md), [REPRODUCING.md](REPRODUCING.md) and the real-data results in [results/darp_real_validation.md](results/darp_real_validation.md) (14 December 2026).
+
 # Evaluation protocol: G0 draft, not frozen
 
 Status: **NOT_EXECUTED**. No model results exist. Freeze a versioned, hashed

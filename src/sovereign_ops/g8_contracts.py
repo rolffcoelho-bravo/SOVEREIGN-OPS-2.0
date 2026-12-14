@@ -194,6 +194,10 @@ class ChangePointSeries(Contract):
     in_control_std: FiniteFloat
     average_run_length_0: FiniteFloat
     monitoring_sha256: str
+    # Index where monitoring starts (end of the in-control reference) and the
+    # number of samples actually monitored (post-alarm warm-up excluded).
+    monitoring_start: Annotated[int, Field(strict=True, ge=0)] = 0
+    samples_monitored: Annotated[int, Field(strict=True, ge=0)] = 0
 
 
 # ---------------------------------------------------------------------------

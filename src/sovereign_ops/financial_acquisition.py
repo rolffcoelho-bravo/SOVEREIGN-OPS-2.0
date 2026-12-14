@@ -22,6 +22,15 @@ from typing import TypedDict
 
 from sovereign_ops.financial_parser import FRED_SERIES
 
+FRED_OBSERVATION_WINDOWS: dict[str, tuple[str, str]] = {
+    "NASDAQCOM": ("1971-02-05", "2026-12-11"),
+    "VIXCLS": ("1990-01-02", "2026-12-10"),
+    "USREC": ("1854-12-01", "2026-11-01"),
+}
+"""Observation start and end dates of the pinned snapshot.  Bounded URLs
+return the same file on later downloads unless FRED revises past values; the
+pinned SHA-256 values are in DATASET_REGISTRY.json."""
+
 __all__ = [
     "FREDFileReceipt",
     "FREDReleaseReceipt",
@@ -95,16 +104,21 @@ def _build_fred_url(series_id: str, file_type: str = "csv") -> str:
     Parameters
     ----------
     series_id:
-        FRED series identifier (e.g. ``SP500``, ``VIXCLS``).
+        FRED series identifier (e.g. ``NASDAQCOM``, ``VIXCLS``).
     file_type:
         Download format: ``csv`` (default) or ``xls``.
 
     Returns
     -------
     str
-        Full URL to the FRED data download endpoint.
+        Full URL to the FRED data download endpoint, bounded by the pinned
+        observation window when the series is registered.
     """
-    return f"https://fred.stlouisfed.org/graph/fredgraph.{file_type}?id={series_id}"
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.{file_type}?id={series_id}"
+    window = FRED_OBSERVATION_WINDOWS.get(series_id)
+    if window is not None:
+        url += f"&cosd={window[0]}&coed={window[1]}"
+    return url
 
 
 # ---------------------------------------------------------------------------
@@ -125,8 +139,8 @@ def acquire_fred_series(
     dest_dir:
         Directory where CSV files will be stored (created if absent).
     series:
-        FRED series identifiers to download.  Defaults to the four
-        registered series (SP500, VIXCLS, DFF, DGS10).
+        FRED series identifiers to download.  Defaults to the three
+        registered series (NASDAQCOM, VIXCLS, USREC).
     verify_only:
         If ``True``, only verify existing files on disk without
         downloading.  Raises ``FileNotFoundError`` if any file is
@@ -221,6 +235,6 @@ def acquire_fred_series(
         dataset_id="FRED-MARKET-v1",
         doi="fred.stlouisfed.org/series",
         version="1",
-        license_id="public-domain",
+        license_id="mixed: USREC public domain; NASDAQCOM, VIXCLS copyrighted by source",
         files=files,
     )

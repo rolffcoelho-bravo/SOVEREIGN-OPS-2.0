@@ -12,20 +12,19 @@
 dataset_id = "FRED-MARKET-v1"
 sector = "financial"
 doi = "fred.stlouisfed.org/series"
-license = "public-domain"
+license = "mixed: USREC public domain; NASDAQCOM and VIXCLS copyrighted by their sources"
 version = "1"
 
 [domain.assets]
-series = ["SP500", "VIXCLS", "DFF", "DGS10"]
-frequency = "daily"
+series = ["NASDAQCOM", "VIXCLS", "USREC"]
+frequency = "daily (USREC monthly)"
 source = "Federal Reserve Bank of St. Louis"
-coverage_start = "2000-01-01"
+coverage_start = "1990-01-02"
 
 [domain.assets.descriptions]
-SP500 = "S&P 500 Index -- broad US equity market"
+NASDAQCOM = "NASDAQ Composite Index -- broad US equity market"
 VIXCLS = "CBOE Volatility Index -- implied equity volatility"
-DFF = "Effective Federal Funds Rate -- overnight interbank rate"
-DGS10 = "10-Year Treasury Constant Maturity Rate -- term structure anchor"
+USREC = "NBER-based recession indicator -- labels only, never a model input"
 
 [spectral]
 wavelet_beta = 3.0
@@ -67,20 +66,17 @@ cusum_threshold = "Lower threshold: early detection of regime shifts is more val
 regime_min_cluster_size = "10 trading days = 2 calendar weeks minimum regime"
 
 [signals.primary]
-names = ["close", "volume", "vix", "fed_funds_rate", "treasury_10y"]
+names = ["close", "vix"]
 
 [signals.derived]
-names = ["log_return", "realized_volatility", "volume_ratio", "yield_spread"]
+names = ["log_return", "realized_volatility"]
 log_return = "ln(close_t / close_{t-1})"
 realized_volatility = "std(log_return, window=20) * sqrt(252)"
-volume_ratio = "volume_t / sma(volume, 20)"
-yield_spread = "treasury_10y - fed_funds_rate"
 
 [signals.regime_indicators]
-names = ["vix_regime", "rate_regime", "spread_regime"]
+names = ["vix_regime", "nber_recession"]
 vix_regime = "VIX < 15: calm | 15-25: normal | 25-35: elevated | >35: crisis"
-rate_regime = "Based on CUSUM detection of federal funds rate inflection points"
-spread_regime = "Yield curve inversion (spread < 0) is a recession indicator"
+nber_recession = "NBER recession months (FRED USREC); used as labels only"
 
 [evaluation]
 chronological_splits = 5

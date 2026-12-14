@@ -43,6 +43,7 @@ from sovereign_ops.regime_classifier import (
     compute_alpha_spectrum,
     cusum_detect,
     renyi_entropy,
+    simulate_null_change_point_counts,
 )
 
 # ═══════════════════════════════════════════════════════════════════
@@ -626,3 +627,50 @@ class TestCUSUMStandardisationRegression:
         series = np.linspace(0.0, 1.0, 40)
         result = build_change_point_series(series, dataset_id="ESA-AD-v2", k=0.5, h=4.0)
         assert 150.0 < result.average_run_length_0 < 190.0
+
+
+class TestCUSUMRound3Regression:
+    """Audit round 3: monitoring start and the null expected count."""
+
+    def test_no_change_point_inside_reference_block(self) -> None:
+        rng = np.random.default_rng(3)
+        x = 0.1 + 0.01 * rng.standard_normal(400)
+        x[20:60] += 0.2  # disturbance inside the reference quarter
+        result = build_change_point_series(x, dataset_id="ESA-AD-v2")
+        assert result.monitoring_start == 100
+        assert all(cp.location >= 100 for cp in result.change_points)
+
+    def test_reference_perturbation_cannot_create_early_alarm(self) -> None:
+        rng = np.random.default_rng(5)
+        x = rng.standard_normal(1200)
+        y = x.copy()
+        y[250] += 25.0
+        r = build_change_point_series(y, dataset_id="ESA-AD-v2")
+        assert all(cp.location >= r.monitoring_start for cp in r.change_points)
+
+    def test_samples_monitored_excludes_warmup(self) -> None:
+        x = np.concatenate([np.zeros(100), np.full(300, 5.0)])
+        x = x + np.random.default_rng(1).standard_normal(400) * 0.1
+        r = build_change_point_series(x, dataset_id="ESA-AD-v2")
+        assert r.n_detected >= 1
+        assert r.samples_monitored < 400 - r.monitoring_start
+
+    def test_null_simulation_matches_procedure_on_iid_noise(self) -> None:
+        # For iid Gaussian input the simulated null mean must agree with the
+        # empirical alarm count of the procedure itself.
+        rng = np.random.default_rng(9)
+        n = 1500
+        observed = [
+            build_change_point_series(rng.standard_normal(n), dataset_id="ESA-AD-v2").n_detected
+            for _ in range(150)
+        ]
+        sim = simulate_null_change_point_counts(rng.standard_normal(n), n_sim=300, seed=2)
+        assert abs(float(np.mean(observed)) - float(np.mean(sim))) < 1.0
+        # and it is well below the naive length / ARL0 benchmark
+        assert float(np.mean(sim)) < n / 168.0
+
+    def test_null_simulation_is_deterministic(self) -> None:
+        x = np.random.default_rng(4).standard_normal(300)
+        a = simulate_null_change_point_counts(x, n_sim=20, seed=1)
+        b = simulate_null_change_point_counts(x, n_sim=20, seed=1)
+        assert np.array_equal(a, b)

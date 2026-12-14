@@ -351,9 +351,13 @@ TransferVerdict = Literal[
     "INSUFFICIENT_DATA",
 ]
 """
-TRANSFER_VALIDATED: All 5 pillars pass. Methodology generalises.
-PARTIAL_TRANSFER : 3-4 pillars pass. Conditional generalisation.
-TRANSFER_REJECTED: ≤2 pillars pass. Domain-specific limitations found.
+Diagnostic labels only (names kept for API compatibility).  A pillar
+"passes" when its test does not flag a difference, which is not evidence of
+transfer; see CORRECTIONS.md.
+
+TRANSFER_VALIDATED: no pillar flagged a difference (5 of 5).
+PARTIAL_TRANSFER : 3-4 pillars flagged no difference.
+TRANSFER_REJECTED: at most 2 pillars flagged no difference.
 INSUFFICIENT_DATA: One or both domains lack minimum observations.
 """
 

@@ -732,6 +732,12 @@ class AiryNullModel:
     and one comparison.  The reference fingerprint uses the first half of the
     history and the null windows the second half.  Windows with non-finite values must be handled by
     the caller (they carry no spectral evidence).
+
+    ``valid`` marks which history samples are observed (not gap-filled).  When
+    it is given, reference blocks and null windows are drawn only from
+    stretches whose gap-filled fraction is at most ``max_missing_fraction``,
+    the same rule the caller should apply to the windows it scores; otherwise
+    the null would describe interpolated data rather than the signal.
     """
 
     def __init__(
@@ -744,8 +750,13 @@ class AiryNullModel:
         n_scales: int = 16,
         beta: float = 3.0,
         gamma: float = 3.0,
+        valid: NDArray[np.bool_] | None = None,
+        max_missing_fraction: float = 0.2,
     ) -> None:
         ref = np.asarray(history, dtype=np.float64)
+        ok = np.ones(len(ref), dtype=bool) if valid is None else np.asarray(valid, dtype=bool)
+        if len(ok) != len(ref):
+            raise ValueError("valid must have the same length as history")
         if window_length < 8:
             raise ValueError("window_length must be at least 8")
         if len(ref) < 2 * window_length:
@@ -769,13 +780,29 @@ class AiryNullModel:
         half = len(ref) // 2
         reference_part = ref[:half]
         null_part = ref[half:]
+        max_missing = int(math.floor(max_missing_fraction * window_length + 1e-9))
+
+        def missing_counts(mask: NDArray[np.bool_]) -> NDArray[np.int64]:
+            c = np.concatenate([[0], np.cumsum(~mask)])
+            return np.asarray(c[window_length:] - c[:-window_length], dtype=np.int64)
+
+        ref_missing = missing_counts(ok[:half])
         n_blocks = len(reference_part) // window_length
         blocks = [
-            reference_part[k * window_length : (k + 1) * window_length] for k in range(n_blocks)
+            reference_part[k * window_length : (k + 1) * window_length]
+            for k in range(n_blocks)
+            if ref_missing[k * window_length] <= max_missing
         ]
+        if not blocks:
+            raise ValueError("no reference block meets the missing-data limit")
         self.reference_energy = np.mean([self._energies(b) for b in blocks], axis=0)
+        self.n_reference_blocks = len(blocks)
+        eligible = np.flatnonzero(missing_counts(ok[half:]) <= max_missing)
+        if len(eligible) == 0:
+            raise ValueError("no null window meets the missing-data limit")
+        self.n_null_candidates = len(eligible)
         rng = np.random.default_rng(seed)
-        starts = rng.integers(0, len(null_part) - window_length + 1, size=n_null)
+        starts = eligible[rng.integers(0, len(eligible), size=n_null)]
         self.null = np.sort(
             np.array([self.divergence(null_part[st : st + window_length]) for st in starts])
         )
