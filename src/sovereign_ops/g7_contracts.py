@@ -310,6 +310,9 @@ class ConformalCalibration(Contract):
     significance_level: Fraction  # ε
     quantile_threshold: FiniteFloat
     calibration_scores_sha256: str
+    finite_sample_valid: bool = True
+    """False when n < 1/epsilon - 1: the finite-sample quantile would be
+    infinite, so the largest score is used and no coverage guarantee holds."""
 
 
 class AiryDivergenceCalibration(Contract):

@@ -1,3 +1,5 @@
+> **Historical record.** Results described in these release notes are withdrawn where [CORRECTIONS.md](CORRECTIONS.md) says so (14 December 2026).
+
 ## SOVEREIGN OPS 2.0: v1.0.0
 
 **Domain-Aware Reliability Protocol (DARP)**: complete research framework for mission-critical telemetry analysis with cryptographic provenance.

@@ -22,8 +22,9 @@ domain:
 The special case **β = γ = 3** ("Airy wavelet") yields:
   - Time-bandwidth product P = √(βγ) = 3
   - Peak frequency ω_p = (β/γ)^{1/γ} = 1
-  - Near-optimal Heisenberg box: significantly superior to Haar
-    (which has the worst localisation of any wavelet family)
+  - Near-zero skewness of the demodulated wavelet for gamma = 3
+    (Lilly and Olhede, 2009); whether this helps detection is an empirical
+    question, answered for real data in results/darp_real_validation.md
 
 The CWT is computed via frequency-domain multiplication:
   W(s, t) = IFFT[ X̂(ω) · √s · Ψ̂*(sω) ]
@@ -31,15 +32,14 @@ The CWT is computed via frequency-domain multiplication:
 where s is the scale parameter.  This is O(N log N) per scale.
 
 Energy at scale s:
-  E_s = (1/N) Σ_t |W(s, t)|²
+  E_s = mean of |W(s, t)|² over the samples outside the cone of influence
 
-The normalised energy spectrum across scales provides a continuous
-spectral fingerprint: far richer than the dyadic WPT.
+The normalised energy spectrum across scales provides a continuous,
+log-spaced spectral fingerprint.
 
-**Novel contribution**: Generalized Morse Wavelet scalogram
-fingerprints with information-theoretic divergence scoring in a
-DARP-compliant, cryptographically provenant pipeline for
-high-dimensional industrial telemetry and spacecraft data.
+Divergences are reported as Monte Carlo p-values against nominal history
+(``AiryNullModel``), because a raw divergence has no common meaning across
+window lengths, scale counts or domains.
 
 References
 ----------
@@ -729,7 +729,8 @@ class AiryNullModel:
     """Reference fingerprint and null divergences for one asset.
 
     Built once from nominal history; scoring a window is then one transform
-    and one comparison.  Windows with non-finite values must be handled by
+    and one comparison.  The reference fingerprint uses the first half of the
+    history and the null windows the second half.  Windows with non-finite values must be handled by
     the caller (they carry no spectral evidence).
     """
 
@@ -762,13 +763,21 @@ class AiryNullModel:
             / (4.0 * math.sqrt(beta * gamma)),
             2.0,
         )
-        n_blocks = len(ref) // window_length
-        blocks = [ref[k * window_length : (k + 1) * window_length] for k in range(n_blocks)]
+        # Out-of-sample null: the fingerprint is built from the first half of
+        # the history and the null windows are drawn from the second half, so
+        # a null window never contributes to the reference it is compared with.
+        half = len(ref) // 2
+        reference_part = ref[:half]
+        null_part = ref[half:]
+        n_blocks = len(reference_part) // window_length
+        blocks = [
+            reference_part[k * window_length : (k + 1) * window_length] for k in range(n_blocks)
+        ]
         self.reference_energy = np.mean([self._energies(b) for b in blocks], axis=0)
         rng = np.random.default_rng(seed)
-        starts = rng.integers(0, len(ref) - window_length + 1, size=n_null)
+        starts = rng.integers(0, len(null_part) - window_length + 1, size=n_null)
         self.null = np.sort(
-            np.array([self.divergence(ref[st : st + window_length]) for st in starts])
+            np.array([self.divergence(null_part[st : st + window_length]) for st in starts])
         )
 
     def _energies(self, x: NDArray[np.float64]) -> NDArray[np.float64]:

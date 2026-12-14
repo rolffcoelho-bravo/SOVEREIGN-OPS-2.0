@@ -1,3 +1,5 @@
+> **Historical record.** Results described in these release notes are withdrawn where [CORRECTIONS.md](CORRECTIONS.md) says so (14 December 2026).
+
 # SOVEREIGN-OPS 2.1.4: Domain-Aware Reliability Protocol
 
 > Full-system research software for cross-domain operational reliability.

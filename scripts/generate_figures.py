@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """Generate publication-quality figures for SOVEREIGN-OPS-2.0.
 
-Produces PDF and PNG figures at journal standard (Nature / IEEE style):
-  1. DARP 10-Gate Architecture: multi-phase flowchart with gradient fills
+Produces PDF and PNG figures that contain no empirical results:
+  1. DARP 10-Gate Architecture: multi-phase flowchart
   2. SEES Evidence Fusion Pipeline: layered composition with data flow
-  3. Airy vs Haar JSD: grouped bars with ratio annotations + inset radar
-  4. CDTV Transfer Heatmap: dual-panel (pre/post SACP) annotated heatmap
-  5. SACP Threshold Compression: waterfall/paired bars with arrow annotations
-  6. SACP Regime Partitioning: multi-panel: distribution + thresholds + pie
-  7. DARP Gate Progress: horizontal Gantt-style with phase groupings
-  8. Methodology Comparison: radar chart + feature matrix
+  3. DARP Gate Progress: horizontal Gantt-style with phase groupings
+
+The result figures of releases up to 2.1.4 were removed with the withdrawn
+results (see CORRECTIONS.md).
 
 Usage:
     python -I scripts/generate_figures.py [--output-dir figures]
@@ -501,26 +499,6 @@ def fig_sees_pipeline(output_dir: Path) -> None:
     )
 
     _save(fig, "sees_pipeline", output_dir)
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Figure 3: Airy vs Haar JSD: Multi-panel
-# ═══════════════════════════════════════════════════════════════════
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Figure 4: CDTV Transfer Heatmap: Dual Panel (pre/post SACP)
-# ═══════════════════════════════════════════════════════════════════
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Figure 5: SACP Threshold Compression
-# ═══════════════════════════════════════════════════════════════════
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Figure 6: SACP Regime Analysis: Multi-panel
-# ═══════════════════════════════════════════════════════════════════
 
 
 # ═══════════════════════════════════════════════════════════════════

@@ -90,7 +90,7 @@ class DomainConfig(Contract):
     """
 
     dataset_id: DatasetId
-    sector: Literal["aerospace", "energy", "financial", "defense"]
+    sector: Literal["aerospace", "energy", "financial"]
     display_name: Identifier
     description: str
     doi: Identifier

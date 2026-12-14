@@ -587,24 +587,42 @@ class TestAssignRegimeLabel:
 
 
 class TestCUSUMStandardisationRegression:
-    """Regression for the audit finding that raw-scale CUSUM could never alarm."""
+    """Regression for the audit findings on CUSUM (December 2026)."""
 
-    def test_bounded_jsd_series_with_shift_is_detected(self) -> None:
+    def test_bounded_jsd_series_with_shift_is_detected_once(self) -> None:
         rng = np.random.default_rng(20261213)
-        before = 0.10 + 0.01 * rng.standard_normal(40)
-        after = 0.16 + 0.01 * rng.standard_normal(20)
+        before = 0.10 + 0.01 * rng.standard_normal(80)
+        after = 0.16 + 0.01 * rng.standard_normal(80)
         series = np.clip(np.concatenate([before, after]), 0.0, np.log(2.0))
         result = build_change_point_series(series, dataset_id="ESA-AD-v2")
-        assert result.n_detected >= 1
-        assert min(cp.location for cp in result.change_points) >= 40
+        assert 1 <= result.n_detected <= 2
+        assert min(cp.location for cp in result.change_points) >= 80
 
-    def test_stationary_bounded_series_rarely_alarms(self) -> None:
+    def test_stationary_bounded_series_alarm_rate_matches_arl0(self) -> None:
+        # Two-sided ARL0 is about 168 for (k, h) = (0.5, 4): about 1.2 false
+        # alarms per 200 points, plus estimation noise from a 50-point reference.
         rng = np.random.default_rng(7)
-        series = 0.10 + 0.01 * rng.standard_normal(60)
-        result = build_change_point_series(series, dataset_id="ESA-AD-v2")
-        assert result.n_detected <= 1
+        counts = [
+            build_change_point_series(
+                0.10 + 0.01 * rng.standard_normal(200), dataset_id="ESA-AD-v2"
+            ).n_detected
+            for _ in range(50)
+        ]
+        assert float(np.mean(counts)) < 3.0
 
-    def test_arl0_matches_siegmund_for_standard_parameters(self) -> None:
+    def test_autocorrelated_null_does_not_flood(self) -> None:
+        rng = np.random.default_rng(11)
+        counts = []
+        for _ in range(20):
+            e = rng.standard_normal(2000)
+            x = np.empty(2000)
+            x[0] = e[0]
+            for i in range(1, 2000):
+                x[i] = 0.8 * x[i - 1] + e[i]
+            counts.append(build_change_point_series(x, dataset_id="ESA-AD-v2").n_detected)
+        assert float(np.mean(counts)) < 30.0
+
+    def test_arl0_is_two_sided(self) -> None:
         series = np.linspace(0.0, 1.0, 40)
         result = build_change_point_series(series, dataset_id="ESA-AD-v2", k=0.5, h=4.0)
-        assert 300.0 < result.average_run_length_0 < 380.0
+        assert 150.0 < result.average_run_length_0 < 190.0

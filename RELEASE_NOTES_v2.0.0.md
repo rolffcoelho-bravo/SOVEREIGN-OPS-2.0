@@ -1,3 +1,5 @@
+> **Historical record.** Results described in these release notes are withdrawn where [CORRECTIONS.md](CORRECTIONS.md) says so (14 December 2026).
+
 # v2.0.0: Sector-Adaptive Calibration Protocol (SACP)
 
 ## What's New
