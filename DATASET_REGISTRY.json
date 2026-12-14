@@ -171,7 +171,7 @@
       "domain": "financial-markets",
       "sector": "financial",
       "series_manifest": [
-        "10 Yr par yield (daily)",
+        "2 Yr, 5 Yr and 10 Yr par yields (daily)",
         "NBER peak and trough months"
       ],
       "temporal_coverage": "1990-01-02/2025-12-31",

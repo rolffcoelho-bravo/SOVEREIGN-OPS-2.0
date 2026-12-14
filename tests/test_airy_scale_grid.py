@@ -28,3 +28,28 @@ def test_full_band_grid_sees_high_frequency_change() -> None:
     log = AiryNullModel(history, 144, n_null=99, seed=1, scale_grid="log")
     assert full.p_value(window) <= 0.01
     assert full.divergence(window) > log.divergence(window)
+
+
+def test_full_band_grid_respects_the_scale_cap_on_short_windows() -> None:
+    from sovereign_ops.spectral import AiryNullModel
+
+    rng = np.random.default_rng(5)
+    model = AiryNullModel(rng.standard_normal(2000), 63, n_null=19, seed=0)
+    assert float(model.scales.max()) <= model.max_scale + 1e-12
+    assert model.max_scale < 6.0
+
+
+def test_calibration_record_without_grid_reads_as_log() -> None:
+    from sovereign_ops.g7_contracts import AiryDivergenceCalibration
+
+    record = AiryDivergenceCalibration(
+        dataset_id="ESA-AD-v2",
+        observed_js_divergence=0.1,
+        null_median_js_divergence=0.05,
+        p_value=0.2,
+        n_null=99,
+        window_length=144,
+        reference_length=1000,
+        seed=0,
+    )
+    assert record.scale_grid == "log"

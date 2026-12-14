@@ -60,10 +60,10 @@
       },
       "threshold": 1.6997305026798395,
       "outcomes": {
-        "SUPPORTED_ALERT": 61,
-        "INVESTIGATE": 147,
-        "NO_ALERT": 1300,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 2072,
+        "SUPPORTED_ALERT": 71,
+        "INVESTIGATE": 208,
+        "NO_ALERT": 1233,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 2068,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -74,47 +74,47 @@
         "event_recall": 0.6666666666666666
       },
       "darp_supported_alert": {
-        "alarms": 47,
-        "precision": 0.8085106382978723,
-        "window_recall": 0.5588235294117647,
-        "false_alarm_rate": 0.0026254375729288216,
-        "event_recall": 0.38461538461538464
-      },
-      "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 47,
-        "precision": 0.8085106382978723,
-        "window_recall": 0.5588235294117647,
-        "false_alarm_rate": 0.0026254375729288216,
+        "alarms": 53,
+        "precision": 0.7735849056603774,
+        "window_recall": 0.6029411764705882,
+        "false_alarm_rate": 0.003500583430571762,
         "event_recall": 0.4358974358974359
       },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 52,
+        "precision": 0.7692307692307693,
+        "window_recall": 0.5882352941176471,
+        "false_alarm_rate": 0.003500583430571762,
+        "event_recall": 0.46153846153846156
+      },
       "darp_alert_or_investigate": {
-        "alarms": 184,
-        "precision": 0.23369565217391305,
-        "window_recall": 0.6323529411764706,
-        "false_alarm_rate": 0.0411318553092182,
-        "event_recall": 0.5128205128205128
+        "alarms": 252,
+        "precision": 0.17857142857142858,
+        "window_recall": 0.6617647058823529,
+        "false_alarm_rate": 0.06038506417736289,
+        "event_recall": 0.5384615384615384
       },
       "spectral_auc": {
-        "airy": 0.8749313611092044,
-        "haar": 0.8882172764088132,
+        "airy": 0.8859436131512115,
+        "haar": 0.8865699430297206,
         "airy_ci95": [
-          0.821087292153597,
-          0.9287754300648119
+          0.8340400310799234,
+          0.9378471952224996
         ],
         "haar_ci95": [
-          0.836734915626147,
-          0.9396996371914794
+          0.834781663276158,
+          0.9383582227832832
         ],
         "n_anomalous": 68,
         "n_nominal": 3428
       },
-      "spectral_nominal_rejection_rate": 0.042007001166861145,
+      "spectral_nominal_rejection_rate": 0.05805134189031505,
       "asrd_change_points": 6,
       "asrd_series_length": 3580,
       "asrd_samples_monitored": 2559,
-      "asrd_null_mean": 28.01,
+      "asrd_null_mean": 27.44,
       "asrd_null_95_range": [
-        16,
+        15,
         40
       ],
       "asrd_p_value_excess": 1.0
@@ -143,9 +143,9 @@
       },
       "threshold": 1.6650734651157884,
       "outcomes": {
-        "SUPPORTED_ALERT": 66,
-        "INVESTIGATE": 159,
-        "NO_ALERT": 1913,
+        "SUPPORTED_ALERT": 68,
+        "INVESTIGATE": 130,
+        "NO_ALERT": 1940,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 1442,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -157,48 +157,48 @@
         "event_recall": 0.6052631578947368
       },
       "darp_supported_alert": {
-        "alarms": 54,
-        "precision": 0.7037037037037037,
+        "alarms": 53,
+        "precision": 0.7169811320754716,
         "window_recall": 0.5671641791044776,
-        "false_alarm_rate": 0.004666083406240887,
+        "false_alarm_rate": 0.004374453193350831,
         "event_recall": 0.39473684210526316
       },
       "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 53,
-        "precision": 0.6981132075471698,
+        "alarms": 52,
+        "precision": 0.7115384615384616,
         "window_recall": 0.5522388059701493,
-        "false_alarm_rate": 0.004666083406240887,
+        "false_alarm_rate": 0.004374453193350831,
         "event_recall": 0.39473684210526316
       },
       "darp_alert_or_investigate": {
-        "alarms": 204,
-        "precision": 0.20588235294117646,
+        "alarms": 176,
+        "precision": 0.23863636363636365,
         "window_recall": 0.6268656716417911,
-        "false_alarm_rate": 0.047244094488188976,
+        "false_alarm_rate": 0.039078448527267426,
         "event_recall": 0.5
       },
       "spectral_auc": {
-        "airy": 0.8781159817709353,
-        "haar": 0.892745372002629,
+        "airy": 0.8710298028666814,
+        "haar": 0.8914526231484746,
         "airy_ci95": [
-          0.8244222575262657,
-          0.9318097060156049
+          0.8161324293955323,
+          0.9259271763378305
         ],
         "haar_ci95": [
-          0.8417494436328402,
-          0.9437413003724179
+          0.8402058849877123,
+          0.9426993613092369
         ],
         "n_anomalous": 67,
         "n_nominal": 3429
       },
-      "spectral_nominal_rejection_rate": 0.04199475065616798,
+      "spectral_nominal_rejection_rate": 0.02099737532808399,
       "asrd_change_points": 6,
       "asrd_series_length": 3580,
       "asrd_samples_monitored": 2559,
-      "asrd_null_mean": 27.53,
+      "asrd_null_mean": 25.01,
       "asrd_null_95_range": [
-        16,
-        39
+        14,
+        37
       ],
       "asrd_p_value_excess": 1.0
     },
@@ -226,10 +226,10 @@
       },
       "threshold": 1.657228567103418,
       "outcomes": {
-        "SUPPORTED_ALERT": 76,
-        "INVESTIGATE": 163,
-        "NO_ALERT": 982,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 2359,
+        "SUPPORTED_ALERT": 87,
+        "INVESTIGATE": 171,
+        "NO_ALERT": 966,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 2356,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -240,47 +240,47 @@
         "event_recall": 0.8157894736842105
       },
       "darp_supported_alert": {
-        "alarms": 62,
-        "precision": 0.7741935483870968,
-        "window_recall": 0.7164179104477612,
-        "false_alarm_rate": 0.004084014002333722,
-        "event_recall": 0.631578947368421
+        "alarms": 69,
+        "precision": 0.7246376811594203,
+        "window_recall": 0.746268656716418,
+        "false_alarm_rate": 0.005542590431738623,
+        "event_recall": 0.6842105263157895
       },
       "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 61,
-        "precision": 0.7704918032786885,
-        "window_recall": 0.7014925373134329,
-        "false_alarm_rate": 0.004084014002333722,
-        "event_recall": 0.631578947368421
+        "alarms": 68,
+        "precision": 0.7205882352941176,
+        "window_recall": 0.7313432835820896,
+        "false_alarm_rate": 0.005542590431738623,
+        "event_recall": 0.6842105263157895
       },
       "darp_alert_or_investigate": {
-        "alarms": 218,
-        "precision": 0.23394495412844038,
+        "alarms": 235,
+        "precision": 0.2170212765957447,
         "window_recall": 0.7611940298507462,
-        "false_alarm_rate": 0.04871645274212369,
+        "false_alarm_rate": 0.05367561260210035,
         "event_recall": 0.7105263157894737
       },
       "spectral_auc": {
-        "airy": 0.9255995402218777,
-        "haar": 0.9344424319476131,
+        "airy": 0.9169003291593375,
+        "haar": 0.9332320312091816,
         "airy_ci95": [
-          0.881966414851814,
-          0.9692326655919414
+          0.8711094357454662,
+          0.9626912225732088
         ],
         "haar_ci95": [
-          0.8931943101086621,
-          0.9756905537865641
+          0.8916448501567862,
+          0.9748192122615771
         ],
         "n_anomalous": 67,
         "n_nominal": 3428
       },
-      "spectral_nominal_rejection_rate": 0.07147024504084014,
+      "spectral_nominal_rejection_rate": 0.05630105017502917,
       "asrd_change_points": 6,
       "asrd_series_length": 3580,
       "asrd_samples_monitored": 2559,
-      "asrd_null_mean": 27.98,
+      "asrd_null_mean": 26.95,
       "asrd_null_95_range": [
-        17,
+        15,
         40
       ],
       "asrd_p_value_excess": 1.0
@@ -309,10 +309,10 @@
       },
       "threshold": 1.6995341291748332,
       "outcomes": {
-        "SUPPORTED_ALERT": 62,
-        "INVESTIGATE": 157,
-        "NO_ALERT": 1437,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1924,
+        "SUPPORTED_ALERT": 75,
+        "INVESTIGATE": 210,
+        "NO_ALERT": 1376,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1919,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -323,48 +323,48 @@
         "event_recall": 0.7105263157894737
       },
       "darp_supported_alert": {
-        "alarms": 49,
-        "precision": 0.8163265306122449,
-        "window_recall": 0.5970149253731343,
-        "false_alarm_rate": 0.0026246719160104987,
-        "event_recall": 0.4473684210526316
+        "alarms": 57,
+        "precision": 0.7368421052631579,
+        "window_recall": 0.6268656716417911,
+        "false_alarm_rate": 0.004374453193350831,
+        "event_recall": 0.47368421052631576
       },
       "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 49,
-        "precision": 0.8163265306122449,
-        "window_recall": 0.5970149253731343,
-        "false_alarm_rate": 0.0026246719160104987,
+        "alarms": 56,
+        "precision": 0.7321428571428571,
+        "window_recall": 0.6119402985074627,
+        "false_alarm_rate": 0.004374453193350831,
         "event_recall": 0.5
       },
       "darp_alert_or_investigate": {
-        "alarms": 196,
-        "precision": 0.23469387755102042,
+        "alarms": 258,
+        "precision": 0.17829457364341086,
         "window_recall": 0.6865671641791045,
-        "false_alarm_rate": 0.04374453193350831,
-        "event_recall": 0.6052631578947368
+        "false_alarm_rate": 0.061825605132691745,
+        "event_recall": 0.5789473684210527
       },
       "spectral_auc": {
-        "airy": 0.8809669935536665,
-        "haar": 0.8982732879783062,
+        "airy": 0.8845753733519628,
+        "haar": 0.8974636876858054,
         "airy_ci95": [
-          0.8277757488866362,
-          0.9341582382206968
+          0.8320357729518735,
+          0.9371149737520521
         ],
         "haar_ci95": [
-          0.8483791503785297,
-          0.9481674255780826
+          0.8474051440348925,
+          0.9475222313367183
         ],
         "n_anomalous": 67,
         "n_nominal": 3429
       },
-      "spectral_nominal_rejection_rate": 0.043452901720618255,
+      "spectral_nominal_rejection_rate": 0.058326042578011085,
       "asrd_change_points": 6,
       "asrd_series_length": 3580,
       "asrd_samples_monitored": 2559,
-      "asrd_null_mean": 27.75,
+      "asrd_null_mean": 26.86,
       "asrd_null_95_range": [
-        16,
-        39
+        14,
+        40
       ],
       "asrd_p_value_excess": 1.0
     },
@@ -392,10 +392,10 @@
       },
       "threshold": 1.6502584133259675,
       "outcomes": {
-        "SUPPORTED_ALERT": 74,
-        "INVESTIGATE": 159,
-        "NO_ALERT": 1491,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1856,
+        "SUPPORTED_ALERT": 80,
+        "INVESTIGATE": 131,
+        "NO_ALERT": 1518,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1851,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -406,47 +406,47 @@
         "event_recall": 0.7368421052631579
       },
       "darp_supported_alert": {
-        "alarms": 59,
-        "precision": 0.6949152542372882,
-        "window_recall": 0.6119402985074627,
-        "false_alarm_rate": 0.005250875145857643,
-        "event_recall": 0.47368421052631576
+        "alarms": 62,
+        "precision": 0.6774193548387096,
+        "window_recall": 0.6268656716417911,
+        "false_alarm_rate": 0.005834305717619603,
+        "event_recall": 0.5
       },
       "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 60,
-        "precision": 0.7,
+        "alarms": 62,
+        "precision": 0.6774193548387096,
         "window_recall": 0.6268656716417911,
-        "false_alarm_rate": 0.005250875145857643,
+        "false_alarm_rate": 0.005834305717619603,
         "event_recall": 0.5263157894736842
       },
       "darp_alert_or_investigate": {
-        "alarms": 209,
-        "precision": 0.22009569377990432,
+        "alarms": 185,
+        "precision": 0.24864864864864866,
         "window_recall": 0.6865671641791045,
-        "false_alarm_rate": 0.04754959159859977,
+        "false_alarm_rate": 0.04054842473745624,
         "event_recall": 0.6052631578947368
       },
       "spectral_auc": {
-        "airy": 0.8894529685295808,
-        "haar": 0.9184067991431407,
+        "airy": 0.8882120900747139,
+        "haar": 0.9172747696755429,
         "airy_ci95": [
-          0.8378231808400924,
-          0.9410827562190691
+          0.8363475889155554,
+          0.9400765912338724
         ],
         "haar_ci95": [
-          0.8729774046541028,
-          0.9638361936321787
+          0.8715732740129981,
+          0.9629762653380877
         ],
         "n_anomalous": 67,
         "n_nominal": 3428
       },
-      "spectral_nominal_rejection_rate": 0.04288214702450408,
+      "spectral_nominal_rejection_rate": 0.018961493582263712,
       "asrd_change_points": 6,
       "asrd_series_length": 3580,
       "asrd_samples_monitored": 2559,
-      "asrd_null_mean": 28.2,
+      "asrd_null_mean": 26.22,
       "asrd_null_95_range": [
-        16,
+        14,
         40
       ],
       "asrd_p_value_excess": 1.0
@@ -475,10 +475,10 @@
       },
       "threshold": 1.6938841074511142,
       "outcomes": {
-        "SUPPORTED_ALERT": 79,
-        "INVESTIGATE": 176,
-        "NO_ALERT": 1585,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1740,
+        "SUPPORTED_ALERT": 102,
+        "INVESTIGATE": 180,
+        "NO_ALERT": 1564,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1734,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -489,47 +489,47 @@
         "event_recall": 0.7027027027027027
       },
       "darp_supported_alert": {
-        "alarms": 64,
-        "precision": 0.71875,
-        "window_recall": 0.696969696969697,
-        "false_alarm_rate": 0.0052478134110787176,
-        "event_recall": 0.5945945945945946
-      },
-      "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 63,
-        "precision": 0.7142857142857143,
-        "window_recall": 0.6818181818181818,
-        "false_alarm_rate": 0.0052478134110787176,
+        "alarms": 83,
+        "precision": 0.5662650602409639,
+        "window_recall": 0.7121212121212122,
+        "false_alarm_rate": 0.010495626822157435,
         "event_recall": 0.6216216216216216
       },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 84,
+        "precision": 0.5714285714285714,
+        "window_recall": 0.7272727272727273,
+        "false_alarm_rate": 0.010495626822157435,
+        "event_recall": 0.6756756756756757
+      },
       "darp_alert_or_investigate": {
-        "alarms": 237,
-        "precision": 0.20675105485232068,
+        "alarms": 259,
+        "precision": 0.1891891891891892,
         "window_recall": 0.7424242424242424,
-        "false_alarm_rate": 0.05481049562682216,
+        "false_alarm_rate": 0.061224489795918366,
         "event_recall": 0.6756756756756757
       },
       "spectral_auc": {
-        "airy": 0.8640825161233324,
-        "haar": 0.907902641576111,
+        "airy": 0.8663132785581765,
+        "haar": 0.9062858909797685,
         "airy_ci95": [
-          0.8076438241720308,
-          0.920521208074634
+          0.8102308857109444,
+          0.9223956714054087
         ],
         "haar_ci95": [
-          0.859689394750488,
-          0.956115888401734
+          0.8577159265334994,
+          0.9548558554260377
         ],
         "n_anomalous": 66,
         "n_nominal": 3430
       },
-      "spectral_nominal_rejection_rate": 0.05451895043731778,
+      "spectral_nominal_rejection_rate": 0.05714285714285714,
       "asrd_change_points": 6,
       "asrd_series_length": 3580,
       "asrd_samples_monitored": 2559,
-      "asrd_null_mean": 27.88,
+      "asrd_null_mean": 26.18,
       "asrd_null_95_range": [
-        16,
+        15,
         39
       ],
       "asrd_p_value_excess": 1.0
@@ -558,9 +558,9 @@
       },
       "threshold": 7.7566437339808445,
       "outcomes": {
-        "SUPPORTED_ALERT": 1,
-        "INVESTIGATE": 33,
-        "NO_ALERT": 100,
+        "SUPPORTED_ALERT": 0,
+        "INVESTIGATE": 35,
+        "NO_ALERT": 99,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 113,
         "BLOCK_DATA_INTEGRITY": 264
       },
@@ -572,32 +572,32 @@
         "event_recall": 0.0
       },
       "darp_supported_alert": {
-        "alarms": 1,
-        "precision": 0.0,
+        "alarms": 0,
+        "precision": null,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0019880715705765406,
+        "false_alarm_rate": 0.0,
         "event_recall": 0.0
       },
       "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 1,
-        "precision": 0.0,
+        "alarms": 0,
+        "precision": null,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0019880715705765406,
+        "false_alarm_rate": 0.0,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
-        "alarms": 34,
+        "alarms": 35,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.06759443339960239,
+        "false_alarm_rate": 0.06958250497017893,
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.3597122302158273,
+        "airy": 0.38848920863309355,
         "haar": 0.3237410071942446,
         "airy_ci95": [
           0.0,
-          0.8483369816979109
+          0.898465873130938
         ],
         "haar_ci95": [
           0.0,
@@ -606,16 +606,16 @@
         "n_anomalous": 1,
         "n_nominal": 139
       },
-      "spectral_nominal_rejection_rate": 0.02158273381294964,
-      "asrd_change_points": 0,
+      "spectral_nominal_rejection_rate": 0.02877697841726619,
+      "asrd_change_points": 1,
       "asrd_series_length": 140,
-      "asrd_samples_monitored": 105,
-      "asrd_null_mean": 1.81,
+      "asrd_samples_monitored": 84,
+      "asrd_null_mean": 1.7,
       "asrd_null_95_range": [
         0,
-        4
+        5
       ],
-      "asrd_p_value_excess": 1.0
+      "asrd_p_value_excess": 0.7206
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -642,8 +642,8 @@
       "threshold": 14.838796708485095,
       "outcomes": {
         "SUPPORTED_ALERT": 0,
-        "INVESTIGATE": 23,
-        "NO_ALERT": 121,
+        "INVESTIGATE": 33,
+        "NO_ALERT": 111,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 101,
         "BLOCK_DATA_INTEGRITY": 266
       },
@@ -669,36 +669,36 @@
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
-        "alarms": 23,
-        "precision": 0.0,
-        "window_recall": 0.0,
-        "false_alarm_rate": 0.04883227176220807,
-        "event_recall": 0.0
+        "alarms": 33,
+        "precision": 0.09090909090909091,
+        "window_recall": 0.075,
+        "false_alarm_rate": 0.06369426751592357,
+        "event_recall": 0.6
       },
       "spectral_auc": {
-        "airy": 0.350997150997151,
-        "haar": 0.5709401709401709,
+        "airy": 0.6296296296296297,
+        "haar": 0.5703703703703704,
         "airy_ci95": [
-          0.20882394585055752,
-          0.4931703561437445
+          0.46053331599957087,
+          0.7987259432596885
         ],
         "haar_ci95": [
-          0.4018765594235931,
-          0.7400037824567487
+          0.40132276433283387,
+          0.739417976407907
         ],
         "n_anomalous": 13,
         "n_nominal": 135
       },
-      "spectral_nominal_rejection_rate": 0.11851851851851852,
-      "asrd_change_points": 1,
+      "spectral_nominal_rejection_rate": 0.17777777777777778,
+      "asrd_change_points": 0,
       "asrd_series_length": 148,
-      "asrd_samples_monitored": 90,
-      "asrd_null_mean": 1.75,
+      "asrd_samples_monitored": 111,
+      "asrd_null_mean": 1.41,
       "asrd_null_95_range": [
         0,
         4
       ],
-      "asrd_p_value_excess": 0.7625
+      "asrd_p_value_excess": 1.0
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -724,9 +724,9 @@
       },
       "threshold": 13.489815189531905,
       "outcomes": {
-        "SUPPORTED_ALERT": 0,
-        "INVESTIGATE": 9,
-        "NO_ALERT": 124,
+        "SUPPORTED_ALERT": 1,
+        "INVESTIGATE": 21,
+        "NO_ALERT": 111,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 120,
         "BLOCK_DATA_INTEGRITY": 258
       },
@@ -738,32 +738,32 @@
         "event_recall": 0.0
       },
       "darp_supported_alert": {
-        "alarms": 0,
-        "precision": null,
+        "alarms": 1,
+        "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0,
+        "false_alarm_rate": 0.0020920502092050207,
         "event_recall": 0.0
       },
       "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 0,
-        "precision": null,
+        "alarms": 1,
+        "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0,
+        "false_alarm_rate": 0.0020920502092050207,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
-        "alarms": 9,
+        "alarms": 22,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.01882845188284519,
+        "false_alarm_rate": 0.04602510460251046,
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.33941605839416056,
+        "airy": 0.6642335766423357,
         "haar": 0.5556569343065694,
         "airy_ci95": [
-          0.166041887577627,
-          0.5127902292106941
+          0.4530692242463614,
+          0.87539792903831
         ],
         "haar_ci95": [
           0.3440707729252555,
@@ -772,16 +772,16 @@
         "n_anomalous": 8,
         "n_nominal": 137
       },
-      "spectral_nominal_rejection_rate": 0.021897810218978103,
-      "asrd_change_points": 0,
+      "spectral_nominal_rejection_rate": 0.13138686131386862,
+      "asrd_change_points": 2,
       "asrd_series_length": 145,
-      "asrd_samples_monitored": 109,
-      "asrd_null_mean": 1.87,
+      "asrd_samples_monitored": 67,
+      "asrd_null_mean": 1.38,
       "asrd_null_95_range": [
         0,
         4
       ],
-      "asrd_p_value_excess": 1.0
+      "asrd_p_value_excess": 0.4411
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -808,8 +808,8 @@
       "threshold": 8.093889113719143,
       "outcomes": {
         "SUPPORTED_ALERT": 0,
-        "INVESTIGATE": 10,
-        "NO_ALERT": 147,
+        "INVESTIGATE": 13,
+        "NO_ALERT": 144,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 114,
         "BLOCK_DATA_INTEGRITY": 241
       },
@@ -835,18 +835,18 @@
         "event_recall": 0.3333333333333333
       },
       "darp_alert_or_investigate": {
-        "alarms": 10,
-        "precision": 0.1,
+        "alarms": 13,
+        "precision": 0.07692307692307693,
         "window_recall": 0.041666666666666664,
-        "false_alarm_rate": 0.018442622950819672,
+        "false_alarm_rate": 0.02459016393442623,
         "event_recall": 0.3333333333333333
       },
       "spectral_auc": {
-        "airy": 0.41308089500860584,
+        "airy": 0.5774526678141136,
         "haar": 0.5163511187607573,
         "airy_ci95": [
-          0.210001984199682,
-          0.6161598058175297
+          0.3516912722842813,
+          0.803214063343946
         ],
         "haar_ci95": [
           0.29537826852689264,
@@ -855,16 +855,16 @@
         "n_anomalous": 7,
         "n_nominal": 166
       },
-      "spectral_nominal_rejection_rate": 0.006024096385542169,
+      "spectral_nominal_rejection_rate": 0.024096385542168676,
       "asrd_change_points": 2,
       "asrd_series_length": 173,
-      "asrd_samples_monitored": 88,
-      "asrd_null_mean": 1.84,
+      "asrd_samples_monitored": 92,
+      "asrd_null_mean": 1.59,
       "asrd_null_95_range": [
         0,
         5
       ],
-      "asrd_p_value_excess": 0.525
+      "asrd_p_value_excess": 0.493
     },
     {
       "dataset_id": "UST-NBER-v1",
@@ -893,10 +893,10 @@
       },
       "threshold": 4.977718820840863,
       "outcomes": {
-        "SUPPORTED_ALERT": 0,
-        "INVESTIGATE": 6,
-        "NO_ALERT": 65,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 29,
+        "SUPPORTED_ALERT": 1,
+        "INVESTIGATE": 4,
+        "NO_ALERT": 67,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 28,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -907,50 +907,50 @@
         "event_recall": 0.3333333333333333
       },
       "darp_supported_alert": {
-        "alarms": 0,
-        "precision": null,
+        "alarms": 1,
+        "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0,
+        "false_alarm_rate": 0.011494252873563218,
         "event_recall": 0.0
       },
       "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 0,
-        "precision": null,
-        "window_recall": 0.0,
-        "false_alarm_rate": 0.0,
-        "event_recall": 0.0
+        "alarms": 3,
+        "precision": 0.6666666666666666,
+        "window_recall": 0.15384615384615385,
+        "false_alarm_rate": 0.011494252873563218,
+        "event_recall": 0.3333333333333333
       },
       "darp_alert_or_investigate": {
-        "alarms": 6,
-        "precision": 0.3333333333333333,
+        "alarms": 5,
+        "precision": 0.4,
         "window_recall": 0.15384615384615385,
-        "false_alarm_rate": 0.04597701149425287,
+        "false_alarm_rate": 0.034482758620689655,
         "event_recall": 0.3333333333333333
       },
       "spectral_auc": {
-        "airy": 0.5269672855879752,
-        "haar": 0.4385499557913351,
+        "airy": 0.4270557029177719,
+        "haar": 0.4297082228116711,
         "airy_ci95": [
-          0.35597449823252214,
-          0.6979600729434283
+          0.26626805700295064,
+          0.5878433488325931
         ],
         "haar_ci95": [
-          0.27615651794068663,
-          0.6009433936419836
+          0.2685401433443342,
+          0.590876302279008
         ],
         "n_anomalous": 13,
         "n_nominal": 87
       },
       "spectral_nominal_rejection_rate": 0.05747126436781609,
-      "asrd_change_points": 3,
+      "asrd_change_points": 0,
       "asrd_series_length": 100,
-      "asrd_samples_monitored": 22,
-      "asrd_null_mean": 0.82,
+      "asrd_samples_monitored": 75,
+      "asrd_null_mean": 0.91,
       "asrd_null_95_range": [
         0,
         3
       ],
-      "asrd_p_value_excess": 0.0559
+      "asrd_p_value_excess": 1.0
     },
     {
       "dataset_id": "UST-NBER-v1",
@@ -980,8 +980,8 @@
       "threshold": 4.801608142203611,
       "outcomes": {
         "SUPPORTED_ALERT": 0,
-        "INVESTIGATE": 2,
-        "NO_ALERT": 48,
+        "INVESTIGATE": 4,
+        "NO_ALERT": 46,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 50,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -1007,36 +1007,36 @@
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
-        "alarms": 2,
+        "alarms": 4,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.022988505747126436,
+        "false_alarm_rate": 0.04597701149425287,
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.4765694076038904,
-        "haar": 0.45181255526083114,
+        "airy": 0.268788682581786,
+        "haar": 0.45711759504862953,
         "airy_ci95": [
-          0.30965922774774635,
-          0.6434795874600344
+          0.14145570212909978,
+          0.39612166303447227
         ],
         "haar_ci95": [
-          0.2877046001098107,
-          0.6159205104118516
+          0.2923654242263718,
+          0.6218697658708873
         ],
         "n_anomalous": 13,
         "n_nominal": 87
       },
-      "spectral_nominal_rejection_rate": 0.034482758620689655,
-      "asrd_change_points": 3,
+      "spectral_nominal_rejection_rate": 0.04597701149425287,
+      "asrd_change_points": 0,
       "asrd_series_length": 100,
-      "asrd_samples_monitored": 31,
-      "asrd_null_mean": 0.92,
+      "asrd_samples_monitored": 75,
+      "asrd_null_mean": 1.13,
       "asrd_null_95_range": [
         0,
         3
       ],
-      "asrd_p_value_excess": 0.0978
+      "asrd_p_value_excess": 1.0
     },
     {
       "dataset_id": "UST-NBER-v1",
@@ -1100,29 +1100,29 @@
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.5623342175066313,
-        "haar": 0.4942528735632184,
+        "airy": 0.3015030946065429,
+        "haar": 0.48983200707338637,
         "airy_ci95": [
-          0.38980493373052005,
-          0.7348635012827425
+          0.16550086380414208,
+          0.4375053254089437
         ],
         "haar_ci95": [
-          0.3256607325518281,
-          0.6628450145746088
+          0.3216352468521537,
+          0.658028767294619
         ],
         "n_anomalous": 13,
         "n_nominal": 87
       },
-      "spectral_nominal_rejection_rate": 0.034482758620689655,
-      "asrd_change_points": 2,
+      "spectral_nominal_rejection_rate": 0.05747126436781609,
+      "asrd_change_points": 1,
       "asrd_series_length": 100,
-      "asrd_samples_monitored": 51,
-      "asrd_null_mean": 1.33,
+      "asrd_samples_monitored": 54,
+      "asrd_null_mean": 0.91,
       "asrd_null_95_range": [
         0,
         3
       ],
-      "asrd_p_value_excess": 0.4611
+      "asrd_p_value_excess": 0.5908
     },
     {
       "dataset_id": "UST-NBER-v1",
@@ -1151,9 +1151,9 @@
       },
       "threshold": 5.677009105862528,
       "outcomes": {
-        "SUPPORTED_ALERT": 0,
-        "INVESTIGATE": 9,
-        "NO_ALERT": 72,
+        "SUPPORTED_ALERT": 1,
+        "INVESTIGATE": 3,
+        "NO_ALERT": 77,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 19,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -1165,50 +1165,50 @@
         "event_recall": 0.0
       },
       "darp_supported_alert": {
-        "alarms": 0,
-        "precision": null,
+        "alarms": 1,
+        "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0,
+        "false_alarm_rate": 0.011494252873563218,
         "event_recall": 0.0
       },
       "detector_at_supported_alert_false_alarm_rate": {
-        "alarms": 0,
-        "precision": null,
+        "alarms": 1,
+        "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0,
+        "false_alarm_rate": 0.011494252873563218,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
-        "alarms": 9,
+        "alarms": 4,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.10344827586206896,
+        "false_alarm_rate": 0.04597701149425287,
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.48010610079575594,
-        "haar": 0.46419098143236076,
+        "airy": 0.3563218390804598,
+        "haar": 0.46684350132625996,
         "airy_ci95": [
-          0.31283813534566673,
-          0.6473740662458451
+          0.2078595336032919,
+          0.5047841445576277
         ],
         "haar_ci95": [
-          0.29861691608396385,
-          0.6297650467807576
+          0.300972162737634,
+          0.6327148399148859
         ],
         "n_anomalous": 13,
         "n_nominal": 87
       },
-      "spectral_nominal_rejection_rate": 0.10344827586206896,
+      "spectral_nominal_rejection_rate": 0.04597701149425287,
       "asrd_change_points": 2,
       "asrd_series_length": 100,
-      "asrd_samples_monitored": 39,
-      "asrd_null_mean": 1.09,
+      "asrd_samples_monitored": 37,
+      "asrd_null_mean": 0.74,
       "asrd_null_95_range": [
         0,
-        3
+        2
       ],
-      "asrd_p_value_excess": 0.3493
+      "asrd_p_value_excess": 0.1996
     }
   ],
   "threshold_portability": [
