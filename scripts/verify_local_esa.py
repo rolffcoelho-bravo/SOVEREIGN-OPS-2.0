@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from sovereign_ops.paths import in_tracked_area
 from sovereign_ops.source_verifier import verify_esa_archives
 
 
@@ -26,12 +27,10 @@ def main() -> None:
     args = parser.parse_args()
     repository = Path(__file__).resolve().parents[1]
     output = args.output.resolve()
-    ignored_data = repository / "data"  # listed in .gitignore; never committed
 
-    def tracked_area(path: Path) -> bool:
-        return path.is_relative_to(repository) and not path.is_relative_to(ignored_data)
-
-    if tracked_area(output) or tracked_area(args.source_dir.resolve()):
+    if in_tracked_area(output, repository) or in_tracked_area(
+        args.source_dir.resolve(), repository
+    ):
         parser.error("Source data and receipt must be outside the Git repository or under data/")
     receipt = verify_esa_archives(
         args.source_dir, repository / "DATASET_REGISTRY.json", tuple(args.missions)

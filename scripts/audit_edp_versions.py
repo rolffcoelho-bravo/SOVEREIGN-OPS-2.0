@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 from urllib.request import Request, urlopen
 
 from sovereign_ops.edp_version_audit import summarize_public_version, verify_v2_against_registry
+from sovereign_ops.paths import in_tracked_area
 
 BASE = "https://data.mendeley.com/public-api/datasets/zjxjnjp3xs"
 
@@ -32,8 +33,8 @@ def main() -> None:
     args = parser.parse_args()
     repository = Path(__file__).resolve().parents[1]
     output = args.output.resolve()
-    if output.is_relative_to(repository):
-        parser.error("Report must stay outside Git")
+    if in_tracked_area(output, repository):
+        parser.error("Report must stay outside the Git checkout or under its data/ folder")
     registry = json.loads((repository / "DATASET_REGISTRY.json").read_text(encoding="utf-8"))
     pinned = next(entry for entry in registry["datasets"] if entry["id"] == "EDP-SCADA-v2")
     summaries = []

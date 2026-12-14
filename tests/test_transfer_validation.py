@@ -1452,3 +1452,26 @@ class TestCDTVPipelineWithDASN:
                 pairs_tested += 1
         # C(3,2) = 3 unique pairs
         assert pairs_tested == 3
+
+
+def test_pillar1_fails_on_opposite_sparse_tables() -> None:
+    """Fisher-path tables with opposite outcomes are flagged (audit round 10)."""
+    from sovereign_ops.transfer_validation import test_structural_isomorphism
+
+    pa = _build_profile_esa().model_copy(update={"decision_distribution": {"A": 9, "B": 0}})
+    pb = _build_profile_edp().model_copy(update={"decision_distribution": {"A": 0, "B": 9}})
+    result = test_structural_isomorphism(pa, pb)
+    assert result.test_method == "fisher_exact"
+    assert result.p_value < 0.05
+    assert result.cramers_v > 0.9
+    assert result.is_isomorphic is False
+
+
+def test_pillar1_fails_on_significant_large_table() -> None:
+    from sovereign_ops.transfer_validation import test_structural_isomorphism
+
+    pa = _build_profile_esa().model_copy(update={"decision_distribution": {"A": 5000, "B": 5000}})
+    pb = _build_profile_edp().model_copy(update={"decision_distribution": {"A": 5200, "B": 4800}})
+    result = test_structural_isomorphism(pa, pb)
+    assert result.p_value < 0.05 and result.cramers_v < 0.3
+    assert result.is_isomorphic is False

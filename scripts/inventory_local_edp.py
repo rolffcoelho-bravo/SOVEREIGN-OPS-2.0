@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from sovereign_ops.paths import in_tracked_area
 from sovereign_ops.source_verifier import inventory_edp_workbooks
 
 
@@ -18,8 +19,12 @@ def main() -> None:
     args = parser.parse_args()
     repository = Path(__file__).resolve().parents[1]
     output = args.output.resolve()
-    if output.is_relative_to(repository) or args.source_dir.resolve().is_relative_to(repository):
-        parser.error("Source data and receipt must be outside the Git repository")
+    if in_tracked_area(output, repository) or in_tracked_area(
+        args.source_dir.resolve(), repository
+    ):
+        parser.error(
+            "Source data and receipt must be outside the Git checkout or under its data/ folder"
+        )
     receipt = inventory_edp_workbooks(args.source_dir)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

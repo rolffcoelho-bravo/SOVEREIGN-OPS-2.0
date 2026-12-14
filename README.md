@@ -230,7 +230,7 @@ A five-pillar statistical comparison of two domains. From release 2.2.0 the pill
 
 | Pillar | Method | What it reports (diagnostic) |
 |---|---|---|
-| Structural Isomorphism | Chi-squared/Fisher exact + Cramér's V | Whether the two decision distributions differ detectably |
+| Structural Isomorphism | Chi-squared (Fisher exact for sparse 2x2 tables) + Cramér's V | Passes only if no difference is detected (p > 0.05) and Cramér's V <= 0.3 |
 | Pipeline Fidelity | Mann-Whitney U on spectral distributions, change-point density ratio within 0.2 to 5, regime counts within 2 | Whether the spectral distributions differ detectably and whether change-point densities and regime counts are of similar size |
 | Regime Transfer | Stability coherence + transition density | How similar the regime dynamics look |
 | Decision Boundary | Conformal threshold convergence | Relative difference of the two calibrated thresholds (raw by default; an optional, unvalidated normalisation, DASN, mixes units and is off by default) |

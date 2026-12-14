@@ -81,8 +81,10 @@ class WaveletPacketSpectrum(Contract):
     frequency-domain structure at the chosen resolution.
 
     ``total_energy`` is the un-normalised sum of the node energies as
-    computed by ``build_energy_spectrum`` (a per-sample mean, so it is the
-    time-domain signal energy divided by the signal length).
+    computed by ``build_energy_spectrum`` (each node's coefficient energy
+    divided by the signal length).  It equals the time-domain signal energy
+    divided by the length when the length is a multiple of 2^depth, and
+    differs otherwise because of boundary extension.
     """
 
     dataset_id: DatasetId

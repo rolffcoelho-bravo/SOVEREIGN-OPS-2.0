@@ -113,3 +113,14 @@ def test_pinned_sha256_is_enforced(tmp_path: Path) -> None:
     files[0]["sha256"] = hashlib.sha256((source / "ESA-Mission1.zip").read_bytes()).hexdigest()
     registry.write_text(json.dumps(data))
     assert len(verify_esa_archives(source, registry, missions=(1,))["files"]) == 1
+
+
+def test_tracked_area_rule(tmp_path: Path) -> None:
+    from sovereign_ops.paths import in_tracked_area
+
+    repo = tmp_path / "repo"
+    (repo / "data" / "raw").mkdir(parents=True)
+    (repo / "src").mkdir()
+    assert in_tracked_area(repo / "src" / "x.json", repo)
+    assert not in_tracked_area(repo / "data" / "raw" / "x.json", repo)
+    assert not in_tracked_area(tmp_path / "outside.json", repo)

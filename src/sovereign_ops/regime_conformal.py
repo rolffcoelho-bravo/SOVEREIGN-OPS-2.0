@@ -3,7 +3,8 @@
 Implements pillar 4 of Adaptive Spectral Regime Detection:
 conformal prediction calibrated *per detected regime*.
 
-**Key Methodological Innovation:**
+**Approach** (per-group, Mondrian-style split conformal; see the
+references):
 
 Standard conformal prediction assumes exchangeability across
 the entire calibration set.  When the data-generating process

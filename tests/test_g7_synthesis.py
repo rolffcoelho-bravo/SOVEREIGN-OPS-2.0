@@ -353,3 +353,15 @@ def test_multi_source_conflict_is_total_conflict() -> None:
         joint = nxt
     assert abs(multi.conflict_mass - joint["E"]) < 1e-8
     assert multi.conflict_mass > k_ab
+
+
+def test_multi_source_total_conflict_is_vacuous() -> None:
+    from sovereign_ops.g7_contracts import MassAssignment
+    from sovereign_ops.synthesis import dempster_combine_multi
+
+    a = MassAssignment(source_id="a", mass_anomalous=1.0, mass_normal=0.0, mass_uncertain=0.0)
+    n = MassAssignment(source_id="n", mass_anomalous=0.0, mass_normal=1.0, mass_uncertain=0.0)
+    c = MassAssignment(source_id="c", mass_anomalous=0.7, mass_normal=0.1, mass_uncertain=0.2)
+    r = dempster_combine_multi([a, n, c])
+    assert r.conflict_mass == 1.0
+    assert r.belief_anomalous == 0.0 and r.plausibility_anomalous == 1.0

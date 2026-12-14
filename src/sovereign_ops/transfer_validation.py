@@ -147,7 +147,15 @@ def test_structural_isomorphism(
     significance_level: float = 0.05,
     cramers_v_threshold: float = 0.30,
 ) -> StructuralIsomorphismResult:
-    """Compare decision-outcome distributions via chi-squared + Cramér's V."""
+    """Compare decision-outcome distributions via chi-squared + Cramér's V.
+
+    The pillar passes ("isomorphic") only when the test does not flag a
+    difference (p > ``significance_level``; Fisher exact for sparse 2 x 2
+    tables, chi-squared otherwise) and the effect size is small
+    (Cramér's V <= ``cramers_v_threshold``).  V is always computed from the
+    chi-squared statistic.  A pass is not evidence that the distributions
+    are equal.
+    """
     # Build observed counts in canonical order
     dist_a = profile_a.decision_distribution
     dist_b = profile_b.decision_distribution
@@ -185,14 +193,14 @@ def test_structural_isomorphism(
     n = contingency.sum()
     min_expected = n / (2 * k) if k > 0 else 0
 
+    chi2_res = sp_stats.chi2_contingency(contingency, correction=False)
+    chi2 = float(chi2_res[0])
     if k == 2 and min_expected < 5:
-        # Fisher exact test for 2×2
-        _, p_val = sp_stats.fisher_exact(contingency)
-        chi2 = 0.0
+        # Fisher exact test for sparse 2×2 tables
+        _, fisher_p = sp_stats.fisher_exact(contingency)
+        p_val = float(fisher_p)
         test_method: str = "fisher_exact"
     else:
-        chi2_res = sp_stats.chi2_contingency(contingency, correction=False)
-        chi2 = float(chi2_res[0])
         p_val = float(chi2_res[1])
         test_method = "chi_squared"
 
@@ -214,7 +222,7 @@ def test_structural_isomorphism(
     else:
         effect = "large"
 
-    is_iso = v <= cramers_v_threshold
+    is_iso = p_val > significance_level and v <= cramers_v_threshold
 
     result_sha = _sha(f"{chi2}:{p_val}:{v}:{is_iso}".encode())
 
