@@ -28,7 +28,7 @@ def fmt(v: object, digits: int = 3) -> str:
 
 
 DETECTION_HEADER = (
-    "| Asset | Test windows (anomalous / nominal) | Events | Raw detector "
+    "| Asset | Test windows (anomalous / nominal) | Events in test | Raw detector "
     "| DARP supported alert | DARP alert or investigate | Abstained or blocked |"
 )
 SPECTRAL_TITLE = (
@@ -48,8 +48,10 @@ def render(r: dict[str, Any]) -> str:
     out.append(
         f"Protocol: chronological split ({int(100 * p['calibration_fraction'])}% calibration), "
         f"conformal epsilon = {p['epsilon']}, spectral alpha = {p['spectral_alpha']}, "
-        f"{p['n_null']} null windows, seed {r['seed']}, package {r['package_version']}. "
-        f"Synthetic data used: {fmt(r['synthetic_data_used'])}."
+        f"{p['n_null']} null windows, seed {r['seed']}, {r['release_status']}. "
+        f"Synthetic data used: {fmt(r['synthetic_data_used'])}. "
+        "Calibration windows are cleaned with the ground-truth labels, so these figures "
+        "are an upper bound for a label-free deployment."
     )
     out.append("")
     out.append(
@@ -71,19 +73,27 @@ def render(r: dict[str, Any]) -> str:
         total = sum(o.values())
         out.append(
             f"| {a['dataset_id']}: {a['asset']} "
-            f"| {t['anomalous']} / {t['nominal']} | {t['events']} | "
+            f"| {t['anomalous']} / {t['nominal']} | {t['events_in_test']} | "
             f"{cell(a['raw_detector'])} | {cell(a['darp_supported_alert'])} | "
             f"{cell(a['darp_alert_or_investigate'])} | {held} of {total} |"
         )
     out.append("")
     out.append(SPECTRAL_TITLE)
     out.append("")
-    out.append("| Asset | Airy AUC | Haar AUC | Airy nominal rejection rate | ASRD change points |")
-    out.append("|---|---|---|---|---|")
+    out.append(
+        "| Asset | Anomalous / nominal windows | Airy AUC (95% CI) | Haar AUC (95% CI) "
+        "| Airy nominal rejection rate | ASRD change points |"
+    )
+    out.append("|---|---|---|---|---|---|")
     for a in assets:
         s = a["spectral_auc"]
+
+        def ci(v: list[float] | None) -> str:
+            return "" if v is None else f" ({v[0]:.2f} to {v[1]:.2f})"
+
         out.append(
-            f"| {a['dataset_id']}: {a['asset']} | {fmt(s['airy'])} | {fmt(s['haar'])} | "
+            f"| {a['dataset_id']}: {a['asset']} | {s['n_anomalous']} / {s['n_nominal']} "
+            f"| {fmt(s['airy'])}{ci(s['airy_ci95'])} | {fmt(s['haar'])}{ci(s['haar_ci95'])} | "
             f"{fmt(a['spectral_nominal_rejection_rate'])} | {fmt(a['asrd_change_points'])} |"
         )
     out.append("")

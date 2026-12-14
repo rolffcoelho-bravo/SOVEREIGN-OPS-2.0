@@ -58,18 +58,16 @@ correctness.
 
 ### 3. Empirical Results (From Real Data)
 
-The empirical results reported in the paper and documentation
-come from running the DARP pipeline on **real datasets** (Category 1).
-These results are stored as JSON artefacts in `evidence/` and include:
+From release 2.2.0, empirical results come only from running the DARP
+pipeline on **real datasets** (Category 1). They are stored in
+`results/darp_real_validation.json` and rendered to
+`results/darp_real_validation.md`. Results published with releases up to
+2.1.4 did not meet this standard and are withdrawn: see
+[CORRECTIONS.md](../CORRECTIONS.md).
 
-- Jensen-Shannon divergence scores (Airy vs Haar wavelets)
-- CDTV transfer validation verdicts
-- Conformal prediction coverage statistics
-- SEES plausibility scores
-- ASRD regime detection outputs
-
-**How to reproduce:** See `scripts/run_empirical_demo.py` and
-`REPRODUCE.md` in the Zenodo archive.
+**How to reproduce:** `scripts/research/prepare_real_data.py` (verifies
+every input against its pinned SHA-256), then
+`scripts/research/run_darp_real_validation.py`.
 
 ---
 
@@ -117,9 +115,11 @@ uv run --locked pytest -x -q
 git ls-files | grep -E '\.(csv|xlsx|parquet|h5|zip)$'
 # Should return empty: only references, never data files
 
-# 3. Run empirical demo (requires dataset download)
-uv run --locked python scripts/run_empirical_demo.py
-# Downloads real data, runs DARP pipeline, produces evidence/ artefacts
+# 3. Real-data validation (download the pinned files first)
+uv run --locked --group research python scripts/research/prepare_real_data.py \
+    --esa-zip data/raw/esa/ESA-Mission1.zip --edp-dir data/raw/edp-v2 \
+    --fred-dir data/raw/fred --out data/derived
+uv run --locked python scripts/research/run_darp_real_validation.py --derived data/derived
 ```
 
 ---

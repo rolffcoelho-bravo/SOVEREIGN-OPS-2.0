@@ -38,6 +38,19 @@ Protocol (identical for every asset unless stated)
    the false-alarm rate that each asset's threshold produces on every other
    asset's nominal test windows.
 
+Known limitations (stated, not hidden)
+--------------------------------------
+* Calibration is label-cleaned: anomalous points are removed from the
+  calibration windows, the Airy history and the operating-range band using
+  the ground-truth labels.  A deployment has no such labels, so these
+  results are an upper bound on what a label-free calibration achieves.
+* EDP: the F99 view leaves about half of the 10-minute bins empty, many
+  logged failures (hydraulic, transformer, gearbox) are unrelated to the
+  generator-bearing signal, and each turbine has few failures.
+* FRED: one 63-day window per quarter gives few windows and four recessions.
+* AUC intervals use the Hanley-McNeil (1982) standard error; with few
+  anomalous windows they are wide and should be read as such.
+
 Usage
 -----
 uv run python scripts/research/run_darp_real_validation.py --derived data/derived
@@ -263,6 +276,21 @@ def auc(pos: NDArray[np.float64], neg: NDArray[np.float64]) -> float | None:
     return float(mannwhitneyu(pos, neg).statistic / (len(pos) * len(neg)))
 
 
+def auc_ci(value: float | None, n_pos: int, n_neg: int) -> list[float] | None:
+    """95% interval from the Hanley-McNeil (1982) standard error."""
+    if value is None or n_pos == 0 or n_neg == 0:
+        return None
+    q1 = value / (2.0 - value)
+    q2 = 2.0 * value * value / (1.0 + value)
+    var = (
+        value * (1.0 - value)
+        + (n_pos - 1) * (q1 - value * value)
+        + (n_neg - 1) * (q2 - value * value)
+    ) / (n_pos * n_neg)
+    half = 1.96 * math.sqrt(max(var, 0.0))
+    return [max(0.0, value - half), min(1.0, value + half)]
+
+
 def rate(num: int, den: int) -> float | None:
     return None if den == 0 else num / den
 
@@ -434,7 +462,10 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
             "anomalous": int(np.sum(lab == 1)),
             "nominal": int(np.sum(lab == 0)),
             "excluded": int(np.sum(lab == -1)),
-            "events": asset.n_events,
+            "events_total": asset.n_events,
+            "events_in_test": len(set().union(*[win.events[i] for i in t_idx]))
+            if len(t_idx)
+            else 0,
         },
         "threshold": q,
         "outcomes": {
@@ -460,8 +491,10 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
             "event_recall": event_recall(flagged),
         },
         "spectral_auc": {
-            "airy": auc(airy_div[t_idx][pos_ok], airy_div[t_idx][neg_ok]),
-            "haar": auc(haar_div[t_idx][pos_ok], haar_div[t_idx][neg_ok]),
+            "airy": (airy_auc := auc(airy_div[t_idx][pos_ok], airy_div[t_idx][neg_ok])),
+            "haar": (haar_auc := auc(haar_div[t_idx][pos_ok], haar_div[t_idx][neg_ok])),
+            "airy_ci95": auc_ci(airy_auc, int(pos_ok.sum()), int(neg_ok.sum())),
+            "haar_ci95": auc_ci(haar_auc, int(pos_ok.sum()), int(neg_ok.sum())),
             "n_anomalous": int(pos_ok.sum()),
             "n_nominal": int(neg_ok.sum()),
         },
@@ -475,6 +508,7 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
         "threshold": q,
         "cal_nominal_scores": win.score[cal_nominal],
         "test_nominal_scores": win.score[t_idx][(lab == 0) & np.isfinite(win.score[t_idx])],
+        "test_anomalous_scores": win.score[t_idx][(lab == 1) & np.isfinite(win.score[t_idx])],
     }
     return result, transfer_inputs
 
@@ -531,6 +565,8 @@ def main() -> None:
     results = {
         "generated_by": "scripts/research/run_darp_real_validation.py",
         "package_version": __version__,
+        "release_status": "pre-release of 2.2.0 (branch fix/real-data-integrity)",
+        "calibration_note": "label-cleaned calibration; see the script docstring",
         "python": platform.python_version(),
         "numpy": np.__version__,
         "seed": SEED,

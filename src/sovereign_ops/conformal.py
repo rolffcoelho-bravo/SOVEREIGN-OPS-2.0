@@ -105,6 +105,10 @@ def calibrate_conformal(
 
     # Compute the ⌈(1−ε)(n+1)⌉/n quantile
     # This is the key formula from conformal prediction theory
+    # With fewer than 1/epsilon - 1 scores the finite-sample quantile is
+    # +infinity; the largest score is used and the calibration is flagged as
+    # carrying no finite-sample guarantee.
+    finite_sample_valid = math.ceil((1.0 - significance_level) * (n + 1)) <= n
     adjusted_level = math.ceil((1.0 - significance_level) * (n + 1)) / n
     adjusted_level = min(adjusted_level, 1.0)
 
@@ -129,6 +133,7 @@ def calibrate_conformal(
         significance_level=round(significance_level, 6),
         quantile_threshold=round(threshold, 10),
         calibration_scores_sha256=scores_hash,
+        finite_sample_valid=finite_sample_valid,
     )
 
 
@@ -181,6 +186,8 @@ def conformal_predict(
     n_test = len(test_scores)
     if n_test < 1:
         raise ValueError("Need at least 1 test score")
+    if not np.isfinite(test_scores).any():
+        raise ValueError("Need at least 1 finite test score")
     if labels is not None and len(labels) != n_test:
         raise ValueError("Labels must match test_scores length")
 

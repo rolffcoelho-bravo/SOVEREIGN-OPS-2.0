@@ -212,3 +212,20 @@ class TestConformalPredict:
     def test_rejects_empty_input(self, calibration: ConformalCalibration) -> None:
         with pytest.raises(ValueError):
             conformal_predict(np.array([]), calibration)
+
+
+def test_small_calibration_is_flagged_without_guarantee() -> None:
+    small = calibrate_conformal(
+        np.arange(5, dtype=np.float64), dataset_id="ESA-AD-v2", model_id="z"
+    )
+    assert small.finite_sample_valid is False
+    large = calibrate_conformal(
+        np.arange(40, dtype=np.float64), dataset_id="ESA-AD-v2", model_id="z"
+    )
+    assert large.finite_sample_valid is True
+
+
+def test_all_nan_test_scores_are_rejected() -> None:
+    cal = calibrate_conformal(np.arange(40, dtype=np.float64), dataset_id="ESA-AD-v2", model_id="z")
+    with pytest.raises(ValueError):
+        conformal_predict(np.array([np.nan, np.nan]), cal)

@@ -161,69 +161,111 @@ def build_change_point_series(
     k: float = _DEFAULT_CUSUM_K,
     h: float = _DEFAULT_CUSUM_H,
 ) -> ChangePointSeries:
-    """Full CUSUM detection pipeline returning a DARP-compliant contract.
+    """Two-sided CUSUM on AR(1)-prewhitened, standardised residuals.
 
     Parameters
     ----------
     series : array
-        Spectral divergence series (any scale).  The first quarter is the
-        in-control reference used for standardisation.
+        Divergence series (any scale), in time order.
     dataset_id : DatasetId
         Source dataset identifier.
     k, h : float
         CUSUM allowance and decision interval in standard-deviation units.
 
-    Returns
-    -------
-    ChangePointSeries
-        Frozen contract with all detected change points.
+    Procedure
+    ---------
+    1. The first quarter of the series is the in-control reference.  Its
+       mean, lag-1 autocorrelation rho (clipped to [0, 0.95]) and the robust
+       scale of its AR(1) residuals are estimated from that quarter only
+       (no look-ahead).
+    2. Each value is turned into a standardised residual
+       ((x_t - mu) - rho (x_{t-1} - mu)) / sigma_r, so serial dependence does
+       not inflate the alarm rate.
+    3. After an alarm, the statistics are reset and the level mu is
+       re-estimated from the next warm-up block (a quarter of the reference
+       length, at least 4 points) before monitoring resumes, so one shift
+       produces one change point, not an alarm at every later sample.
+
+    Releases up to 2.1.4 monitored the raw series with (k, h) meant for
+    standardised data, which could never alarm on a series bounded by ln 2.
     """
-    n = len(series)
-    cal_end = max(1, n // 4)
-    mu_0 = float(np.mean(series[:cal_end])) if n > 0 else 0.0
-    std_0 = float(np.std(series[:cal_end], ddof=1)) if cal_end > 1 else 1.0
-    # k and h are expressed in in-control standard deviations (Page 1954;
-    # Montgomery 2019).  The series is standardised before monitoring so that
-    # the same (k, h) has the same meaning on any scale.  Before this fix the
-    # raw series was monitored with k = 0.5, h = 4, which can never alarm on a
-    # Jensen-Shannon series bounded by ln 2.
-    # Noise scale from first differences (median absolute deviation), which a
-    # level shift affects in one difference only; this is far more stable than
-    # the standard deviation of a short calibration window.
-    sigma = std_0
-    if n >= 3:
-        diffs = np.diff(series)
-        mad = float(np.median(np.abs(diffs - np.median(diffs))))
-        sigma_diff = mad / (0.6745 * math.sqrt(2.0))
-        if np.isfinite(sigma_diff) and sigma_diff > 1e-12:
-            sigma = sigma_diff
+    x = np.asarray(series, dtype=np.float64)
+    n = len(x)
+    cal_end = max(2, n // 4) if n >= 2 else n
+    cal = x[:cal_end]
+    mu = float(np.mean(cal)) if n > 0 else 0.0
+    rho = 0.0
+    if len(cal) >= 3 and float(np.var(cal)) > 0.0:
+        cc = cal - mu
+        rho = float(np.dot(cc[:-1], cc[1:]) / np.dot(cc, cc))
+        rho = min(max(rho, 0.0), 0.95)
+    resid_cal = (cal[1:] - mu) - rho * (cal[:-1] - mu) if len(cal) >= 2 else np.zeros(1)
+    mad = float(np.median(np.abs(resid_cal - np.median(resid_cal)))) if len(resid_cal) else 0.0
+    sigma = (
+        mad / 0.6745
+        if mad > 1e-12
+        else float(np.std(resid_cal, ddof=1))
+        if len(resid_cal) > 1
+        else 1.0
+    )
     if not (np.isfinite(sigma) and sigma > 1e-12):
         sigma = 1.0
-    std_0 = sigma
-    z = (series - mu_0) / sigma
 
-    _states, cps = cusum_detect(z, k=k, h=h, mu_0=0.0)
+    warmup = max(4, cal_end // 4)
+    s_plus = 0.0
+    s_minus = 0.0
+    change_points: list[ChangePoint] = []
+    last_alarm = -1
+    resume_at = 1
+    t = 1
+    while t < n:
+        if t < resume_at:
+            t += 1
+            continue
+        z = ((x[t] - mu) - rho * (x[t - 1] - mu)) / sigma
+        s_plus = max(0.0, s_plus + z - k)
+        s_minus = max(0.0, s_minus - z - k)
+        if s_plus > h or s_minus > h:
+            stat = max(s_plus, s_minus)
+            change_points.append(
+                ChangePoint(
+                    location=t,
+                    direction="increase" if s_plus > h else "decrease",
+                    cusum_value=stat,
+                    threshold=h,
+                    run_length=max(1, t - last_alarm if last_alarm >= 0 else t + 1),
+                    significance=max(0.0, min(1.0, 1.0 - math.exp(-stat / h))),
+                )
+            )
+            last_alarm = t
+            s_plus = 0.0
+            s_minus = 0.0
+            block = x[t + 1 : t + 1 + warmup]
+            if len(block):
+                mu = float(np.mean(block))
+            resume_at = t + 1 + warmup + 1
+        t += 1
 
-    # In-control ARL via Siegmund's approximation for a standardised
-    # Gaussian CUSUM: ARL0 = (exp(2kb) - 2kb - 1) / (2k^2), b = h + 1.166.
+    # Two-sided in-control ARL: half of Siegmund's one-sided approximation
+    # ARL0 = (exp(2kb) - 2kb - 1) / (2k^2), b = h + 1.166.
     if k > 0:
-        b = h + 1.166
-        exponent = min(2.0 * k * b, 700.0)
-        arl_0 = (math.exp(exponent) - exponent - 1.0) / (2.0 * k * k)
+        b_s = h + 1.166
+        exponent = min(2.0 * k * b_s, 700.0)
+        arl_0 = 0.5 * (math.exp(exponent) - exponent - 1.0) / (2.0 * k * k)
     else:
         arl_0 = float("inf")
-    arl_0 = min(arl_0, 1e10)  # cap for numerical sanity
+    arl_0 = min(arl_0, 1e10)
 
-    sha = hashlib.sha256(series.tobytes()).hexdigest()
+    sha = hashlib.sha256(x.tobytes()).hexdigest()
 
     return ChangePointSeries(
         dataset_id=dataset_id,
-        change_points=tuple(cps),
-        n_detected=len(cps),
+        change_points=tuple(change_points),
+        n_detected=len(change_points),
         cusum_k=k,
         cusum_h=h,
-        in_control_mean=mu_0,
-        in_control_std=std_0,
+        in_control_mean=float(np.mean(cal)) if n > 0 else 0.0,
+        in_control_std=sigma,
         average_run_length_0=arl_0,
         monitoring_sha256=sha,
     )

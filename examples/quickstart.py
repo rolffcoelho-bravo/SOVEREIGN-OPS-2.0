@@ -9,6 +9,9 @@ on a single signal, showing all four pillars:
   P3  Conformal prediction with coverage guarantees
   P4  Dempster-Shafer evidence fusion -> Bel/Pl intervals
 
+This example runs on seeded example signals to show the API. It is NOT
+empirical evidence; real-data results are in results/darp_real_validation.md.
+
 Usage (from repository root):
     uv sync --locked
     uv run python examples/quickstart.py
@@ -40,7 +43,7 @@ print("=" * 60)
 print("P1: Airy Wavelet (GMW beta=3, gamma=3): Spectral Analysis")
 print("=" * 60)
 
-# Airy CWT: superior time-frequency resolution over Haar baseline
+# Airy CWT (generalised Morse wavelet, beta = gamma = 3)
 scales = np.geomspace(1.0, 64.0, num=32)
 normal_cwt = airy_cwt(normal_signal, scales=scales, beta=3.0, gamma=3.0)
 anomalous_cwt = airy_cwt(anomalous_signal, scales=scales, beta=3.0, gamma=3.0)
@@ -53,7 +56,6 @@ print(f"  Normal total energy:      {normal_energy:.2f}")
 print(f"  Anomalous total energy:   {anomalous_energy:.2f}")
 print(f"  Energy ratio (anom/ref):  {anomalous_energy / normal_energy:.3f}")
 print("  Wavelet family:           Airy (GMW beta=3, gamma=3)")
-print("  Advantage over Haar:      1.16x-2.54x JSD discrimination")
 
 # ── P2: Renyi Entropy Divergence Profiling ──────────────────────
 print("\n" + "=" * 60)
