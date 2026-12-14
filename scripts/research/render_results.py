@@ -34,7 +34,7 @@ DETECTION_HEADER = (
 )
 SPECTRAL_TITLE = (
     "**Spectral evidence on real telemetry** (window-level AUC, anomalous vs nominal; "
-    "nominal rejection rate of the Airy p-value at alpha = 0.05). The intervals treat "
+    "nominal rejection rate of the Airy p-value at alpha = {alpha}). The intervals treat "
     "windows as independent; anomalous windows cluster in events, so true intervals are wider."
 )
 PORTABILITY_TITLE = (
@@ -116,7 +116,7 @@ def render(r: dict[str, Any]) -> str:
             f"{cell(a['darp_alert_or_investigate'])} | {held} of {total} |"
         )
     out.append("")
-    out.append(SPECTRAL_TITLE)
+    out.append(SPECTRAL_TITLE.format(alpha=p["spectral_alpha"]))
     out.append("")
     out.append(
         "| Asset | Anomalous / nominal windows | Airy AUC (95% CI) | Haar AUC (95% CI) "
