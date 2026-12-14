@@ -1138,44 +1138,6 @@ def _build_profile_fred(*, n_obs: int = 160) -> DomainPipelineProfile:
     )
 
 
-def _build_profile_cicids(*, n_obs: int = 190) -> DomainPipelineProfile:
-    """Build a CICIDS-2017-like (cybersecurity) domain profile."""
-    return build_domain_profile(
-        dataset_id="CICIDS-2017",
-        n_observations=n_obs,
-        n_anomalies_detected=30,
-        regime_counts={
-            "nominal": 100,
-            "degraded": 30,
-            "anomalous": 30,
-            "transitional": 30,
-        },
-        decision_distribution={
-            "SUPPORTED_ALERT": 30,
-            "INVESTIGATE": 50,
-            "ABSTAIN_INSUFFICIENT_EVIDENCE": 80,
-            "BLOCK_DATA_INTEGRITY": 15,
-            "DEGRADED_SERVICE": 15,
-        },
-        spectral_divergences=_make_spectral(
-            n_obs,
-            mean=0.16,
-            std=0.05,
-            seed=500,
-        ),
-        n_change_points=6,
-        n_regimes=4,
-        regime_stability=0.68,
-        conformal_scores=_make_conformal(
-            n_obs,
-            mean=0.31,
-            std=0.10,
-            seed=501,
-        ),
-        provenance_chain_complete=True,
-    )
-
-
 class TestDASN:
     """Tests for Domain-Adaptive Spectral Normalization (DASN).
 
@@ -1448,19 +1410,17 @@ class TestCDTVPipelineWithDASN:
             "TRANSFER_REJECTED",
         )
 
-    def test_all_four_sector_pairs_produce_reports(self) -> None:
-        """All cross-sector pairs (ESA, EDP, FRED, CICIDS) run to completion."""
+    def test_all_three_sector_pairs_produce_reports(self) -> None:
+        """All cross-sector pairs (ESA, EDP, FRED) run to completion."""
         profiles = {
             "esa": _build_profile_esa(),
             "edp": _build_profile_edp(),
             "fred": _build_profile_fred(),
-            "cicids": _build_profile_cicids(),
         }
         spectral = {
             "esa": _make_spectral(200, mean=0.15, std=0.05, seed=700),
             "edp": _make_spectral(180, mean=0.17, std=0.06, seed=701),
             "fred": _make_spectral(160, mean=0.22, std=0.08, seed=702),
-            "cicids": _make_spectral(190, mean=0.16, std=0.05, seed=703),
         }
         pairs_tested = 0
         for name_a, pa in profiles.items():
@@ -1484,5 +1444,5 @@ class TestCDTVPipelineWithDASN:
                 )
                 assert report.decision_boundary.spectral_normalization_applied is True
                 pairs_tested += 1
-        # C(4,2) = 6 unique pairs
-        assert pairs_tested == 6
+        # C(3,2) = 3 unique pairs
+        assert pairs_tested == 3

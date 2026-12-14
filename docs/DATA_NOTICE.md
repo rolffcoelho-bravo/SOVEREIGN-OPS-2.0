@@ -24,7 +24,6 @@ the acquisition scripts.
 | ESA-AD v2 | Aerospace | 11.6 GB | CC BY 3.0 IGO | `10.5281/zenodo.15237121` |
 | EDP SCADA v2 | Energy | 188.8 MB | CC BY 4.0 | `10.17632/zjxjnjp3xs.2` |
 | FRED Series | Financial | ~12 MB | Public Domain | `fred.stlouisfed.org` |
-| CICIDS-2017 | Defense | 6.4 GB | Public Research | `10.1007/978-3-319-98989-1_9` |
 
 **How to obtain:** See `DATASET_REGISTRY.json` for exact URLs,
 checksums, and acquisition metadata. Run the acquisition scripts
@@ -38,7 +37,6 @@ in `src/sovereign_ops/*_acquisition.py` to download.
   fault logs.
 - **FRED:** Daily macroeconomic indicators (yield spreads, VIX,
   S&P 500, unemployment claims) with NBER recession labels.
-- **CICIDS-2017:** Bi-directional network flow records (80+ features)
   with labeled attack types (brute force, DoS, web attacks, botnet).
 
 ### 2. Synthetic Test Fixtures (Generated, In-Repository)
@@ -133,7 +131,6 @@ uv run --locked python scripts/run_empirical_demo.py
 | ESA-AD v2 | CC BY 3.0 IGO | Allowed with attribution | Allowed with notice |
 | EDP SCADA v2 | CC BY 4.0 | Allowed with attribution | Allowed with notice |
 | FRED | Public Domain | Unrestricted | Unrestricted |
-| CICIDS-2017 | Public Research | Cite paper | Cite paper |
 
 This project **does not redistribute** any dataset. It provides
 acquisition scripts that download from the original sources, and

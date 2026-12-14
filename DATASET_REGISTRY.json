@@ -22,8 +22,10 @@
           "source_url": "https://zenodo.org/api/records/15237121/files/ESA-Mission1.zip/content",
           "published_size_bytes": 3776246073,
           "published_checksum": "md5:9770ad12ed730238f37c42d5c27ab436",
-          "actual_size_bytes": "PENDING_SOURCE_DOWNLOAD",
-          "sha256": "PENDING_SOURCE_DOWNLOAD"
+          "actual_size_bytes": 3776246073,
+          "sha256": "ba28f761b1deab4dbba4728793bff139fea39dbf9cf0d9c559d619ffe75d5a72",
+          "md5_verified_against_published": true,
+          "retrieved_at": "2026-12-13"
         },
         {
           "name": "ESA-Mission2.zip",
@@ -157,88 +159,51 @@
       "doi": null,
       "source_url": "https://fred.stlouisfed.org",
       "metadata_url": "https://fred.stlouisfed.org/docs/api/fred/",
-      "acquisition_status": "API_ACCESSIBLE",
+      "acquisition_status": "DOWNLOADED_AND_PINNED",
       "rights_status": "PUBLIC_DOMAIN",
       "license_candidate": "Public Domain",
       "license_evidence_url": "https://fred.stlouisfed.org/docs/api/fred/terms_of_use.html",
       "license_scope": "FRED data is in the public domain; individual series may carry source-specific terms from contributing agencies.",
       "acknowledgement": "Credit Federal Reserve Bank of St. Louis; cite FRED as source; respect individual series terms from contributing agencies (BLS, Census, Treasury).",
-      "file_inventory_status": "API_SERIES_MANIFEST",
-      "files": [],
-      "published_total_size_bytes": null,
-      "name": "Federal Reserve Economic Data — Market Series",
+      "file_inventory_status": "SNAPSHOT_PINNED_BY_SHA256",
+      "files": [
+        {
+          "name": "NASDAQCOM.csv",
+          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM",
+          "description": "NASDAQ Composite Index, daily close (1971-02-05 onward)",
+          "actual_size_bytes": 281984,
+          "sha256": "659dd1518290a0a4b2ead67ee7b806dec00b196cb9f6d8ff815aa8711262dca4",
+          "retrieved_at": "2026-12-13"
+        },
+        {
+          "name": "VIXCLS.csv",
+          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS",
+          "description": "CBOE Volatility Index, daily close (1990-01-02 onward)",
+          "actual_size_bytes": 162292,
+          "sha256": "5410fe41200f1e95dbdf871ac74ea311220a30fa78821837257399fca19aa55a",
+          "retrieved_at": "2026-12-13"
+        },
+        {
+          "name": "USREC.csv",
+          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USREC",
+          "description": "NBER-based recession indicator, monthly (FRED series USREC)",
+          "actual_size_bytes": 26855,
+          "sha256": "30b9e2eab8edc85be57f44080107f65f21b48efc05cb74a81066f4efa8bf0b2c",
+          "retrieved_at": "2026-12-13"
+        }
+      ],
+      "published_total_size_bytes": 471131,
+      "name": "Federal Reserve Economic Data: Market Series",
       "domain": "macroeconomic-indicators",
       "sector": "financial",
       "series_manifest": [
-        "T10Y2Y",
-        "T10Y3M",
+        "NASDAQCOM",
         "VIXCLS",
-        "SP500",
-        "ICSA",
-        "INDPRO",
-        "UMCSENT"
+        "USREC"
       ],
-      "temporal_coverage": "2000-01-01/2024-12-31",
-      "regime_labels": "NBER recession dates"
-    },
-    {
-      "id": "CICIDS-2017",
-      "version": "2017",
-      "doi": "10.1007/978-3-319-98989-1_9",
-      "source_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
-      "metadata_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
-      "acquisition_status": "NOT_DOWNLOADED",
-      "rights_status": "PUBLIC_RESEARCH_DATASET",
-      "license_candidate": "Public Research",
-      "license_evidence_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
-      "license_scope": "Public research dataset from the Canadian Institute for Cybersecurity; cite the ICISSP 2018 paper.",
-      "acknowledgement": "Credit Canadian Institute for Cybersecurity (CIC), University of New Brunswick; cite Sharafaldin et al. (2018) ICISSP paper and dataset DOI.",
-      "file_inventory_status": "PUBLISHER_FILE_METADATA_PINNED",
-      "files": [
-        {
-          "name": "Monday-WorkingHours.pcap_ISCX.csv",
-          "source_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
-          "published_size_bytes": null,
-          "published_checksum": null
-        },
-        {
-          "name": "Tuesday-WorkingHours.pcap_ISCX.csv",
-          "source_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
-          "published_size_bytes": null,
-          "published_checksum": null
-        },
-        {
-          "name": "Wednesday-WorkingHours.pcap_ISCX.csv",
-          "source_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
-          "published_size_bytes": null,
-          "published_checksum": null
-        },
-        {
-          "name": "Thursday-WorkingHours.pcap_ISCX.csv",
-          "source_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
-          "published_size_bytes": null,
-          "published_checksum": null
-        },
-        {
-          "name": "Friday-WorkingHours.pcap_ISCX.csv",
-          "source_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
-          "published_size_bytes": null,
-          "published_checksum": null
-        }
-      ],
-      "published_total_size_bytes": 6400000000,
-      "name": "CICIDS-2017 Intrusion Detection Dataset",
-      "domain": "network-intrusion-detection",
-      "sector": "defense",
-      "attack_types": [
-        "Brute Force",
-        "DoS/DDoS",
-        "Web Attack",
-        "Infiltration",
-        "Botnet",
-        "Port Scan",
-        "Heartbleed"
-      ]
+      "temporal_coverage": "1990-01-02/2026-12-10 (common window of NASDAQCOM and VIXCLS)",
+      "regime_labels": "NBER recession months from FRED series USREC; never derived from model inputs",
+      "revision_note": "FRED series are revised and FRED SP500 only covers the most recent ten years; NASDAQCOM replaces SP500 so that the sample spans the 1990-91, 2001, 2007-09 and 2020 NBER recessions. Re-downloads must be checked against the pinned sha256."
     }
   ]
 }

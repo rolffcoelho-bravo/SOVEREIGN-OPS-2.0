@@ -66,7 +66,6 @@ DatasetId = Literal[
     "ESA-AD-v2",
     "EDP-SCADA-v2",
     "FRED-MARKET-v1",
-    "CICIDS-2017",
 ]
 """Registered dataset identifiers.  Adding a new domain requires a new literal.
 
@@ -75,7 +74,6 @@ Domains
 - ``ESA-AD-v2``      : ESA Spacecraft Anomaly Dataset v2 (Aerospace)
 - ``EDP-SCADA-v2``   : EDP Wind Turbine SCADA v2 (Energy)
 - ``FRED-MARKET-v1`` : Federal Reserve Economic Data market series (Financial)
-- ``CICIDS-2017``    : Canadian Institute for Cybersecurity IDS 2017 (Defense)
 """
 
 
@@ -171,7 +169,6 @@ class AcquisitionManifest(Contract):
             "ESA-AD-v2": "10.5281/zenodo.15237121",
             "EDP-SCADA-v2": "10.17632/zjxjnjp3xs.2",
             "FRED-MARKET-v1": "fred.stlouisfed.org/series",
-            "CICIDS-2017": "10.1007/978-3-319-98989-1_9",
         }
         if self.doi != expected[self.dataset_id]:
             raise ValueError("DOI does not match the registered dataset version")

@@ -44,12 +44,11 @@ def test_provenance_returns_registered_datasets() -> None:
             dataset["dataset_id"]: (dataset["file_count"], dataset["total_size_bytes"])
             for dataset in body["datasets"]
         }
-        # All four registered domains must be present
+        # All three registered domains must be present
         assert result == {
             "ESA-AD-v2": (3, 11609189449),
             "EDP-SCADA-v2": (14, 188823550),
-            "FRED-MARKET-v1": (0, None),
-            "CICIDS-2017": (5, 6400000000),
+            "FRED-MARKET-v1": (3, 471131),
         }
 
 

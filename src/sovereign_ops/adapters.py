@@ -2,7 +2,7 @@
 
 Domain adapter protocols enforce type-level isolation: no ESA output
 can enter an EDP decision envelope, no financial evidence can flow into
-a cybersecurity pipeline.  This is a compile-time guarantee verified
+an energy pipeline.  This is a compile-time guarantee verified
 by ``mypy --strict``.
 """
 
@@ -50,10 +50,3 @@ class FinancialAdapter(DomainAdapter, Protocol):
 
     @property
     def dataset_id(self) -> Literal["FRED-MARKET-v1"]: ...
-
-
-class CyberAdapter(DomainAdapter, Protocol):
-    """Defense domain: CICIDS-2017 network intrusion dataset."""
-
-    @property
-    def dataset_id(self) -> Literal["CICIDS-2017"]: ...
