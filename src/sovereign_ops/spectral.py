@@ -45,8 +45,13 @@ References
 ----------
 Olhede, S. C. & Walden, A. T. (2002). Generalized Morse Wavelets.
     IEEE Transactions on Signal Processing, 50(11), 2661-2670.
+Lilly, J. M. & Olhede, S. C. (2009). Higher-Order Properties of Analytic
+    Wavelets. IEEE Transactions on Signal Processing, 57(1), 146-160.
 Lilly, J. M. & Olhede, S. C. (2012). Generalized Morse Wavelets
     as a Superfamily of Analytic Wavelets. IEEE TSP, 60(11), 6036-6041.
+Lilly, J. M. (2017). Element analysis: a wavelet-based method for analysing
+    time-localized events in noisy time series. Proceedings of the Royal
+    Society A, 473(2200), 20160776.
 
 **No live telemetry**: operates on historical arrays only.
 """

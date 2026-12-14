@@ -80,8 +80,9 @@ class WaveletPacketSpectrum(Contract):
     2^depth leaf nodes.  It provides a fingerprint of the signal's
     frequency-domain structure at the chosen resolution.
 
-    ``total_energy`` is the un-normalised sum (Parseval's theorem
-    guarantees it equals the time-domain signal energy).
+    ``total_energy`` is the un-normalised sum of the node energies as
+    computed by ``build_energy_spectrum`` (a per-sample mean, so it is the
+    time-domain signal energy divided by the signal length).
     """
 
     dataset_id: DatasetId
@@ -196,8 +197,9 @@ class AiryScalogramSpectrum(Contract):
     2. Analytic (complex) coefficients → phase information
     3. Near-optimal time-frequency concentration
 
-    ``total_energy`` satisfies the CWT analogue of Parseval's theorem
-    when the admissibility condition is met.
+    ``total_energy`` is the sum of the per-scale mean energies on a
+    logarithmic scale grid; it is a relative quantity and is not equal to
+    the signal energy (no Parseval relation is implied).
     """
 
     dataset_id: DatasetId
@@ -401,7 +403,9 @@ class DempsterShaferResult(Contract):
     Dempster's rule combines independent evidence sources:
       m₁₂(A) = [1/(1−K)] · Σ_{B∩C=A} m₁(B)·m₂(C)
 
-    where K = Σ_{B∩C=∅} m₁(B)·m₂(C) is the conflict mass.
+    where K = Σ_{B∩C=∅} m₁(B)·m₂(C) is the conflict mass of two sources;
+    for N sources combined in sequence, ``conflict_mass`` is the total
+    conflict 1 − Π(1 − K_i) over the pairwise steps.
 
     **Belief** Bel(A) = Σ_{B⊆A} m(B): minimum support.
     **Plausibility** Pl(A) = Σ_{B∩A≠∅} m(B): maximum support.

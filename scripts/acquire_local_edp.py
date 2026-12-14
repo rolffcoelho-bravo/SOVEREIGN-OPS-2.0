@@ -38,8 +38,13 @@ def main() -> None:
     args = parser.parse_args()
     repository = Path(__file__).resolve().parents[1]
     destination, output = args.destination.resolve(), args.output.resolve()
-    if destination.is_relative_to(repository) or output.is_relative_to(repository):
-        parser.error("Dataset and receipt paths must be outside the Git checkout")
+    ignored_data = repository / "data"  # listed in .gitignore; never committed
+
+    def tracked_area(path: Path) -> bool:
+        return path.is_relative_to(repository) and not path.is_relative_to(ignored_data)
+
+    if tracked_area(destination) or tracked_area(output):
+        parser.error("Dataset and receipt paths must be outside the Git checkout or under data/")
     if output.is_relative_to(destination):
         parser.error("Put the receipt outside the dataset directory")
 

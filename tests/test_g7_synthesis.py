@@ -325,3 +325,31 @@ class TestSEESSynthesise:
             **sees_inputs,
         )
         assert report.model_id == "iforest"
+
+
+def test_multi_source_conflict_is_total_conflict() -> None:
+    from sovereign_ops.synthesis import (
+        build_mass_assignment,
+        dempster_combine,
+        dempster_combine_multi,
+    )
+
+    a = build_mass_assignment("a", score=0.75, uncertainty=0.15)
+    b = build_mass_assignment("b", score=0.65, uncertainty=0.20)
+    c = build_mass_assignment("c", score=0.85, uncertainty=0.10)
+    multi = dempster_combine_multi([a, b, c])
+    k_ab = dempster_combine(a, b).conflict_mass
+    # brute force: unnormalised conjunctive combination over {A, N, Theta}
+    masses = [{"A": m.mass_anomalous, "N": m.mass_normal, "T": m.mass_uncertain} for m in (a, b, c)]
+    inter = {("A", "A"): "A", ("A", "T"): "A", ("T", "A"): "A", ("N", "N"): "N"}
+    inter.update({("N", "T"): "N", ("T", "N"): "N", ("T", "T"): "T"})
+    joint = masses[0]
+    for m in masses[1:]:
+        nxt = {"A": 0.0, "N": 0.0, "T": 0.0, "E": 0.0}
+        for x, px in joint.items():
+            for y, py in m.items():
+                key = "E" if "E" in (x, y) else inter.get((x, y), "E")
+                nxt[key] += px * py
+        joint = nxt
+    assert abs(multi.conflict_mass - joint["E"]) < 1e-8
+    assert multi.conflict_mass > k_ab

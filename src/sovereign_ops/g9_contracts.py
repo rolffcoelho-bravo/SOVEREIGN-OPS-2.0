@@ -3,8 +3,8 @@
 Gate 9 contracts for the cross-domain transfer diagnostics (CDTV).  The
 diagnostics report detectable differences between two domains; they are not
 evidence that the DARP methodology generalises (see CORRECTIONS.md).
-Given two independent pipelines (ESA satellite anomaly detection,
-EDP SCADA power-grid monitoring), CDTV tests five invariants:
+Given two independent pipelines (for example ESA satellite telemetry and EDP
+wind-turbine SCADA), CDTV computes five diagnostics:
 
   1. **Structural Isomorphism**: decision-outcome distributions
      are consistent (chi-squared + Cramér's V).

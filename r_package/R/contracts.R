@@ -66,6 +66,10 @@ abstention_reasons <- function() {
 #' system.  Verification receipts written by the acquisition scripts have a
 #' different structure and are not manifests.
 #'
+#' Python integers of 2^31 or more (for example the size of the ESA archive)
+#' may overflow when reticulate converts them to R integers; read them with
+#' \code{reticulate::py_str(reticulate::py_get_attr(file, "size_bytes"))}.
+#'
 #' @param path Character. Path to the JSON manifest file.
 #'
 #' @return A validated AcquisitionManifest object.
@@ -73,8 +77,10 @@ abstention_reasons <- function() {
 #' @export
 read_manifest <- function(path) {
   contracts <- reticulate::import("sovereign_ops.contracts")
-  raw <- jsonlite::fromJSON(path, simplifyVector = FALSE)
-  do.call(contracts$AcquisitionManifest, raw)
+  # Validate the JSON text directly: converting through R numbers would turn
+  # file sizes of 2^31 bytes or more into doubles, which the contract rejects.
+  text <- paste(readLines(path, warn = FALSE), collapse = "\n")
+  contracts$AcquisitionManifest$model_validate_json(text)
 }
 
 #' Validate a Contract from JSON
