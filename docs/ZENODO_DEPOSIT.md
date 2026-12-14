@@ -1,5 +1,7 @@
 # Zenodo Deposit Guide: SOVEREIGN-OPS v2.1.4
 
+> **Superseded (14 December 2026).** Results described here are withdrawn; see [CORRECTIONS.md](../CORRECTIONS.md).
+
 > **Purpose:** Archive the DARP software on Zenodo to obtain a citable DOI
 > for the research paper and ensure long-term reproducibility.
 

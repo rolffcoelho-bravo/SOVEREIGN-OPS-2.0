@@ -1,5 +1,7 @@
 # Technical Report: Domain-Aware Reliability Protocol for Cross-Domain Telemetry Governance
 
+> **Superseded (14 December 2026).** The cross-sector, SACP and Airy-versus-Haar results in this report are withdrawn. See [CORRECTIONS.md](../CORRECTIONS.md) and the real-data results in [results/darp_real_validation.md](../results/darp_real_validation.md).
+
 **Version:** 1.0.0  
 **Date:** 2026-12-01  
 **Author:** Rodolfo Pereira, ShockBridge Pulse Research Lab  
