@@ -492,12 +492,13 @@ def _pam_cluster(
 ) -> tuple[list[int], list[int], float]:
     """Partition Around Medoids (PAM) clustering.
 
-    Simple implementation of the PAM algorithm for small n:
-    1. Initialise medoids as the k most spread-out points.
-    2. Assign each point to its nearest medoid.
-    3. For each medoid, try swapping with each non-medoid;
-       keep the swap if it reduces total dissimilarity.
-    4. Repeat until convergence.
+    PAM for small n (Kaufman and Rousseeuw, 1990):
+    1. BUILD (simplified): start from the first point and add the point
+       farthest from the current medoids until k are chosen.
+    2. SWAP: evaluate every (medoid, non-medoid) exchange by the total
+       dissimilarity of all points to their nearest medoid, apply the best
+       improving exchange, and repeat until none improves.  This reaches a
+       local optimum of the PAM objective, not necessarily the global one.
 
     Returns
     -------
@@ -534,29 +535,29 @@ def _pam_cluster(
                     medoids.append(idx)
                     break
 
-    # Iterate
-    for _iteration in range(50):
-        # Assign
-        assignments = [int(np.argmin([dist[i, m] for m in medoids])) for i in range(n)]
+    # PAM SWAP phase (Kaufman and Rousseeuw, 1990): evaluate every
+    # (medoid, non-medoid) exchange by the total cost of the whole
+    # configuration (each point to its nearest medoid) and apply the best
+    # improving exchange, until none improves.
+    def total_cost(meds: list[int]) -> float:
+        return float(dist[:, meds].min(axis=1).sum())
 
-        # Swap
-        improved = False
+    best_total = total_cost(medoids)
+    for _iteration in range(100):
+        best_swap: tuple[int, int] | None = None
         for mi in range(k):
-            current_cost = sum(dist[i, medoids[mi]] for i in range(n) if assignments[i] == mi)
-            best_cost = current_cost
-            best_swap = medoids[mi]
             for candidate in range(n):
                 if candidate in medoids:
                     continue
-                cost = sum(dist[i, candidate] for i in range(n) if assignments[i] == mi)
-                if cost < best_cost:
-                    best_cost = cost
-                    best_swap = candidate
-                    improved = True
-            medoids[mi] = best_swap
-
-        if not improved:
+                trial = list(medoids)
+                trial[mi] = candidate
+                cost = total_cost(trial)
+                if cost < best_total - 1e-12:
+                    best_total = cost
+                    best_swap = (mi, candidate)
+        if best_swap is None:
             break
+        medoids[best_swap[0]] = best_swap[1]
 
     # Final assignment
     assignments = [int(np.argmin([dist[i, m] for m in medoids])) for i in range(n)]
@@ -612,12 +613,14 @@ def _assign_regime_label(
     centroid_complexity: float,
     all_complexities: list[float],
 ) -> str:
-    """Assign a regime label based on complexity index rank.
+    """Assign a regime label from the rank of the centroid's complexity.
 
-    nominal:       lowest complexity (most regular)
-    degraded:      below median
-    anomalous:     above 75th percentile
-    transitional:  highest complexity
+    With frac = rank / (number of centroids - 1):
+    nominal:       frac <= 0.25 (least complex)
+    degraded:      0.25 < frac <= 0.50
+    anomalous:     0.50 < frac <= 0.75
+    transitional:  frac > 0.75 (most complex)
+    The labels are names for complexity bands, not validated states.
     """
     if not all_complexities:
         return "nominal"

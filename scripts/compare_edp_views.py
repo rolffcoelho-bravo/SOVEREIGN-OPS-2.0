@@ -7,6 +7,7 @@ from tempfile import NamedTemporaryFile
 
 from sovereign_ops.edp_acquisition import acquire_edp_release
 from sovereign_ops.edp_view_comparison import compare_views
+from sovereign_ops.paths import in_tracked_area
 
 
 def main() -> None:
@@ -17,8 +18,10 @@ def main() -> None:
     repository = Path(__file__).resolve().parents[1]
     source = args.destination.resolve(strict=True)
     output = args.output.resolve()
-    if source.is_relative_to(repository) or output.is_relative_to(repository):
-        parser.error("Source and report must stay outside Git")
+    if in_tracked_area(source, repository) or in_tracked_area(output, repository):
+        parser.error(
+            "Source and report must stay outside the Git checkout or under its data/ folder"
+        )
     if output.is_relative_to(source):
         parser.error("Report must stay outside the source directory")
     receipt = acquire_edp_release(source, repository / "DATASET_REGISTRY.json", verify_only=True)

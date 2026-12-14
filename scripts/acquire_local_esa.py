@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from sovereign_ops.esa_acquisition import acquire_esa_archives
+from sovereign_ops.paths import in_tracked_area
 
 
 def main() -> None:
@@ -15,8 +16,10 @@ def main() -> None:
     repository = Path(__file__).resolve().parents[1]
     destination = args.destination.resolve()
     output = args.output.resolve()
-    if destination.is_relative_to(repository) or output.is_relative_to(repository):
-        parser.error("Dataset and receipt paths must be outside the Git checkout")
+    if in_tracked_area(destination, repository) or in_tracked_area(output, repository):
+        parser.error(
+            "Dataset and receipt paths must be outside the Git checkout or under its data/ folder"
+        )
     if output.is_relative_to(destination):
         parser.error("Put the receipt outside the dataset directory")
     receipt = acquire_esa_archives(destination, repository / "DATASET_REGISTRY.json")

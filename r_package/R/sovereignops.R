@@ -3,6 +3,7 @@
 #'   pipeline via reticulate.
 #' @importFrom reticulate import_from_path py_to_r
 #' @importFrom jsonlite fromJSON
+"_PACKAGE"
 
 # Internal module reference
 .sov_env <- new.env(parent = emptyenv())

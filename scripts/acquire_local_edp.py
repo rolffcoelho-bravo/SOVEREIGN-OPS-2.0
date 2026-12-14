@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 
 from sovereign_ops.edp_acquisition import acquire_edp_release
 from sovereign_ops.edp_source_audit import inspect_edp_workbooks, profile_scada_workbook
+from sovereign_ops.paths import in_tracked_area
 
 
 def main() -> None:
@@ -38,13 +39,11 @@ def main() -> None:
     args = parser.parse_args()
     repository = Path(__file__).resolve().parents[1]
     destination, output = args.destination.resolve(), args.output.resolve()
-    ignored_data = repository / "data"  # listed in .gitignore; never committed
 
-    def tracked_area(path: Path) -> bool:
-        return path.is_relative_to(repository) and not path.is_relative_to(ignored_data)
-
-    if tracked_area(destination) or tracked_area(output):
-        parser.error("Dataset and receipt paths must be outside the Git checkout or under data/")
+    if in_tracked_area(destination, repository) or in_tracked_area(output, repository):
+        parser.error(
+            "Dataset and receipt paths must be outside the Git checkout or under its data/ folder"
+        )
     if output.is_relative_to(destination):
         parser.error("Put the receipt outside the dataset directory")
 

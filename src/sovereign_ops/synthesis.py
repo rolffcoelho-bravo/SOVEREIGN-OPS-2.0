@@ -4,7 +4,8 @@ Implements **Dempster's rule of combination** for fusing independent
 evidence sources into belief/plausibility intervals, plus the full
 **Spectral-Entropic Evidence Synthesis (SEES)** orchestrator that
 combines spectral, entropic, and conformal evidence into a single
-calibrated anomaly characterisation.
+anomaly characterisation (the spectral and entropy scores are not
+calibrated; see below).
 
 Mathematical foundation
 -----------------------
@@ -239,7 +240,9 @@ def dempster_combine_multi(
     -------
     DempsterShaferResult with combined masses from all sources; its
     ``conflict_mass`` is the total conflict of the N-source combination,
-    1 - prod(1 - K_i) over the pairwise steps.
+    1 - prod(1 - K_i) over the pairwise steps.  If any step is in total
+    conflict, Dempster's rule is undefined and the result is vacuous (all
+    mass uncertain, conflict 1) regardless of the remaining sources.
     """
     if len(assignments) < 2:
         raise ValueError("Need at least 2 mass assignments to combine")
@@ -259,11 +262,28 @@ def dempster_combine_multi(
             mass_normal=result.combined_mass_normal,
             mass_uncertain=result.combined_mass_uncertain,
         )
+        if result.conflict_mass >= 1.0 - _EPS:
+            break  # total conflict: Dempster's rule is undefined from here on
         result = dempster_combine(intermediate, assignments[i])
         no_conflict *= 1.0 - result.conflict_mass
 
     # Reconstruct with all source assignments and correct n_sources
     all_sources = tuple(assignments)
+    if 1.0 - no_conflict >= 1.0 - _EPS:
+        # Total conflict at some step: the whole combination is undefined, so
+        # the result is vacuous (all mass uncertain) whatever the later sources.
+        return DempsterShaferResult(
+            n_sources=len(assignments),
+            combined_mass_anomalous=0.0,
+            combined_mass_normal=0.0,
+            combined_mass_uncertain=1.0,
+            conflict_mass=1.0,
+            belief_anomalous=0.0,
+            plausibility_anomalous=1.0,
+            belief_normal=0.0,
+            plausibility_normal=1.0,
+            source_assignments=all_sources,
+        )
     final_result = DempsterShaferResult(
         n_sources=len(assignments),
         combined_mass_anomalous=result.combined_mass_anomalous,

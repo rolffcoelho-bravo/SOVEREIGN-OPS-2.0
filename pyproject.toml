@@ -98,7 +98,6 @@ select = ["E", "F", "I", "B", "UP", "S"]
 python_version = "3.12"
 strict = true
 files = ["src", "tests", "scripts"]
-exclude = ["scripts/generate_architecture_linkedin\\.py"]
 
 [[tool.mypy.overrides]]
 module = ["pandas.*"]
