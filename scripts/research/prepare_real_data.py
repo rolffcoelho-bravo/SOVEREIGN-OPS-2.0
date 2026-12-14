@@ -182,6 +182,11 @@ def recession_months(nber_csv: Path) -> set[pd.Period]:
     return months
 
 
+# Par-yield maturities kept (all three are published on every trading day
+# 1990-2025; the 30-year yield is missing from February 2002 to February 2006).
+TREASURY_COLUMNS: dict[str, str] = {"2 Yr": "yield_2y", "5 Yr": "yield_5y", "10 Yr": "yield_10y"}
+
+
 def prepare_treasury(treasury_dir: Path, out: Path, manifest: dict[str, str]) -> None:
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
     entry = next(d for d in reg["datasets"] if d["id"] == "UST-NBER-v1")
@@ -195,24 +200,32 @@ def prepare_treasury(treasury_dir: Path, out: Path, manifest: dict[str, str]) ->
         path = treasury_dir / f["name"]
         verify(path, f["sha256"])
         frame = pd.read_csv(path)
-        frame = frame[["Date", "10 Yr"]].rename(columns={"Date": "date", "10 Yr": "yield_10y"})
+        frame = frame[["Date", *TREASURY_COLUMNS]].rename(
+            columns={"Date": "date", **TREASURY_COLUMNS}
+        )
         frame["date"] = pd.to_datetime(frame["date"], format="%m/%d/%Y")
-        frame["yield_10y"] = pd.to_numeric(frame["yield_10y"], errors="coerce")
+        for col in TREASURY_COLUMNS.values():
+            frame[col] = pd.to_numeric(frame[col], errors="coerce")
         frames.append(frame)
     if nber_path is None:
         raise SystemExit("NBER label file missing from the registry")
     daily = pd.concat(frames).dropna().sort_values("date").drop_duplicates("date")
     rec = recession_months(nber_path)
     daily["nber_recession"] = [int(pd.Period(d, freq="M") in rec) for d in daily["date"]]
+    cols = list(TREASURY_COLUMNS.values())
     rows = [
-        [r.date.strftime("%Y-%m-%d"), f"{r.yield_10y:.10g}", int(r.nber_recession)]
+        [
+            r.date.strftime("%Y-%m-%d"),
+            *(f"{getattr(r, c):.10g}" for c in cols),
+            int(r.nber_recession),
+        ]
         for r in daily.itertuples()
     ]
     manifest["treasury/daily.csv"] = write_csv(
-        out / "treasury" / "daily.csv", ["date", "yield_10y", "nber_recession"], rows
+        out / "treasury" / "daily.csv", ["date", *cols, "nber_recession"], rows
     )
     print(
-        f"Treasury: {len(rows)} trading days with a 10-year par yield, "
+        f"Treasury: {len(rows)} trading days with 2-, 5- and 10-year par yields, "
         f"{int(daily['nber_recession'].sum())} in NBER recessions"
     )
 

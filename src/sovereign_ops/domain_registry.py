@@ -9,7 +9,7 @@ Sectors
 -------
 - **Aerospace** (ESA-AD-v2): Spacecraft housekeeping telemetry.
 - **Energy** (EDP-SCADA-v2): Wind turbine SCADA signals.
-- **Financial** (UST-NBER-v1): US Treasury 10-year par yield with NBER
+- **Financial** (UST-NBER-v1): US Treasury 2-, 5- and 10-year par yields with NBER
   recession months as labels.
 
 Each ``DomainConfig`` is a frozen Pydantic contract, ensuring that
@@ -126,9 +126,10 @@ _AEROSPACE_CONFIG = DomainConfig(
     sector="aerospace",
     display_name="ESA Spacecraft Telemetry",
     description=(
-        "Multi-mission spacecraft housekeeping telemetry from the European "
-        "Space Agency Anomaly Dataset v2.  Covers 3 missions with thermal, "
-        "power, and attitude control subsystems."
+        "Spacecraft housekeeping telemetry from the European Space Agency "
+        "Anomaly Dataset v2 (3 missions; channels, subsystems and units are "
+        "anonymised by the publisher).  The validation uses Mission 1, "
+        "channels 41-46 (subsystem_5), resampled to 10-minute means."
     ),
     doi="10.5281/zenodo.15237121",
     license_id="CC-BY-3.0-IGO",
@@ -147,8 +148,8 @@ _AEROSPACE_CONFIG = DomainConfig(
         investigate_confidence=0.55,
         max_missing_fraction=0.05,
     ),
-    primary_signals=("temperature", "voltage", "current", "wheel_speed"),
-    derived_signals=("thermal_gradient", "power_ratio", "attitude_residual"),
+    primary_signals=("channel_value",),
+    derived_signals=("ten_minute_mean",),
     cusum_drift=0.3,
     cusum_threshold=5.0,
     regime_min_cluster_size=20,
@@ -194,7 +195,7 @@ _FINANCIAL_CONFIG = DomainConfig(
     sector="financial",
     display_name="US Treasury yields with NBER recession labels",
     description=(
-        "Daily Treasury Par Yield Curve Rates (10-year) from the US Department "
+        "Daily Treasury Par Yield Curve Rates (2-, 5- and 10-year) from the US Department "
         "of the Treasury, with recession months from the NBER business cycle "
         "chronology as labels."
     ),

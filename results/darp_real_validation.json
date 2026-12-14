@@ -31,7 +31,7 @@
     "esa/channel_45.csv": "547ed3a49d732c8485e7e9f276e71ba70ae8be57ec9f9d6fadc7ae798554212d",
     "esa/channel_46.csv": "923d1ea303f6b25e91545bffec76a4296493768827134a75b27bff1a0236526c",
     "esa/labels.csv": "34775da825f10624f63bddaed7c7b635700db2132026da3f3892eca639b667f8",
-    "treasury/daily.csv": "e142d77955d0436952322ff3a8694268ecd64bdc7be3c3cc2ed4dd41d4169a38"
+    "treasury/daily.csv": "61a63b0bd0d4179e01cb6daa983190419667c82905f9b943dab46ea4b74b6831"
   },
   "synthetic_data_used": false,
   "assets": [
@@ -59,9 +59,9 @@
       },
       "threshold": 1.6997305026798395,
       "outcomes": {
-        "SUPPORTED_ALERT": 45,
-        "INVESTIGATE": 91,
-        "NO_ALERT": 1330,
+        "SUPPORTED_ALERT": 60,
+        "INVESTIGATE": 106,
+        "NO_ALERT": 1300,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 2114,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -73,43 +73,43 @@
         "event_recall": 0.6666666666666666
       },
       "darp_supported_alert": {
-        "alarms": 32,
-        "precision": 0.1875,
-        "window_recall": 0.08823529411764706,
-        "false_alarm_rate": 0.007584597432905484,
-        "event_recall": 0.15384615384615385
+        "alarms": 50,
+        "precision": 0.16,
+        "window_recall": 0.11764705882352941,
+        "false_alarm_rate": 0.012252042007001166,
+        "event_recall": 0.20512820512820512
       },
       "darp_alert_or_investigate": {
-        "alarms": 118,
-        "precision": 0.0847457627118644,
+        "alarms": 148,
+        "precision": 0.06756756756756757,
         "window_recall": 0.14705882352941177,
-        "false_alarm_rate": 0.03150525087514586,
+        "false_alarm_rate": 0.040256709451575265,
         "event_recall": 0.2564102564102564
       },
       "spectral_auc": {
-        "airy": 0.8550217928478275,
-        "haar": 0.8867715697714325,
+        "airy": 0.8749313611092044,
+        "haar": 0.8882172764088132,
         "airy_ci95": [
-          0.7980457708217367,
-          0.9119978148739184
+          0.821087292153597,
+          0.9287754300648119
         ],
         "haar_ci95": [
-          0.8350205257297986,
-          0.9385226138130663
+          0.836734915626147,
+          0.9396996371914794
         ],
         "n_anomalous": 68,
         "n_nominal": 3428
       },
-      "spectral_nominal_rejection_rate": 0.027421236872812137,
-      "asrd_change_points": 14,
+      "spectral_nominal_rejection_rate": 0.042007001166861145,
+      "asrd_change_points": 6,
       "asrd_series_length": 3580,
-      "asrd_samples_monitored": 2391,
-      "asrd_null_mean": 31.44,
+      "asrd_samples_monitored": 2559,
+      "asrd_null_mean": 28.01,
       "asrd_null_95_range": [
-        18,
-        46
+        16,
+        40
       ],
-      "asrd_p_value_excess": 0.998
+      "asrd_p_value_excess": 1.0
     },
     {
       "dataset_id": "ESA-AD-v2",
@@ -135,9 +135,9 @@
       },
       "threshold": 1.6650734651157884,
       "outcomes": {
-        "SUPPORTED_ALERT": 61,
-        "INVESTIGATE": 144,
-        "NO_ALERT": 1890,
+        "SUPPORTED_ALERT": 64,
+        "INVESTIGATE": 118,
+        "NO_ALERT": 1913,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 1485,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -149,41 +149,41 @@
         "event_recall": 0.6052631578947368
       },
       "darp_supported_alert": {
-        "alarms": 51,
-        "precision": 0.09803921568627451,
+        "alarms": 53,
+        "precision": 0.09433962264150944,
         "window_recall": 0.07462686567164178,
-        "false_alarm_rate": 0.013414989792942549,
+        "false_alarm_rate": 0.01399825021872266,
         "event_recall": 0.13157894736842105
       },
       "darp_alert_or_investigate": {
-        "alarms": 189,
-        "precision": 0.05291005291005291,
+        "alarms": 167,
+        "precision": 0.059880239520958084,
         "window_recall": 0.14925373134328357,
-        "false_alarm_rate": 0.05220180810731992,
+        "false_alarm_rate": 0.0457859434237387,
         "event_recall": 0.2631578947368421
       },
       "spectral_auc": {
-        "airy": 0.8484306377125744,
-        "haar": 0.8915788511510688,
+        "airy": 0.8781159817709353,
+        "haar": 0.892745372002629,
         "airy_ci95": [
-          0.7900849759592624,
-          0.9067762994658864
+          0.8244222575262657,
+          0.9318097060156049
         ],
         "haar_ci95": [
-          0.8403564913974007,
-          0.942801210904737
+          0.8417494436328402,
+          0.9437413003724179
         ],
         "n_anomalous": 67,
         "n_nominal": 3429
       },
-      "spectral_nominal_rejection_rate": 0.0510352872557597,
-      "asrd_change_points": 9,
+      "spectral_nominal_rejection_rate": 0.04199475065616798,
+      "asrd_change_points": 6,
       "asrd_series_length": 3580,
-      "asrd_samples_monitored": 2496,
-      "asrd_null_mean": 31.33,
+      "asrd_samples_monitored": 2559,
+      "asrd_null_mean": 27.53,
       "asrd_null_95_range": [
-        18,
-        44
+        16,
+        39
       ],
       "asrd_p_value_excess": 1.0
     },
@@ -211,9 +211,9 @@
       },
       "threshold": 1.657228567103418,
       "outcomes": {
-        "SUPPORTED_ALERT": 49,
-        "INVESTIGATE": 131,
-        "NO_ALERT": 985,
+        "SUPPORTED_ALERT": 66,
+        "INVESTIGATE": 117,
+        "NO_ALERT": 982,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 2415,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -225,43 +225,43 @@
         "event_recall": 0.8157894736842105
       },
       "darp_supported_alert": {
-        "alarms": 39,
-        "precision": 0.1282051282051282,
+        "alarms": 58,
+        "precision": 0.08620689655172414,
         "window_recall": 0.07462686567164178,
-        "false_alarm_rate": 0.009918319719953326,
+        "false_alarm_rate": 0.015460910151691949,
         "event_recall": 0.13157894736842105
       },
       "darp_alert_or_investigate": {
-        "alarms": 167,
-        "precision": 0.041916167664670656,
+        "alarms": 170,
+        "precision": 0.041176470588235294,
         "window_recall": 0.1044776119402985,
-        "false_alarm_rate": 0.046674445740956826,
+        "false_alarm_rate": 0.04754959159859977,
         "event_recall": 0.18421052631578946
       },
       "spectral_auc": {
-        "airy": 0.9039908392692314,
-        "haar": 0.9350606941953012,
+        "airy": 0.9255995402218777,
+        "haar": 0.9344424319476131,
         "airy_ci95": [
-          0.8552888820327549,
-          0.9526927965057079
+          0.881966414851814,
+          0.9692326655919414
         ],
         "haar_ci95": [
-          0.893987402005468,
-          0.9761339863851345
+          0.8931943101086621,
+          0.9756905537865641
         ],
         "n_anomalous": 67,
         "n_nominal": 3428
       },
-      "spectral_nominal_rejection_rate": 0.05455075845974329,
-      "asrd_change_points": 16,
+      "spectral_nominal_rejection_rate": 0.07147024504084014,
+      "asrd_change_points": 6,
       "asrd_series_length": 3580,
-      "asrd_samples_monitored": 2349,
-      "asrd_null_mean": 29.41,
+      "asrd_samples_monitored": 2559,
+      "asrd_null_mean": 27.98,
       "asrd_null_95_range": [
         17,
-        42
+        40
       ],
-      "asrd_p_value_excess": 0.986
+      "asrd_p_value_excess": 1.0
     },
     {
       "dataset_id": "ESA-AD-v2",
@@ -287,9 +287,9 @@
       },
       "threshold": 1.6995341291748332,
       "outcomes": {
-        "SUPPORTED_ALERT": 55,
-        "INVESTIGATE": 117,
-        "NO_ALERT": 1442,
+        "SUPPORTED_ALERT": 68,
+        "INVESTIGATE": 109,
+        "NO_ALERT": 1437,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 1966,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -301,41 +301,41 @@
         "event_recall": 0.7105263157894737
       },
       "darp_supported_alert": {
-        "alarms": 43,
-        "precision": 0.16279069767441862,
-        "window_recall": 0.1044776119402985,
-        "false_alarm_rate": 0.010498687664041995,
-        "event_recall": 0.18421052631578946
+        "alarms": 57,
+        "precision": 0.15789473684210525,
+        "window_recall": 0.13432835820895522,
+        "false_alarm_rate": 0.01399825021872266,
+        "event_recall": 0.23684210526315788
       },
       "darp_alert_or_investigate": {
-        "alarms": 156,
-        "precision": 0.08333333333333333,
+        "alarms": 161,
+        "precision": 0.08074534161490683,
         "window_recall": 0.19402985074626866,
-        "false_alarm_rate": 0.041703120443277925,
+        "false_alarm_rate": 0.0431612715077282,
         "event_recall": 0.34210526315789475
       },
       "spectral_auc": {
-        "airy": 0.8674910661042992,
-        "haar": 0.8971111198164906,
+        "airy": 0.8809669935536665,
+        "haar": 0.8982732879783062,
         "airy_ci95": [
-          0.8120157427480376,
-          0.9229663894605608
+          0.8277757488866362,
+          0.9341582382206968
         ],
         "haar_ci95": [
-          0.8469813120514145,
-          0.9472409275815667
+          0.8483791503785297,
+          0.9481674255780826
         ],
         "n_anomalous": 67,
         "n_nominal": 3429
       },
-      "spectral_nominal_rejection_rate": 0.04141149023038787,
-      "asrd_change_points": 13,
+      "spectral_nominal_rejection_rate": 0.043452901720618255,
+      "asrd_change_points": 6,
       "asrd_series_length": 3580,
-      "asrd_samples_monitored": 2412,
-      "asrd_null_mean": 30.53,
+      "asrd_samples_monitored": 2559,
+      "asrd_null_mean": 27.75,
       "asrd_null_95_range": [
         16,
-        43
+        39
       ],
       "asrd_p_value_excess": 1.0
     },
@@ -363,9 +363,9 @@
       },
       "threshold": 1.6502584133259675,
       "outcomes": {
-        "SUPPORTED_ALERT": 63,
-        "INVESTIGATE": 127,
-        "NO_ALERT": 1488,
+        "SUPPORTED_ALERT": 73,
+        "INVESTIGATE": 114,
+        "NO_ALERT": 1491,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 1902,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -377,43 +377,43 @@
         "event_recall": 0.7368421052631579
       },
       "darp_supported_alert": {
-        "alarms": 51,
-        "precision": 0.0784313725490196,
+        "alarms": 62,
+        "precision": 0.06451612903225806,
         "window_recall": 0.05970149253731343,
-        "false_alarm_rate": 0.013710618436406068,
+        "false_alarm_rate": 0.01691948658109685,
         "event_recall": 0.10526315789473684
       },
       "darp_alert_or_investigate": {
-        "alarms": 172,
-        "precision": 0.06395348837209303,
+        "alarms": 169,
+        "precision": 0.0650887573964497,
         "window_recall": 0.16417910447761194,
-        "false_alarm_rate": 0.04696616102683781,
+        "false_alarm_rate": 0.046091015169194866,
         "event_recall": 0.2894736842105263
       },
       "spectral_auc": {
-        "airy": 0.8488000487643463,
-        "haar": 0.9170309479440604,
+        "airy": 0.8894529685295808,
+        "haar": 0.9184067991431407,
         "airy_ci95": [
-          0.7905063144217077,
-          0.907093783106985
+          0.8378231808400924,
+          0.9410827562190691
         ],
         "haar_ci95": [
-          0.8712712058867598,
-          0.962790690001361
+          0.8729774046541028,
+          0.9638361936321787
         ],
         "n_anomalous": 67,
         "n_nominal": 3428
       },
-      "spectral_nominal_rejection_rate": 0.044049008168028,
-      "asrd_change_points": 16,
+      "spectral_nominal_rejection_rate": 0.04288214702450408,
+      "asrd_change_points": 6,
       "asrd_series_length": 3580,
-      "asrd_samples_monitored": 2349,
-      "asrd_null_mean": 30.87,
+      "asrd_samples_monitored": 2559,
+      "asrd_null_mean": 28.2,
       "asrd_null_95_range": [
-        17,
-        44
+        16,
+        40
       ],
-      "asrd_p_value_excess": 0.986
+      "asrd_p_value_excess": 1.0
     },
     {
       "dataset_id": "ESA-AD-v2",
@@ -439,9 +439,9 @@
       },
       "threshold": 1.6938841074511142,
       "outcomes": {
-        "SUPPORTED_ALERT": 39,
-        "INVESTIGATE": 159,
-        "NO_ALERT": 1595,
+        "SUPPORTED_ALERT": 60,
+        "INVESTIGATE": 148,
+        "NO_ALERT": 1585,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 1787,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -453,41 +453,41 @@
         "event_recall": 0.7027027027027027
       },
       "darp_supported_alert": {
-        "alarms": 28,
-        "precision": 0.21428571428571427,
-        "window_recall": 0.09090909090909091,
-        "false_alarm_rate": 0.00641399416909621,
-        "event_recall": 0.16216216216216217
+        "alarms": 49,
+        "precision": 0.14285714285714285,
+        "window_recall": 0.10606060606060606,
+        "false_alarm_rate": 0.012244897959183673,
+        "event_recall": 0.1891891891891892
       },
       "darp_alert_or_investigate": {
-        "alarms": 183,
-        "precision": 0.060109289617486336,
+        "alarms": 195,
+        "precision": 0.05641025641025641,
         "window_recall": 0.16666666666666666,
-        "false_alarm_rate": 0.05014577259475218,
+        "false_alarm_rate": 0.053644314868804666,
         "event_recall": 0.2972972972972973
       },
       "spectral_auc": {
-        "airy": 0.8259872780280944,
-        "haar": 0.9092499337397296,
+        "airy": 0.8640825161233324,
+        "haar": 0.907902641576111,
         "airy_ci95": [
-          0.7642681986378054,
-          0.8877063574183833
+          0.8076438241720308,
+          0.920521208074634
         ],
         "haar_ci95": [
-          0.8613376828805532,
-          0.957162184598906
+          0.859689394750488,
+          0.956115888401734
         ],
         "n_anomalous": 66,
         "n_nominal": 3430
       },
-      "spectral_nominal_rejection_rate": 0.04081632653061224,
-      "asrd_change_points": 10,
+      "spectral_nominal_rejection_rate": 0.05451895043731778,
+      "asrd_change_points": 6,
       "asrd_series_length": 3580,
-      "asrd_samples_monitored": 2475,
-      "asrd_null_mean": 30.28,
+      "asrd_samples_monitored": 2559,
+      "asrd_null_mean": 27.88,
       "asrd_null_95_range": [
-        17,
-        43
+        16,
+        39
       ],
       "asrd_p_value_excess": 1.0
     },
@@ -516,8 +516,8 @@
       "threshold": 7.7566437339808445,
       "outcomes": {
         "SUPPORTED_ALERT": 1,
-        "INVESTIGATE": 37,
-        "NO_ALERT": 96,
+        "INVESTIGATE": 33,
+        "NO_ALERT": 100,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 113,
         "BLOCK_DATA_INTEGRITY": 264
       },
@@ -536,31 +536,31 @@
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
-        "alarms": 38,
+        "alarms": 34,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.07554671968190854,
+        "false_alarm_rate": 0.06759443339960239,
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.460431654676259,
-        "haar": 0.2733812949640288,
+        "airy": 0.3597122302158273,
+        "haar": 0.3237410071942446,
         "airy_ci95": [
           0.0,
-          1.0
+          0.8483369816979109
         ],
         "haar_ci95": [
           0.0,
-          0.6834337596479744
+          0.7822854759907603
         ],
         "n_anomalous": 1,
         "n_nominal": 139
       },
-      "spectral_nominal_rejection_rate": 0.050359712230215826,
+      "spectral_nominal_rejection_rate": 0.02158273381294964,
       "asrd_change_points": 0,
       "asrd_series_length": 140,
       "asrd_samples_monitored": 105,
-      "asrd_null_mean": 1.61,
+      "asrd_null_mean": 1.81,
       "asrd_null_95_range": [
         0,
         4
@@ -591,9 +591,9 @@
       },
       "threshold": 14.838796708485095,
       "outcomes": {
-        "SUPPORTED_ALERT": 0,
-        "INVESTIGATE": 16,
-        "NO_ALERT": 128,
+        "SUPPORTED_ALERT": 1,
+        "INVESTIGATE": 22,
+        "NO_ALERT": 121,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 101,
         "BLOCK_DATA_INTEGRITY": 266
       },
@@ -605,43 +605,43 @@
         "event_recall": 0.0
       },
       "darp_supported_alert": {
-        "alarms": 0,
-        "precision": null,
+        "alarms": 1,
+        "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0,
+        "false_alarm_rate": 0.0021231422505307855,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
-        "alarms": 16,
+        "alarms": 23,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.03397027600849257,
+        "false_alarm_rate": 0.04883227176220807,
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.37094017094017095,
-        "haar": 0.5766381766381766,
+        "airy": 0.350997150997151,
+        "haar": 0.5709401709401709,
         "airy_ci95": [
-          0.22466387668762203,
-          0.5172164651927199
+          0.20882394585055752,
+          0.4931703561437445
         ],
         "haar_ci95": [
-          0.40743072708246786,
-          0.7458456261938854
+          0.4018765594235931,
+          0.7400037824567487
         ],
         "n_anomalous": 13,
         "n_nominal": 135
       },
-      "spectral_nominal_rejection_rate": 0.05925925925925926,
+      "spectral_nominal_rejection_rate": 0.11851851851851852,
       "asrd_change_points": 1,
       "asrd_series_length": 148,
       "asrd_samples_monitored": 90,
-      "asrd_null_mean": 1.57,
+      "asrd_null_mean": 1.75,
       "asrd_null_95_range": [
         0,
         4
       ],
-      "asrd_p_value_excess": 0.7226
+      "asrd_p_value_excess": 0.7625
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -695,29 +695,29 @@
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.5611313868613139,
-        "haar": 0.5574817518248175,
+        "airy": 0.33941605839416056,
+        "haar": 0.5556569343065694,
         "airy_ci95": [
-          0.3492316900524908,
-          0.7730310836701371
+          0.166041887577627,
+          0.5127902292106941
         ],
         "haar_ci95": [
-          0.34578730980105865,
-          0.7691761938485764
+          0.3440707729252555,
+          0.7672430956878833
         ],
         "n_anomalous": 8,
         "n_nominal": 137
       },
-      "spectral_nominal_rejection_rate": 0.014598540145985401,
-      "asrd_change_points": 1,
+      "spectral_nominal_rejection_rate": 0.021897810218978103,
+      "asrd_change_points": 0,
       "asrd_series_length": 145,
-      "asrd_samples_monitored": 88,
-      "asrd_null_mean": 1.0,
+      "asrd_samples_monitored": 109,
+      "asrd_null_mean": 1.87,
       "asrd_null_95_range": [
         0,
-        3
+        4
       ],
-      "asrd_p_value_excess": 0.5928
+      "asrd_p_value_excess": 1.0
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -771,29 +771,29 @@
         "event_recall": 0.3333333333333333
       },
       "spectral_auc": {
-        "airy": 0.4173838209982788,
-        "haar": 0.5292598967297762,
+        "airy": 0.41308089500860584,
+        "haar": 0.5163511187607573,
         "airy_ci95": [
-          0.21332046638285337,
-          0.6214471756137042
+          0.210001984199682,
+          0.6161598058175297
         ],
         "haar_ci95": [
-          0.3069061162061992,
-          0.7516136772533533
+          0.29537826852689264,
+          0.737323968994622
         ],
         "n_anomalous": 7,
         "n_nominal": 166
       },
       "spectral_nominal_rejection_rate": 0.006024096385542169,
-      "asrd_change_points": 1,
+      "asrd_change_points": 2,
       "asrd_series_length": 173,
-      "asrd_samples_monitored": 109,
-      "asrd_null_mean": 1.41,
+      "asrd_samples_monitored": 88,
+      "asrd_null_mean": 1.84,
       "asrd_null_95_range": [
         0,
-        4
+        5
       ],
-      "asrd_p_value_excess": 0.6906
+      "asrd_p_value_excess": 0.525
     },
     {
       "dataset_id": "UST-NBER-v1",
@@ -823,8 +823,8 @@
       "threshold": 4.977718820840863,
       "outcomes": {
         "SUPPORTED_ALERT": 0,
-        "INVESTIGATE": 3,
-        "NO_ALERT": 68,
+        "INVESTIGATE": 6,
+        "NO_ALERT": 65,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 29,
         "BLOCK_DATA_INTEGRITY": 0
       },
@@ -843,36 +843,273 @@
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
-        "alarms": 3,
-        "precision": 0.6666666666666666,
+        "alarms": 6,
+        "precision": 0.3333333333333333,
         "window_recall": 0.15384615384615385,
-        "false_alarm_rate": 0.011494252873563218,
+        "false_alarm_rate": 0.04597701149425287,
         "event_recall": 0.3333333333333333
       },
       "spectral_auc": {
-        "airy": 0.3819628647214854,
-        "haar": 0.4146772767462423,
+        "airy": 0.5269672855879752,
+        "haar": 0.4385499557913351,
         "airy_ci95": [
-          0.2285467620654543,
-          0.5353789673775164
+          0.35597449823252214,
+          0.6979600729434283
         ],
         "haar_ci95": [
-          0.2557431742439816,
-          0.5736113792485029
+          0.27615651794068663,
+          0.6009433936419836
+        ],
+        "n_anomalous": 13,
+        "n_nominal": 87
+      },
+      "spectral_nominal_rejection_rate": 0.05747126436781609,
+      "asrd_change_points": 3,
+      "asrd_series_length": 100,
+      "asrd_samples_monitored": 22,
+      "asrd_null_mean": 0.82,
+      "asrd_null_95_range": [
+        0,
+        3
+      ],
+      "asrd_p_value_excess": 0.0559
+    },
+    {
+      "dataset_id": "UST-NBER-v1",
+      "asset": "2Y_PAR_YIELD",
+      "notes": {
+        "signal": "log 21-day realised volatility of daily changes in the 2-year Treasury par yield",
+        "labels": "NBER recession months (month after peak through trough month)"
+      },
+      "span": [
+        "1990-01-02T00:00:00",
+        "2025-12-31T00:00:00"
+      ],
+      "calibration_end": "2000-07-27T00:00:00",
+      "window_length": 63,
+      "windows": {
+        "calibration": 42,
+        "calibration_nominal_used": 37,
+        "test": 100
+      },
+      "test_labels": {
+        "anomalous": 13,
+        "nominal": 87,
+        "excluded": 0,
+        "events_total": 4,
+        "events_in_test": 3
+      },
+      "threshold": 4.801608142203611,
+      "outcomes": {
+        "SUPPORTED_ALERT": 0,
+        "INVESTIGATE": 2,
+        "NO_ALERT": 48,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 50,
+        "BLOCK_DATA_INTEGRITY": 0
+      },
+      "raw_detector": {
+        "alarms": 5,
+        "precision": 0.0,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.05747126436781609,
+        "event_recall": 0.0
+      },
+      "darp_supported_alert": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
+      "darp_alert_or_investigate": {
+        "alarms": 2,
+        "precision": 0.0,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.022988505747126436,
+        "event_recall": 0.0
+      },
+      "spectral_auc": {
+        "airy": 0.4765694076038904,
+        "haar": 0.45181255526083114,
+        "airy_ci95": [
+          0.30965922774774635,
+          0.6434795874600344
+        ],
+        "haar_ci95": [
+          0.2877046001098107,
+          0.6159205104118516
         ],
         "n_anomalous": 13,
         "n_nominal": 87
       },
       "spectral_nominal_rejection_rate": 0.034482758620689655,
-      "asrd_change_points": 1,
+      "asrd_change_points": 3,
       "asrd_series_length": 100,
-      "asrd_samples_monitored": 54,
-      "asrd_null_mean": 0.64,
+      "asrd_samples_monitored": 31,
+      "asrd_null_mean": 0.92,
       "asrd_null_95_range": [
         0,
         3
       ],
-      "asrd_p_value_excess": 0.4731
+      "asrd_p_value_excess": 0.0978
+    },
+    {
+      "dataset_id": "UST-NBER-v1",
+      "asset": "5Y_PAR_YIELD",
+      "notes": {
+        "signal": "log 21-day realised volatility of daily changes in the 5-year Treasury par yield",
+        "labels": "NBER recession months (month after peak through trough month)"
+      },
+      "span": [
+        "1990-01-02T00:00:00",
+        "2025-12-31T00:00:00"
+      ],
+      "calibration_end": "2000-07-27T00:00:00",
+      "window_length": 63,
+      "windows": {
+        "calibration": 42,
+        "calibration_nominal_used": 37,
+        "test": 100
+      },
+      "test_labels": {
+        "anomalous": 13,
+        "nominal": 87,
+        "excluded": 0,
+        "events_total": 4,
+        "events_in_test": 3
+      },
+      "threshold": 5.385699245140259,
+      "outcomes": {
+        "SUPPORTED_ALERT": 0,
+        "INVESTIGATE": 5,
+        "NO_ALERT": 67,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 28,
+        "BLOCK_DATA_INTEGRITY": 0
+      },
+      "raw_detector": {
+        "alarms": 2,
+        "precision": 0.0,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.022988505747126436,
+        "event_recall": 0.0
+      },
+      "darp_supported_alert": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
+      "darp_alert_or_investigate": {
+        "alarms": 5,
+        "precision": 0.0,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.05747126436781609,
+        "event_recall": 0.0
+      },
+      "spectral_auc": {
+        "airy": 0.5623342175066313,
+        "haar": 0.4942528735632184,
+        "airy_ci95": [
+          0.38980493373052005,
+          0.7348635012827425
+        ],
+        "haar_ci95": [
+          0.3256607325518281,
+          0.6628450145746088
+        ],
+        "n_anomalous": 13,
+        "n_nominal": 87
+      },
+      "spectral_nominal_rejection_rate": 0.034482758620689655,
+      "asrd_change_points": 2,
+      "asrd_series_length": 100,
+      "asrd_samples_monitored": 51,
+      "asrd_null_mean": 1.33,
+      "asrd_null_95_range": [
+        0,
+        3
+      ],
+      "asrd_p_value_excess": 0.4611
+    },
+    {
+      "dataset_id": "UST-NBER-v1",
+      "asset": "10Y_2Y_SPREAD",
+      "notes": {
+        "signal": "log 21-day realised volatility of daily changes in the 10-year minus 2-year par-yield spread",
+        "labels": "NBER recession months (month after peak through trough month)"
+      },
+      "span": [
+        "1990-01-02T00:00:00",
+        "2025-12-31T00:00:00"
+      ],
+      "calibration_end": "2000-07-27T00:00:00",
+      "window_length": 63,
+      "windows": {
+        "calibration": 42,
+        "calibration_nominal_used": 37,
+        "test": 100
+      },
+      "test_labels": {
+        "anomalous": 13,
+        "nominal": 87,
+        "excluded": 0,
+        "events_total": 4,
+        "events_in_test": 3
+      },
+      "threshold": 5.677009105862528,
+      "outcomes": {
+        "SUPPORTED_ALERT": 0,
+        "INVESTIGATE": 9,
+        "NO_ALERT": 72,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 19,
+        "BLOCK_DATA_INTEGRITY": 0
+      },
+      "raw_detector": {
+        "alarms": 2,
+        "precision": 0.0,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.022988505747126436,
+        "event_recall": 0.0
+      },
+      "darp_supported_alert": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
+      "darp_alert_or_investigate": {
+        "alarms": 9,
+        "precision": 0.0,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.10344827586206896,
+        "event_recall": 0.0
+      },
+      "spectral_auc": {
+        "airy": 0.48010610079575594,
+        "haar": 0.46419098143236076,
+        "airy_ci95": [
+          0.31283813534566673,
+          0.6473740662458451
+        ],
+        "haar_ci95": [
+          0.29861691608396385,
+          0.6297650467807576
+        ],
+        "n_anomalous": 13,
+        "n_nominal": 87
+      },
+      "spectral_nominal_rejection_rate": 0.10344827586206896,
+      "asrd_change_points": 2,
+      "asrd_series_length": 100,
+      "asrd_samples_monitored": 39,
+      "asrd_null_mean": 1.09,
+      "asrd_null_95_range": [
+        0,
+        3
+      ],
+      "asrd_p_value_excess": 0.3493
     }
   ],
   "threshold_portability": [

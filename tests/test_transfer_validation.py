@@ -1475,3 +1475,13 @@ def test_pillar1_fails_on_significant_large_table() -> None:
     result = test_structural_isomorphism(pa, pb)
     assert result.p_value < 0.05 and result.cramers_v < 0.3
     assert result.is_isomorphic is False
+
+
+def test_pillar1_uses_fisher_when_smallest_expected_count_is_small() -> None:
+    from sovereign_ops.transfer_validation import test_structural_isomorphism
+
+    pa = _build_profile_esa().model_copy(update={"decision_distribution": {"A": 498, "B": 2}})
+    pb = _build_profile_edp().model_copy(update={"decision_distribution": {"A": 500, "B": 0}})
+    result = test_structural_isomorphism(pa, pb)
+    assert result.test_method == "fisher_exact"
+    assert result.p_value > 0.4

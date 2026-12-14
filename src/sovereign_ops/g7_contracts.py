@@ -138,11 +138,12 @@ class AiryWaveletConfig(Contract):
     yielding near-optimal Heisenberg concentration (P = 3).
 
     Key properties:
-      - **Analytic**: zero energy at negative frequencies → no aliasing.
-      - **Compact in frequency**: smooth exponential decay → excellent
-        frequency localisation for spectral tracking.
+      - **Analytic**: zero response at negative frequencies, so the
+        transform gives an amplitude and a phase at each scale.
+      - **Not compactly supported** in time or frequency: the frequency
+        response decays like ω^β exp(-ω^γ).
       - **Parametric flexibility**: β controls the number of oscillations,
-        γ controls the asymmetry of the time-frequency box.
+        γ the shape of the time-frequency box.
 
     References
     ----------
@@ -167,8 +168,9 @@ class AiryScaleNode(Contract):
 
     Each scale *s* corresponds to an analysing frequency
     f_s = ω_p / (2π s), where ω_p is the wavelet's peak frequency.
-    ``energy`` is the normalised L2 energy at this scale:
-      E_s = (1/N) Σ |W(s, t)|²
+    ``energy`` is the mean of |W(s, t)|² over the samples outside the
+    cone of influence at this scale (all samples when the cone covers the
+    window).
 
     ``mean_instantaneous_frequency`` is the energy-weighted mean
     of the analytic instantaneous frequency at this scale :
@@ -189,15 +191,16 @@ class AiryScalogramSpectrum(Contract):
 
     The scalogram (|CWT|²) provides a continuous time-frequency
     representation with resolution governed by the Heisenberg
-    uncertainty principle.  For GMW(β=3, γ=3), the time-frequency
-    box is near-optimal: significantly better than the Haar WPT
-    which has the worst localisation of any wavelet family.
+    uncertainty principle.  GMW(β=3, γ=3) has a well-concentrated
+    time-frequency box; this does not make it a better anomaly detector:
+    on real ESA telemetry the Haar baseline separates anomalous windows
+    better (CORRECTIONS.md).
 
     The energy spectrum across scales serves as a spectral
     fingerprint analogous to the WPT energy spectrum, but with:
     1. Continuous frequency resolution (no dyadic quantisation)
     2. Analytic (complex) coefficients → phase information
-    3. Near-optimal time-frequency concentration
+    3. Smooth, well-concentrated time-frequency response
 
     ``total_energy`` is the sum of the per-scale mean energies on a
     logarithmic scale grid; it is a relative quantity and is not equal to
@@ -340,6 +343,7 @@ class AiryDivergenceCalibration(Contract):
     window_length: Annotated[int, Field(strict=True, ge=2)]
     reference_length: Annotated[int, Field(strict=True, ge=2)]
     seed: Annotated[int, Field(strict=True, ge=0)]
+    scale_grid: Literal["full_band", "log"] = "full_band"
 
 
 class ConformalPredictionSet(Contract):

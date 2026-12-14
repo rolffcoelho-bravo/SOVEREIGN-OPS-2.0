@@ -34,7 +34,7 @@
 
 Mission-critical telemetry systems (spacecraft housekeeping, wind-turbine SCADA, financial market feeds) share a structural problem: operational systems produce scores, but operators need **decisions**. They especially need to know when the system **should not decide** because data quality, evidence coverage, or regime novelty renders any conclusion unreliable.
 
-**Sovereign Ops** implements the **Domain-Aware Reliability Protocol (DARP)**: a shared governance layer for alerting, abstention, and evidence synthesis across physically distinct telemetry domains. From release 2.2.0 it is evaluated on **real data only** from three sectors: aerospace (ESA Mission 1 telemetry), energy (EDP wind-turbine SCADA) and financial markets (US Treasury 10-year yields, with NBER recession labels). Read [CORRECTIONS.md](CORRECTIONS.md) before citing any earlier result.
+**Sovereign Ops** implements the **Domain-Aware Reliability Protocol (DARP)**: a shared governance layer for alerting, abstention, and evidence synthesis across physically distinct telemetry domains. From release 2.2.0 it is evaluated on **real data only** from three sectors: aerospace (ESA Mission 1 telemetry), energy (EDP wind-turbine SCADA) and financial markets (US Treasury 2-, 5- and 10-year par yields and the 10-year minus 2-year spread, with NBER recession labels). Read [CORRECTIONS.md](CORRECTIONS.md) before citing any earlier result.
 
 > **The key contribution is not another detector.** It is a reliability framework that separates *what is shared* (contracts, abstention vocabulary, evaluation protocol, provenance) from *what must remain domain-specific* (preprocessing, physical models, event definitions), and measures, on real data, when that separation transfers and when it does not.
 
@@ -91,7 +91,7 @@ Standard anomaly detectors give you a score. DARP gives you a **verdict with an 
 
 The spectral engine uses the **Airy wavelet**, the generalized Morse wavelet with β = 3 and γ = 3 (Lilly and Olhede, 2009). From release 2.2.0 the transform pads by reflection, discards coefficients inside the cone of influence, caps the largest scale so the wavelet fits inside the window, and reports divergences as **Monte Carlo p-values against nominal history** (`AiryNullModel`, `airy_divergence_pvalue`; given a mask of observed samples, reference and null windows are drawn only from stretches with at most 20% gap-filled samples, as the validation does) instead of raw Jensen-Shannon values, which have no common meaning across domains or transforms.
 
-Earlier releases compared raw Airy and Haar divergences on generated signals and reported a 1.2× to 3.6× Airy advantage. Those generated signals are not evidence and the claim is withdrawn. The real-data comparison is in the validation section below; on ESA telemetry the calibrated Airy divergence separates anomalous from nominal windows (AUC 0.83 to 0.90) but **less well** than the Haar baseline (0.89 to 0.94).
+Earlier releases compared raw Airy and Haar divergences on generated signals and reported a 1.2× to 3.6× Airy advantage. Those generated signals are not evidence and the claim is withdrawn. The real-data comparison is in the validation section below. Both transforms now use the same 16 equal frequency bands up to Nyquist and the same reference data (release 2.2.0 corrected an Airy scale grid that barely covered the upper two thirds of the band). On ESA telemetry the calibrated Airy divergence separates anomalous from nominal windows with AUC 0.86 to 0.93, slightly below the Haar baseline (0.89 to 0.93; the confidence intervals overlap on every channel). On the four US Treasury series Airy is above Haar on all four, but neither method separates recession windows from expansion windows better than chance.
 
 <br>
 
@@ -108,33 +108,39 @@ Protocol: chronological split (30% calibration), conformal epsilon = 0.05, spect
 
 | Asset | Test windows (anomalous / nominal) | Events in test | Raw detector | DARP supported alert | DARP alert or investigate | Abstained or blocked |
 |---|---|---|---|---|---|---|
-| ESA-AD-v2: channel_41 | 68 / 3428 | 39 | 0.342 / 0.735 / 0.028 / 0.667 | 0.188 / 0.088 / 0.008 / 0.154 | 0.085 / 0.147 / 0.032 / 0.256 | 2114 of 3580 |
-| ESA-AD-v2: channel_42 | 67 / 3429 | 38 | 0.260 / 0.672 / 0.037 / 0.605 | 0.098 / 0.075 / 0.013 / 0.132 | 0.053 / 0.149 / 0.052 / 0.263 | 1485 of 3580 |
-| ESA-AD-v2: channel_43 | 67 / 3428 | 38 | 0.287 / 0.836 / 0.041 / 0.816 | 0.128 / 0.075 / 0.010 / 0.132 | 0.042 / 0.104 / 0.047 / 0.184 | 2415 of 3580 |
-| ESA-AD-v2: channel_44 | 67 / 3429 | 38 | 0.313 / 0.761 / 0.033 / 0.711 | 0.163 / 0.104 / 0.010 / 0.184 | 0.083 / 0.194 / 0.042 / 0.342 | 1966 of 3580 |
-| ESA-AD-v2: channel_45 | 67 / 3428 | 38 | 0.276 / 0.761 / 0.039 / 0.737 | 0.078 / 0.060 / 0.014 / 0.105 | 0.064 / 0.164 / 0.047 / 0.289 | 1902 of 3580 |
-| ESA-AD-v2: channel_46 | 66 / 3430 | 37 | 0.292 / 0.758 / 0.035 / 0.703 | 0.214 / 0.091 / 0.006 / 0.162 | 0.060 / 0.167 / 0.050 / 0.297 | 1787 of 3580 |
-| EDP-SCADA-v2: T01 | 8 / 503 | 1 | 0.000 / 0.000 / 0.095 / 0.000 | 0.000 / 0.000 / 0.002 / 0.000 | 0.000 / 0.000 / 0.076 / 0.000 | 377 of 511 |
-| EDP-SCADA-v2: T06 | 40 / 471 | 5 | 0.000 / 0.000 / 0.025 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.034 / 0.000 | 367 of 511 |
+| ESA-AD-v2: channel_41 | 68 / 3428 | 39 | 0.342 / 0.735 / 0.028 / 0.667 | 0.160 / 0.118 / 0.012 / 0.205 | 0.068 / 0.147 / 0.040 / 0.256 | 2114 of 3580 |
+| ESA-AD-v2: channel_42 | 67 / 3429 | 38 | 0.260 / 0.672 / 0.037 / 0.605 | 0.094 / 0.075 / 0.014 / 0.132 | 0.060 / 0.149 / 0.046 / 0.263 | 1485 of 3580 |
+| ESA-AD-v2: channel_43 | 67 / 3428 | 38 | 0.287 / 0.836 / 0.041 / 0.816 | 0.086 / 0.075 / 0.015 / 0.132 | 0.041 / 0.104 / 0.048 / 0.184 | 2415 of 3580 |
+| ESA-AD-v2: channel_44 | 67 / 3429 | 38 | 0.313 / 0.761 / 0.033 / 0.711 | 0.158 / 0.134 / 0.014 / 0.237 | 0.081 / 0.194 / 0.043 / 0.342 | 1966 of 3580 |
+| ESA-AD-v2: channel_45 | 67 / 3428 | 38 | 0.276 / 0.761 / 0.039 / 0.737 | 0.065 / 0.060 / 0.017 / 0.105 | 0.065 / 0.164 / 0.046 / 0.289 | 1902 of 3580 |
+| ESA-AD-v2: channel_46 | 66 / 3430 | 37 | 0.292 / 0.758 / 0.035 / 0.703 | 0.143 / 0.106 / 0.012 / 0.189 | 0.056 / 0.167 / 0.054 / 0.297 | 1787 of 3580 |
+| EDP-SCADA-v2: T01 | 8 / 503 | 1 | 0.000 / 0.000 / 0.095 / 0.000 | 0.000 / 0.000 / 0.002 / 0.000 | 0.000 / 0.000 / 0.068 / 0.000 | 377 of 511 |
+| EDP-SCADA-v2: T06 | 40 / 471 | 5 | 0.000 / 0.000 / 0.025 / 0.000 | 0.000 / 0.000 / 0.002 / 0.000 | 0.000 / 0.000 / 0.049 / 0.000 | 367 of 511 |
 | EDP-SCADA-v2: T07 | 33 / 478 | 5 | 0.000 / 0.000 / 0.031 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.019 / 0.000 | 378 of 511 |
 | EDP-SCADA-v2: T11 | 24 / 488 | 3 | 0.143 / 0.125 / 0.037 / 0.333 | n/a / 0.000 / 0.000 / 0.000 | 0.100 / 0.042 / 0.018 / 0.333 | 355 of 512 |
-| UST-NBER-v1: 10Y_PAR_YIELD | 13 / 87 | 3 | 0.667 / 0.154 / 0.011 / 0.333 | n/a / 0.000 / 0.000 / 0.000 | 0.667 / 0.154 / 0.011 / 0.333 | 29 of 100 |
+| UST-NBER-v1: 10Y_PAR_YIELD | 13 / 87 | 3 | 0.667 / 0.154 / 0.011 / 0.333 | n/a / 0.000 / 0.000 / 0.000 | 0.333 / 0.154 / 0.046 / 0.333 | 29 of 100 |
+| UST-NBER-v1: 2Y_PAR_YIELD | 13 / 87 | 3 | 0.000 / 0.000 / 0.057 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.023 / 0.000 | 50 of 100 |
+| UST-NBER-v1: 5Y_PAR_YIELD | 13 / 87 | 3 | 0.000 / 0.000 / 0.023 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.057 / 0.000 | 28 of 100 |
+| UST-NBER-v1: 10Y_2Y_SPREAD | 13 / 87 | 3 | 0.000 / 0.000 / 0.023 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.103 / 0.000 | 19 of 100 |
 
 **Spectral evidence on real telemetry** (window-level AUC, anomalous vs nominal; nominal rejection rate of the Airy p-value at alpha = 0.05). The intervals treat windows as independent; anomalous windows cluster in events, so true intervals are wider.
 
 | Asset | Anomalous / nominal windows | Airy AUC (95% CI) | Haar AUC (95% CI) | Airy nominal rejection rate | ASRD change points (no-change null: mean, 95% range; p) |
 |---|---|---|---|---|---|
-| ESA-AD-v2: channel_41 | 68 / 3428 | 0.855 (0.80 to 0.91) | 0.887 (0.84 to 0.94) | 0.027 | 14 (null 31.4, 18 to 46; p = 0.998) |
-| ESA-AD-v2: channel_42 | 67 / 3429 | 0.848 (0.79 to 0.91) | 0.892 (0.84 to 0.94) | 0.051 | 9 (null 31.3, 18 to 44; p = 1.000) |
-| ESA-AD-v2: channel_43 | 67 / 3428 | 0.904 (0.86 to 0.95) | 0.935 (0.89 to 0.98) | 0.055 | 16 (null 29.4, 17 to 42; p = 0.986) |
-| ESA-AD-v2: channel_44 | 67 / 3429 | 0.867 (0.81 to 0.92) | 0.897 (0.85 to 0.95) | 0.041 | 13 (null 30.5, 16 to 43; p = 1.000) |
-| ESA-AD-v2: channel_45 | 67 / 3428 | 0.849 (0.79 to 0.91) | 0.917 (0.87 to 0.96) | 0.044 | 16 (null 30.9, 17 to 44; p = 0.986) |
-| ESA-AD-v2: channel_46 | 66 / 3430 | 0.826 (0.76 to 0.89) | 0.909 (0.86 to 0.96) | 0.041 | 10 (null 30.3, 17 to 43; p = 1.000) |
-| EDP-SCADA-v2: T01 | 1 / 139 | 0.460 (0.00 to 1.00) | 0.273 (0.00 to 0.68) | 0.050 | 0 (null 1.6, 0 to 4; p = 1.000) |
-| EDP-SCADA-v2: T06 | 13 / 135 | 0.371 (0.22 to 0.52) | 0.577 (0.41 to 0.75) | 0.059 | 1 (null 1.6, 0 to 4; p = 0.723) |
-| EDP-SCADA-v2: T07 | 8 / 137 | 0.561 (0.35 to 0.77) | 0.557 (0.35 to 0.77) | 0.015 | 1 (null 1.0, 0 to 3; p = 0.593) |
-| EDP-SCADA-v2: T11 | 7 / 166 | 0.417 (0.21 to 0.62) | 0.529 (0.31 to 0.75) | 0.006 | 1 (null 1.4, 0 to 4; p = 0.691) |
-| UST-NBER-v1: 10Y_PAR_YIELD | 13 / 87 | 0.382 (0.23 to 0.54) | 0.415 (0.26 to 0.57) | 0.034 | 1 (null 0.6, 0 to 3; p = 0.473) |
+| ESA-AD-v2: channel_41 | 68 / 3428 | 0.875 (0.82 to 0.93) | 0.888 (0.84 to 0.94) | 0.042 | 6 (null 28.0, 16 to 40; p = 1.000) |
+| ESA-AD-v2: channel_42 | 67 / 3429 | 0.878 (0.82 to 0.93) | 0.893 (0.84 to 0.94) | 0.042 | 6 (null 27.5, 16 to 39; p = 1.000) |
+| ESA-AD-v2: channel_43 | 67 / 3428 | 0.926 (0.88 to 0.97) | 0.934 (0.89 to 0.98) | 0.071 | 6 (null 28.0, 17 to 40; p = 1.000) |
+| ESA-AD-v2: channel_44 | 67 / 3429 | 0.881 (0.83 to 0.93) | 0.898 (0.85 to 0.95) | 0.043 | 6 (null 27.8, 16 to 39; p = 1.000) |
+| ESA-AD-v2: channel_45 | 67 / 3428 | 0.889 (0.84 to 0.94) | 0.918 (0.87 to 0.96) | 0.043 | 6 (null 28.2, 16 to 40; p = 1.000) |
+| ESA-AD-v2: channel_46 | 66 / 3430 | 0.864 (0.81 to 0.92) | 0.908 (0.86 to 0.96) | 0.055 | 6 (null 27.9, 16 to 39; p = 1.000) |
+| EDP-SCADA-v2: T01 | 1 / 139 | 0.360 (0.00 to 0.85) | 0.324 (0.00 to 0.78) | 0.022 | 0 (null 1.8, 0 to 4; p = 1.000) |
+| EDP-SCADA-v2: T06 | 13 / 135 | 0.351 (0.21 to 0.49) | 0.571 (0.40 to 0.74) | 0.119 | 1 (null 1.8, 0 to 4; p = 0.762) |
+| EDP-SCADA-v2: T07 | 8 / 137 | 0.339 (0.17 to 0.51) | 0.556 (0.34 to 0.77) | 0.022 | 0 (null 1.9, 0 to 4; p = 1.000) |
+| EDP-SCADA-v2: T11 | 7 / 166 | 0.413 (0.21 to 0.62) | 0.516 (0.30 to 0.74) | 0.006 | 2 (null 1.8, 0 to 5; p = 0.525) |
+| UST-NBER-v1: 10Y_PAR_YIELD | 13 / 87 | 0.527 (0.36 to 0.70) | 0.439 (0.28 to 0.60) | 0.057 | 3 (null 0.8, 0 to 3; p = 0.056) |
+| UST-NBER-v1: 2Y_PAR_YIELD | 13 / 87 | 0.477 (0.31 to 0.64) | 0.452 (0.29 to 0.62) | 0.034 | 3 (null 0.9, 0 to 3; p = 0.098) |
+| UST-NBER-v1: 5Y_PAR_YIELD | 13 / 87 | 0.562 (0.39 to 0.73) | 0.494 (0.33 to 0.66) | 0.034 | 2 (null 1.3, 0 to 3; p = 0.461) |
+| UST-NBER-v1: 10Y_2Y_SPREAD | 13 / 87 | 0.480 (0.31 to 0.65) | 0.464 (0.30 to 0.63) | 0.103 | 2 (null 1.1, 0 to 3; p = 0.349) |
 
 ASRD counts are compared with the same CUSUM procedure run on 500 series with no change (AR(1) fitted to the reference block, innovations resampled from its residuals); p is the Monte Carlo probability of at least as many change points under that null.
 
@@ -309,7 +315,7 @@ graph TB
 |---|---|---|---|---|
 | **Aerospace** | ESA Anomaly Dataset v2, Mission 1, channels 41 to 46 | [10.5281/zenodo.15237121](https://zenodo.org/records/15237121) | 3.8 GB archive (of 11.6 GB, 3 missions) | CC BY 3.0 IGO |
 | **Energy** | EDP Onshore Wind Farm SCADA v2 | [10.17632/zjxjnjp3xs.2](https://data.mendeley.com/datasets/zjxjnjp3xs/2) | 188.8 MB, 4 turbines | CC BY 4.0 |
-| **Financial** | US Treasury Daily Par Yield Curve Rates (10-year), with NBER recession months as labels | [home.treasury.gov](https://home.treasury.gov/resource-center/data-chart-center/interest-rates); [NBER chronology](https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions) | 1990 to 2025, 36 annual files pinned by SHA-256 | Treasury: US government work; NBER dates copied with attribution |
+| **Financial** | US Treasury Daily Par Yield Curve Rates (2-, 5- and 10-year, and the 10-year minus 2-year spread), with NBER recession months as labels | [home.treasury.gov](https://home.treasury.gov/resource-center/data-chart-center/interest-rates); [NBER chronology](https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions) | 1990 to 2025, 36 annual files pinned by SHA-256 | Treasury: US government work; NBER dates copied with attribution |
 
 ## Development Status
 

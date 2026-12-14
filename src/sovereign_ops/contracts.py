@@ -157,7 +157,7 @@ class AcquisitionManifest(Contract):
 
     schema_version: Literal["1"] = "1"
     dataset_id: DatasetId
-    doi: Identifier
+    doi: Identifier  # DOI; for UST-NBER-v1, which has no DOI, the source identifier
     version: Identifier
     license_id: Identifier
     rights_review_reference: Identifier
