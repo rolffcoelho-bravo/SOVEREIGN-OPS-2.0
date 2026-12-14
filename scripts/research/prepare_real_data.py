@@ -14,9 +14,10 @@ Datasets
 * EDP-SCADA-v2 (Mendeley 10.17632/zjxjnjp3xs.2): turbines T01, T06, T07,
   T11, F99 view, signal = generator bearing temperature minus nacelle
   temperature; failures from the published failure logbook.  SCADA
-  timestamps carry a UTC offset; the failure log has none and is read as
-  UTC (the publisher states no time zone).  Duplicate SCADA timestamps with
-  conflicting values are set to missing.
+  timestamps carry a UTC offset; the failure log has no time-zone marker
+  and is read as UTC, consistent with the Mendeley v2 description (UTC
+  timestamps in ISO 8601) and EDP's pages (GMT); see DATA_RIGHTS.md.
+  Duplicate SCADA timestamps with conflicting values are set to missing.
 * UST-NBER-v1: US Treasury Daily Par Yield Curve Rates, 10-year tenor,
   calendar years 1990 to 2025 (one CSV per year from home.treasury.gov), with
   recession months from the NBER business cycle chronology

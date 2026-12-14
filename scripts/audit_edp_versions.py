@@ -14,7 +14,11 @@ BASE = "https://data.mendeley.com/public-api/datasets/zjxjnjp3xs"
 
 def _read_json(url: str) -> object:
     request = Request(  # noqa: S310 -- caller builds fixed publisher HTTPS URLs
-        url, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"}
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "sovereign-ops (research data audit)",
+        },
     )
     with urlopen(request, timeout=30) as response:  # noqa: S310 -- fixed publisher HTTPS URL
         if not response.url.split("?")[0].startswith(BASE):

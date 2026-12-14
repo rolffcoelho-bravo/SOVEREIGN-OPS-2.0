@@ -205,7 +205,7 @@ flowchart TD
 
 </div>
 
-Each asset receives a structural label (`spectral_dominant`, `entropic_dominant`, `joint_dominant`, or `ambiguous`) that records which evidence source dominated the fused score.
+Each asset receives a structural label (`spectral_dominant`, `entropic_dominant`, `joint_dominant`, or `ambiguous`) that records which evidence source dominated the fused score. The entropy and spectral scores inside SEES are not calibrated against a null (unlike `AiryNullModel`): two independent samples of the same Gaussian noise already reach the maximum entropy score, so the SDK example below labels pure noise `entropic_dominant`. SEES scores are not used for any published result.
 
 <div align="center">
 <img src="figures/sees_pipeline.png" alt="SEES Pipeline: Four-component spectral-entropic evidence synthesis" width="800">
@@ -233,7 +233,7 @@ A five-pillar statistical comparison of two domains. From release 2.2.0 the pill
 | Structural Isomorphism | Chi-squared/Fisher exact + Cramér's V | Whether the two decision distributions differ detectably |
 | Pipeline Fidelity | Mann-Whitney U on spectral distributions | Whether the two feature distributions differ detectably |
 | Regime Transfer | Stability coherence + transition density | How similar the regime dynamics look |
-| Decision Boundary | Conformal threshold convergence | How far apart the two calibrated thresholds are |
+| Decision Boundary | Conformal threshold convergence | Relative difference of the two calibrated thresholds (raw by default; an optional, unvalidated normalisation, DASN, mixes units and is off by default) |
 | Provenance Chain | AND of two integrity flags supplied by the caller | Whether the caller reports both provenance chains as intact; the pillar does not recompute any hash |
 
 The verdict names `TRANSFER_VALIDATED`, `PARTIAL_TRANSFER` and `TRANSFER_REJECTED` are kept for API compatibility. Read them as "no pillar flagged a difference", not as evidence that a method transfers.
@@ -482,7 +482,7 @@ report: SEESReport = SEES(
 )
 print(report.sees_score)  # plausibility of anomaly in [0, 1]
 print(report.fusion)  # Dempster-Shafer combined result
-print(report.characterisation)  # joint_dominant | spectral_dominant | ...
+print(report.characterisation)  # entropic_dominant here: the entropy score is uncalibrated
 ```
 
 ### SDK Usage: Cross-Domain Transfer Validation
@@ -564,7 +564,7 @@ sovereign-ops-2.0/
 │   ├── contracts.py           Core immutable Pydantic contracts (14 frozen types)
 │   ├── pipeline.py            DARP pipeline orchestrator
 │   ├── decision_engine.py     Five-outcome decision envelope
-│   ├── statistics.py          5-layer confirmatory pipeline (1,138 lines)
+│   ├── statistics.py          5-layer confirmatory pipeline
 │   ├── spectral.py            Airy wavelet CWT engine
 │   ├── entropy.py             Rényi entropy profiling
 │   ├── conformal.py           Distribution-free conformal prediction
@@ -598,7 +598,7 @@ sovereign-ops-2.0/
 ├── evidence/                  Source registry evidence (G0)
 │   └── g0/                    Source registry evidence
 ├── results/                   Real-data validation results (single source of truth)
-├── r_package/                 R interface via reticulate
+├── r_package/                 R interface via reticulate (R CMD INSTALL r_package; set RETICULATE_PYTHON to the uv environment)
 └── .github/workflows/         CI pipeline
 ```
 
@@ -662,7 +662,7 @@ These are design properties of the software. The real-data results show that the
 | Spectral Analysis | Airy wavelet CWT engine (GMW β=3, γ=3), first principles |
 | Information Theory | Rényi entropy α-profiling, KL/Jensen-Shannon divergence |
 | Uncertainty | Conformal prediction, Dempster-Shafer theory of evidence |
-| Statistics | Custom 5-layer non-parametric pipeline (1,138 lines) |
+| Statistics | Custom 5-layer non-parametric pipeline |
 | Change-Point | Two-sided CUSUM on AR(1)-prewhitened residuals, null count by simulation |
 | Transfer Diagnostics | 5-pillar structural and statistical cross-domain comparison |
 | CI | GitHub Actions (ruff, format, mypy, pytest, smoke, secrets); `make verify` adds pip-audit |
