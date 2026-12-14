@@ -307,3 +307,19 @@ class TestTreasuryAcquisitionVerification:
 
         with pytest.raises(ValueError):
             _validate_url("https://fred.stlouisfed.org/graph/fredgraph.csv?id=X")
+
+
+def test_nber_reference_file_is_tracked_and_matches_registry() -> None:
+    import hashlib
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    registry = json.loads((root / "DATASET_REGISTRY.json").read_text(encoding="utf-8"))
+    entry = next(d for d in registry["datasets"] if d["id"] == "UST-NBER-v1")
+    label_file = next(f for f in entry["files"] if f["role"] == "labels")
+    path = root / label_file["repository_path"]
+    assert path.is_file()
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == label_file["sha256"]
+    rows = path.read_text(encoding="utf-8").splitlines()
+    assert rows[0] == "peak_month,trough_month"
+    assert "1990-07,1991-03" in rows and "2020-02,2020-04" in rows

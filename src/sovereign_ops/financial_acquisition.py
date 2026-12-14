@@ -12,7 +12,8 @@ checked against the registry by ``scripts/research/prepare_real_data.py``.
 
 Security constraints
 --------------------
-- Only ``home.treasury.gov`` is in the URL allowlist.
+- Only ``home.treasury.gov`` is in the URL allowlist; the final URL after
+  redirects is checked too.
 - Every file is SHA-256 verified against the registry before the receipt is
   emitted; a mismatch raises ``RuntimeError``.
 - Raw data is never committed to version control.
@@ -97,14 +98,12 @@ def _download(url: str, path: Path) -> None:
 
     _validate_url(url)
     ssl_ctx = ssl.create_default_context()
-    ca_bundle = Path.home() / ".ccr" / "ca-bundle.crt"
-    if ca_bundle.exists():
-        ssl_ctx.load_verify_locations(str(ca_bundle))
     req = urllib.request.Request(url)  # noqa: S310 -- host checked against the allowlist
     req.add_header("User-Agent", "sovereign-ops")
     tmp = path.with_suffix(path.suffix + ".part")
     try:
         with urllib.request.urlopen(req, context=ssl_ctx, timeout=120) as resp:  # noqa: S310
+            _validate_url(resp.geturl())  # a redirect must stay on an allowed host
             tmp.write_bytes(resp.read())
     except Exception as exc:
         raise RuntimeError(f"Failed to download {url}: {exc}") from exc

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "Sovereign Ops: Domain-Aware Reliability Protocol for Cross-Domain Operational Assurance"
+title: "Sovereign Ops 2.0: Domain-Aware Reliability Protocol (DARP)"
 authors:
   - family-names: Pereira
     given-names: Rodolfo
@@ -42,7 +42,12 @@ version: "2.2.0.dev0"
 # assigns one when 2.2.0 is released. The 2.1.4 archive
 # (10.5281/zenodo.24991932; concept DOI 10.5281/zenodo.24364517) carries
 # withdrawn results; see CORRECTIONS.md.
-identifiers:
-  - type: url
-    value: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759"
-    description: "Working paper on releases up to 2.1.4; its empirical results are withdrawn (see CORRECTIONS.md)"
+references:
+  - type: report
+    title: "DARP: A Reliability Framework with Structured Abstention and Provable Cross-Domain Transfer for Critical Infrastructure"
+    authors:
+      - family-names: Pereira
+        given-names: Rodolfo
+    year: 2026
+    url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7800759"
+    notes: "Working paper on releases up to 2.1.4; its empirical results are withdrawn (see CORRECTIONS.md)"

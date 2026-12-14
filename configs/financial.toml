@@ -1,3 +1,10 @@
+# NOTE (14 December 2026): descriptive defaults of the engineering pipeline.
+# No code reads this file (src/sovereign_ops/domain_registry.py holds the
+# values the package uses), and it does not describe the real-data
+# validation: that protocol (signals, windows, epsilon, CUSUM k and h, Airy
+# scales, calibration fraction) is stated in the docstring and constants of
+# scripts/research/run_darp_real_validation.py.
+#
 # DARP Pipeline Configuration: Financial Sector
 # Domain: US Treasury yields with NBER recession labels (UST-NBER-v1)
 # Sector: Macroeconomic regime detection and market surveillance

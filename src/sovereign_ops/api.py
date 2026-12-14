@@ -394,8 +394,8 @@ GATES: tuple[GateStatus, ...] = (
         name="CDTV",
         status="COMPLETE",
         description=(
-            "Cross-Domain Transfer Validation: 5-pillar "
-            "generalization proof across ESA and EDP domains"
+            "Cross-Domain Transfer diagnostics: 5 pillars that report whether "
+            "a difference between two domains is detected; not evidence of transfer"
         ),
     ),
 )

@@ -80,13 +80,15 @@ darp_verify_contracts <- function() {
   )
 }
 
-#' Run the quick vignette from R
+#' Run the quickstart example from R
 #'
-#' Executes the Python quick vignette script and returns its output
-#' as a character vector of printed lines.
+#' Executes the Python quickstart (\code{notebooks/quickstart.py}) with
+#' \code{uv run --locked python} from the repository root and returns its
+#' output as a character vector of printed lines.  The quickstart uses
+#' seeded example signals; its output is not evidence about any method.
 #'
-#' @param vignette_path Character. Path to the vignette script.
-#'   Defaults to \code{"scripts/quick_vignette.py"}.
+#' @param vignette_path Character. Path to the quickstart script.
+#'   Defaults to \code{"notebooks/quickstart.py"}.
 #' @return Character vector of output lines (invisibly).
 #' @export
 #' @examples
@@ -94,12 +96,12 @@ darp_verify_contracts <- function() {
 #' darp_configure("src")
 #' darp_run_vignette()
 #' }
-darp_run_vignette <- function(vignette_path = "scripts/quick_vignette.py") {
+darp_run_vignette <- function(vignette_path = "notebooks/quickstart.py") {
   if (!file.exists(vignette_path)) {
-    stop("Vignette not found: ", vignette_path, call. = FALSE)
+    stop("Quickstart not found: ", vignette_path, call. = FALSE)
   }
   output <- system2(
-    "python3", c("-I", vignette_path),
+    "uv", c("run", "--locked", "python", vignette_path),
     stdout = TRUE, stderr = TRUE
   )
   cat(paste(output, collapse = "\n"), "\n")

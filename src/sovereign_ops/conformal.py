@@ -22,15 +22,14 @@ Under exchangeability (weaker than i.i.d.):
   P(Y_test ∈ Ĉ_ε) ≥ 1 − ε
 for any distribution, any finite calibration size n.
 
-This is the *only* known method to obtain formal reliability
-guarantees without distributional assumptions, making it uniquely
-valuable for safety-critical industrial applications where the
-data distribution is unknown or non-stationary.
+The guarantee is marginal and needs no distributional form, but it does
+need exchangeability between calibration and test data.  Under drift or
+regime change (non-stationary data) it no longer holds, which is why the
+real-data validation measures coverage instead of assuming it.
 
-**Novel contribution**: integrating conformal prediction into a
-DARP-compliant anomaly detection pipeline with cryptographic
-provenance: connecting formal statistical guarantees to the
-contract-first evidence chain.
+This module integrates split-conformal calibration into the DARP contract
+system: calibrations and prediction sets are frozen contracts with their
+input hashes.
 
 **No live telemetry**: operates on historical arrays only.
 """
