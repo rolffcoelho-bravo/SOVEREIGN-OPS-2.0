@@ -45,7 +45,7 @@ def main() -> None:
         "checked_at": datetime.now(UTC).isoformat(),
         "metadata_endpoint": BASE,
         "file_listing_endpoint": f"{BASE}/files?folder_id=root&version={{version}}",
-        "versions": summaries,
+        "versions": [s.model_dump(mode="json") for s in summaries],
         "v2_registry_match": True,
     }
     output.parent.mkdir(parents=True, exist_ok=True)

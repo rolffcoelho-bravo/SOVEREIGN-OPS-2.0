@@ -31,11 +31,10 @@ The statistical workflow:
 **Domain isolation is preserved**: comparisons are always within a
 single domain.  Cross-domain comparisons are structurally prohibited.
 
-**Methodological contribution**: combining non-parametric hypothesis
-testing (Wilcoxon + Holm-Bonferroni) with ordinal effect sizes
-(Cliff's delta), bootstrap uncertainty quantification, and rank
-concordance (Kendall's W) in a single auditable pipeline is, to our
-knowledge, novel in the anomaly-detection evaluation literature.
+The module combines standard non-parametric tools (Wilcoxon with
+Holm-Bonferroni, Cliff's delta with bootstrap intervals, Kendall's W) in
+one auditable pipeline; each method is established, and no novelty is
+claimed for the combination.
 """
 
 from __future__ import annotations
@@ -236,9 +235,9 @@ class ComparisonReport(BaseModel):
     summary statistics, and the provenance chain linking to
     the evaluation results.
 
-    **Novel methodology**: integrates hypothesis testing (Wilcoxon +
-    Holm-Bonferroni), ordinal effect sizes (Cliff's delta with BCa CIs),
-    and rank concordance (Kendall's W) in a single auditable contract.
+    Integrates hypothesis testing (Wilcoxon + Holm-Bonferroni), ordinal
+    effect sizes (Cliff's delta with BCa CIs) and rank concordance
+    (Kendall's W) in a single auditable contract.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)

@@ -48,8 +48,20 @@ def _check_zip_directory(path: Path) -> set[str]:
         return seen
 
 
-def verify_esa_archives(source_dir: Path, registry_path: Path) -> dict[str, Any]:
-    """Verify exact ESA files locally; do not interpret the result as rights approval."""
+def verify_esa_archives(
+    source_dir: Path,
+    registry_path: Path,
+    missions: tuple[int, ...] = (1, 2, 3),
+) -> dict[str, Any]:
+    """Verify exact ESA files locally; do not interpret the result as rights approval.
+
+    ``missions`` selects which of the three registered mission archives must
+    be present and are checked (size, publisher MD5, SHA-256 and ZIP
+    directory); the real-data validation uses Mission 1 only.
+    """
+    if not missions or any(m not in (1, 2, 3) for m in missions):
+        raise SourceVerificationError("missions must be a non-empty subset of 1, 2, 3")
+    wanted = {f"ESA-Mission{m}.zip" for m in missions}
     source_dir = source_dir.resolve(strict=True)
     if not source_dir.is_dir():
         raise SourceVerificationError("Source path must be a directory")
@@ -66,6 +78,8 @@ def verify_esa_archives(source_dir: Path, registry_path: Path) -> dict[str, Any]
         raise SourceVerificationError("ESA v2 archive list is incomplete or changed")
     receipts: list[dict[str, Any]] = []
     for item in expected:
+        if item["name"] not in wanted:
+            continue
         path = source_dir / item["name"]
         if path.is_symlink() or not path.is_file() or path.parent.resolve() != source_dir:
             raise SourceVerificationError(f"Missing or linked source file: {item['name']}")

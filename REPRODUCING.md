@@ -37,8 +37,12 @@ credentials, and publishing them is what lets anyone verify the inputs.
 and only a line holding a registered digest under its expected key (a file
 `sha256` listed in the registry, or an entry of a results file's
 `data_manifest`); the count is reported as `waived_provenance_digests`. Any
-other finding, including a hex value under another key, still fails the scan;
-`tests/test_check_secrets.py` checks these limits.
+other finding in the scanned files, including a hex value under another key,
+still fails the scan; `tests/test_check_secrets.py` checks these limits. The
+scan covers tracked and untracked, non-ignored files except `uv.lock`
+(dependency hashes) and the generated logs in `evidence/g0/` (which record
+SHA-256 values of source metadata); both exclusions are listed in the scan
+report's `scan_scope`.
 
 ## Step 2: Run the quickstart vignette
 
@@ -193,6 +197,9 @@ mkdir -p data/raw/esa data/raw/treasury
 # ESA Anomaly Dataset v2, Mission 1 only (Zenodo, CC BY 3.0 IGO)
 curl -L -o data/raw/esa/ESA-Mission1.zip \
   "https://zenodo.org/api/records/15237121/files/ESA-Mission1.zip/content"
+# optional: size, publisher MD5, SHA-256 and ZIP directory of Mission 1
+uv run --locked python scripts/verify_local_esa.py data/raw/esa --missions 1 \
+  --output /tmp/esa-mission1-receipt.json
 # EDP SCADA v2 (Mendeley, CC BY 4.0): download the release into data/raw/edp-v2,
 # for example with scripts/acquire_local_edp.py (Step 3)
 # US Treasury Daily Par Yield Curve Rates, complete years 1990 to 2025
@@ -224,7 +231,7 @@ not used for any published result.
 | Property | Mechanism |
 |---|---|
 | **Exact dependencies** | `uv.lock` pins every transitive dependency |
-| **Source provenance** | SHA-256 for every input before it is read; the registry also records the ESA publisher MD5, which `scripts/verify_local_esa.py` checks; DOI-pinned ESA and EDP versions |
+| **Source provenance** | SHA-256 for every input before it is read; the registry also records the ESA publisher MD5, which `scripts/verify_local_esa.py --missions 1` checks for the Mission 1 archive; DOI-pinned ESA and EDP versions |
 | **Evaluation integrity** | Chronological calibration/test split; protocol in the validation script docstring. It was revised during the December 2026 audit rounds after results had been seen (see CORRECTIONS.md), so it is not a pre-registered evaluation |
 | **Build reproducibility** | Hatchling build, `py.typed` PEP 561 marker |
 | **CI equivalence** | `make verify` runs the GitHub Actions checks plus a `pip-audit` dependency audit that CI does not run |

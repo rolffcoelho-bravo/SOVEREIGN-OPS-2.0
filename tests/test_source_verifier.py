@@ -79,3 +79,19 @@ def test_symlinked_source_is_rejected(tmp_path: Path) -> None:
         raise
     with pytest.raises(SourceVerificationError, match="linked source"):
         verify_esa_archives(source, registry)
+
+
+def test_mission_subset_is_verified_alone(tmp_path: Path) -> None:
+    source, registry = _fixture(tmp_path)
+    (source / "ESA-Mission2.zip").unlink()
+    (source / "ESA-Mission3.zip").unlink()
+    result = verify_esa_archives(source, registry, missions=(1,))
+    assert [item["name"] for item in result["files"]] == ["ESA-Mission1.zip"]
+    with pytest.raises(SourceVerificationError, match="Missing"):
+        verify_esa_archives(source, registry)
+
+
+def test_invalid_mission_selection_is_rejected(tmp_path: Path) -> None:
+    source, registry = _fixture(tmp_path)
+    with pytest.raises(SourceVerificationError):
+        verify_esa_archives(source, registry, missions=(4,))

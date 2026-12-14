@@ -1,8 +1,9 @@
 """DARP-compliant contracts for G7: Spectral-Entropic Evidence Synthesis (SEES).
 
-Gate 7 introduces a novel computational methodology that characterises
-anomalies through three mathematically orthogonal lenses and fuses them
-into a single calibrated evidence structure:
+Gate 7 characterises anomalies through three complementary views (spectral,
+entropic, conformal) and fuses them into one evidence structure.  The real-
+data results (CORRECTIONS.md) show the Airy spectral view below a Haar
+baseline on ESA telemetry:
 
 1. **Multi-Resolution Spectral Decomposition**: Wavelet Packet Energy
    Analysis reveals anomaly structure at every time-scale simultaneously.
@@ -263,8 +264,8 @@ class EntropyDivergenceProfile(Contract):
 
     The divergence profile across α orders identifies *which*
     distributional features (tail events vs. mode behaviour)
-    contribute most to the anomaly.  This is methodologically
-    novel: standard KL divergence is the single-α special case.
+    contribute most to the anomaly.  Standard KL divergence is the
+    single-α special case.
     """
 
     dataset_id: DatasetId

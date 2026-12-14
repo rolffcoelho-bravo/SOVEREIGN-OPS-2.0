@@ -32,10 +32,11 @@ proportionally among non-empty intersections.
   Pl(A)   = Σ_{B∩A≠∅} m(B)     : upper bound on evidence for A
   Bel(A) ≤ P(A) ≤ Pl(A)        : the true probability lies within
 
-**Novel contribution**: SEES synthesises Dempster-Shafer fusion with
-wavelet packet spectral analysis, Rényi entropy profiling, and
-conformal prediction: four mathematically orthogonal pillars: into
-a single auditable evidence structure with cryptographic provenance.
+SEES combines Dempster-Shafer fusion with wavelet packet spectral
+analysis, Rényi entropy profiling and conformal prediction in one
+auditable evidence structure.  Each component is an established method,
+and the combination has not been shown on real data to improve decisions
+(see CORRECTIONS.md).
 
 **No live telemetry**: operates on historical arrays only.
 """

@@ -15,8 +15,9 @@ EDP SCADA power-grid monitoring), CDTV tests five invariants:
      and transition patterns are statistically comparable.
   4. **Decision Boundary Stability**: conformal thresholds
      calibrated independently converge to compatible regions.
-  5. **Provenance Chain Completeness**: SHA-256 chains are
-     unbroken from source bytes through final decision.
+  5. **Provenance Chain Completeness**: the AND of the two
+     chain-completeness flags supplied by the caller; no hash is
+     recomputed.
 
 Every contract is frozen, forbid-extra, and carries SHA-256
 provenance: identical to all other SOVEREIGN-OPS contracts.
@@ -325,10 +326,10 @@ class DecisionBoundaryComparison(Contract):
 
 
 class ChainCompletenessResult(Contract):
-    """Verifies unbroken SHA-256 chains in both domains.
+    """Chain-completeness flags of both domains, as supplied by the caller.
 
-    A complete chain means every transformation from source bytes
-    to final decision can be cryptographically verified.
+    The pillar does not recompute any hash: ``both_complete`` is only as
+    reliable as the ``provenance_chain_complete`` flags in the two profiles.
     """
 
     domain_a_chain_complete: bool

@@ -1,7 +1,7 @@
 """DARP-compliant contracts for G8: Adaptive Spectral Regime Detection (ASRD).
 
-Gate 8 extends SEES with a novel regime-aware anomaly detection methodology
-that dynamically adapts to non-stationary operating environments:
+Gate 8 extends SEES with regime-aware components intended for
+non-stationary operating environments:
 
 1. **Sliding-Window Spectral Tracking**: Monitors the evolving spectral
    fingerprint of a signal through time using an adaptive-bandwidth

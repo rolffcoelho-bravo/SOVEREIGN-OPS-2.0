@@ -162,9 +162,9 @@ ASRD counts are compared with the same CUSUM procedure run on 500 series with no
 
 ---
 
-## Novel Methodology
+## Methodology
 
-SOVEREIGN OPS introduces four novel methodological pillars, implemented with NumPy and SciPy (no dedicated wavelet or signal-processing library).
+SOVEREIGN OPS combines four groups of established methods, implemented with NumPy and SciPy (no dedicated wavelet or signal-processing library). No novelty is claimed for the combination, and the real-data results do not yet show that it improves decisions (see [CORRECTIONS.md](CORRECTIONS.md)).
 
 ### I. 5-Layer Confirmatory Evaluation (G5)
 
@@ -299,7 +299,7 @@ graph TB
 
 - **Contract-first design.** All data flows through immutable Pydantic models (`extra="forbid"`, `frozen=True`). `canonical_json()` + `sha256_digest()` for deterministic hashing.
 - **Domain isolation.** Evidence cannot cross domain boundaries (enforced at the type level). No ESA model output ever enters an EDP decision envelope.
-- **Input provenance.** Every real input file is checked against a published or pinned SHA-256 before it is read (the registry also records the ESA publisher MD5, checked by `scripts/verify_local_esa.py`), and the derived files are hashed into a manifest. Contracts carry SHA-256 fields; the real-data results record input hashes, not a chain through every decision.
+- **Input provenance.** Every real input file is checked against a published or pinned SHA-256 before it is read (the registry also records the ESA publisher MD5, checked by `scripts/verify_local_esa.py --missions 1`), and the derived files are hashed into a manifest. Contracts carry SHA-256 fields; the real-data results record input hashes, not a chain through every decision.
 - **Abstention-aware scoring.** The G5 evaluation module computes precision/recall/F1 over non-abstaining subsets, with coverage = 1 minus abstention rate. The real-data results table instead scores every labelled test window and counts an abstention as no alert.
 - **Historical replay only.** This is a research platform for offline analysis. No connection to live satellites, wind farms, trading systems, or industrial controls.
 
@@ -443,24 +443,44 @@ fused = dempster_combine(mass_spectral, mass_entropy)
 
 ### SDK Usage: Full SEES Pipeline (All Pillars Combined)
 
-```python
-from sovereign_ops import SEES, SEESReport
+The SEES inputs are typed contracts from the spectral divergence, entropy divergence and conformal prediction steps (the random arrays stand in for your data):
 
-# Requires outputs from each pillar (P1, P2, P3) as typed contracts.
-# See individual pillar examples above for how to produce each input.
+```python
+import hashlib
+
+import numpy as np
+from sovereign_ops import SEES, SEESReport, conformal_threshold, renyi_divergence
+from sovereign_ops.conformal import conformal_predict
+from sovereign_ops.spectral import airy_spectral_divergence, build_airy_spectrum
+
+rng = np.random.default_rng(0)
+reference, test = rng.standard_normal(512), rng.standard_normal(512)  # your data here
+calibration_scores, test_scores = rng.standard_normal(200), rng.standard_normal(20)
+
+
+def sha(x: np.ndarray) -> str:
+    return hashlib.sha256(x.tobytes()).hexdigest()
+
+
+spectral_score = airy_spectral_divergence(
+    build_airy_spectrum(reference, dataset_id="ESA-AD-v2", source_sha256=sha(reference)),
+    build_airy_spectrum(test, dataset_id="ESA-AD-v2", source_sha256=sha(test)),
+)
+entropy_profile = renyi_divergence(reference, test, dataset_id="ESA-AD-v2")
+calibration = conformal_threshold(
+    calibration_scores, dataset_id="ESA-AD-v2", model_id="my-detector", significance_level=0.05
+)
+conformal_set = conformal_predict(test_scores, calibration)
+
 report: SEESReport = SEES(
     dataset_id="ESA-AD-v2",
-    model_id="darp-v2.1.4",
+    model_id="my-detector",
     asset_id="mission-1",
-    spectral=spectral_score,  # from airy_cwt pipeline
-    entropy=entropy_profile,  # from renyi_spectrum pipeline
-    conformal=conformal_set,  # from conformal_threshold pipeline
-    spectral_uncertainty=0.15,
-    entropy_uncertainty=0.15,
-    conformal_uncertainty=0.10,
+    spectral=spectral_score,
+    entropy=entropy_profile,
+    conformal=conformal_set,
 )
-
-print(report.sees_score)  # Plausibility of anomaly [0, 1]
+print(report.sees_score)  # plausibility of anomaly in [0, 1]
 print(report.fusion)  # Dempster-Shafer combined result
 print(report.characterisation)  # joint_dominant | spectral_dominant | ...
 ```
@@ -491,7 +511,7 @@ print(report.pillars_passed)  # number of pillars that flagged no difference
 |---|---|---|
 | `SEES` | `synthesis` | Main entry point: full 4-pillar evidence synthesis pipeline |
 | `SEESConfig` | `g7_contracts` | Airy wavelet configuration (beta, gamma, scales) |
-| `SEESReport` | `g7_contracts` | Immutable result: verdict, belief, conflict mass, per-pillar evidence |
+| `SEESReport` | `g7_contracts` | Immutable result: SEES score, characterisation, Dempster-Shafer fusion (belief, conflict mass), per-pillar evidence |
 | `run_pipeline` | `pipeline` | Single-domain DARP pipeline (engineering pipeline; not used for the real-data results) |
 | `PipelineResult` | `pipeline` | Pipeline output: decision envelope + evidence chain |
 | `airy_cwt` | `spectral` | Airy wavelet continuous wavelet transform |
@@ -570,9 +590,9 @@ sovereign-ops-2.0/
 │   ├── energy.toml
 │   └── financial.toml
 ├── docs/                      Status page, data notice, figures, method checks (simulated, not results)
-├── reference/                 NBER business cycle dates (labels for the financial sector)
 │   ├── dashboard.html         Status page (GitHub Pages)
 │   └── figures/               SEES pipeline diagram
+├── reference/                 NBER business cycle dates (labels for the financial sector)
 ├── paper/                     Status of the withdrawn working paper
 ├── figures/                   SEES pipeline diagram (PDF + PNG at 300 DPI)
 ├── evidence/                  Source registry evidence (G0)
@@ -637,8 +657,8 @@ These are design properties of the software. The real-data results show that the
 | Language | Python 3.12 (strict typing, `mypy --strict`) |
 | Contracts | Pydantic v2 (immutable, `extra="forbid"`, `frozen=True`) |
 | API | FastAPI (async REST, 12 endpoints) |
-| Data | NumPy, SciPy, Polars, PyArrow, Parquet |
-| ML | scikit-learn (Isolation Forest, PAM clustering) |
+| Data | NumPy, SciPy (pandas only for the research data preparation) |
+| ML | scikit-learn (Isolation Forest); PAM clustering implemented in NumPy |
 | Spectral Analysis | Airy wavelet CWT engine (GMW β=3, γ=3), first principles |
 | Information Theory | Rényi entropy α-profiling, KL/Jensen-Shannon divergence |
 | Uncertainty | Conformal prediction, Dempster-Shafer theory of evidence |
