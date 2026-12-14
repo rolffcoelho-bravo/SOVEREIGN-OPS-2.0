@@ -61,6 +61,9 @@ Documentation = "https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/tree/mai
 Issues = "https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/issues"
 
 [dependency-groups]
+research = [
+  "pandas>=2.2,<4",
+]
 dev = [
   "detect-secrets==1.5.0",
   "httpx>=0.28,<1",
@@ -97,7 +100,11 @@ select = ["E", "F", "I", "B", "UP", "S"]
 python_version = "3.12"
 strict = true
 files = ["src", "tests", "scripts"]
-exclude = ["scripts/generate_airy_figure\\.py", "scripts/generate_jsd_figure\\.py", "scripts/generate_architecture_linkedin\\.py"]
+exclude = ["scripts/generate_architecture_linkedin\\.py"]
+
+[[tool.mypy.overrides]]
+module = ["pandas.*"]
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["sklearn.*"]
