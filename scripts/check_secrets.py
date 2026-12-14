@@ -9,15 +9,41 @@ import sys
 # Data-provenance files publish SHA-256 digests of public datasets and of the
 # CSV files derived from them, so that anyone can verify they hold the same
 # bytes.  The hex-entropy plugin flags those digests although they are not
-# secrets.  The waiver is deliberately narrow: only that plugin, only in these
-# files, and only on lines whose value is exactly one 64-character lowercase
-# hex digest.  Every other finding still fails the scan.
-PROVENANCE_FILES = re.compile(r"^(DATASET_REGISTRY\.json|results/[^/]+\.json)$")
-DIGEST_LINE = re.compile(r'^\s*"[^"]+"\s*:\s*"[0-9a-f]{64}"\s*,?\s*$')
+# secrets.  The waiver is deliberately narrow (owner-approved, 14 December
+# 2026): only that plugin, and only a line that holds exactly one registered
+# digest under its expected key:
+#   * DATASET_REGISTRY.json: ``"sha256": "<digest>"`` where <digest> is the
+#     sha256 of a file listed under datasets[].files[];
+#   * results/*.json: ``"<dir>/<name>.csv": "<digest>"`` where that pair is an
+#     entry of the file's top-level ``data_manifest``.
+# Any other finding, including a 64-hex value under another key, still fails.
+DIGEST_LINE = re.compile(r'^\s*"([^"]+)"\s*:\s*"([0-9a-f]{64})"\s*,?\s*$')
+MANIFEST_KEY = re.compile(r"^[a-z_]+/[A-Za-z0-9_.-]+\.csv$")
+
+
+def _registered_digests(path: str) -> set[tuple[str, str]]:
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    if path == "DATASET_REGISTRY.json":
+        return {
+            ("sha256", f["sha256"])
+            for d in data.get("datasets", [])
+            for f in d.get("files", [])
+            if isinstance(f.get("sha256"), str)
+        }
+    if re.match(r"^results/[^/]+\.json$", path) and isinstance(data, dict):
+        manifest = data.get("data_manifest", {})
+        if isinstance(manifest, dict):
+            return {
+                (k, v) for k, v in manifest.items() if isinstance(v, str) and MANIFEST_KEY.match(k)
+            }
+    return set()
 
 
 def _is_provenance_digest(path: str, finding: dict[str, object]) -> bool:
-    if finding.get("type") != "Hex High Entropy String" or not PROVENANCE_FILES.match(path):
+    if finding.get("type") != "Hex High Entropy String":
+        return False
+    if path != "DATASET_REGISTRY.json" and not re.match(r"^results/[^/]+\.json$", path):
         return False
     line_number = finding.get("line_number")
     if not isinstance(line_number, int):
@@ -26,7 +52,10 @@ def _is_provenance_digest(path: str, finding: dict[str, object]) -> bool:
         lines = handle.read().splitlines()
     if not 1 <= line_number <= len(lines):
         return False
-    return bool(DIGEST_LINE.match(lines[line_number - 1]))
+    match = DIGEST_LINE.match(lines[line_number - 1])
+    if match is None:
+        return False
+    return (match.group(1), match.group(2)) in _registered_digests(path)
 
 
 def main() -> int:

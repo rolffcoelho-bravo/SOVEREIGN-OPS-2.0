@@ -48,7 +48,7 @@ def test_provenance_returns_registered_datasets() -> None:
         assert result == {
             "ESA-AD-v2": (3, 11609189449),
             "EDP-SCADA-v2": (14, 188823550),
-            "FRED-MARKET-v1": (3, 471131),
+            "UST-NBER-v1": (37, 588390),
         }
 
 

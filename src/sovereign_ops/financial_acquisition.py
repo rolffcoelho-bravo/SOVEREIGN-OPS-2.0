@@ -1,86 +1,70 @@
-"""G1 Financial (FRED Market) acquisition pipeline.
+"""G1 Financial (UST-NBER-v1) acquisition pipeline.
 
-Downloads Federal Reserve Economic Data CSV files for registered market series,
-verifies SHA-256 integrity, and returns typed receipts suitable for constructing
-an ``AcquisitionManifest``.
+Downloads the US Treasury Daily Par Yield Curve Rates, one CSV per calendar
+year, from ``home.treasury.gov`` and checks every file against the SHA-256
+pinned for it in ``DATASET_REGISTRY.json``.  A file whose digest differs is
+rejected, so a receipt is only returned for the exact bytes the published
+results were computed from.
+
+The NBER business cycle dates used as labels are a small table committed to
+the repository (``reference/nber_business_cycle_dates.csv``); they are
+checked against the registry by ``scripts/research/prepare_real_data.py``.
 
 Security constraints
 --------------------
-- Only ``fred.stlouisfed.org`` is in the URL allowlist.
-- Every downloaded file is SHA-256 verified before the receipt is emitted.
-- Resumable downloads are supported via HTTP Range headers.
-- Raw data is **never** committed to version control.
+- Only ``home.treasury.gov`` is in the URL allowlist.
+- Every file is SHA-256 verified against the registry before the receipt is
+  emitted; a mismatch raises ``RuntimeError``.
+- Raw data is never committed to version control.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypedDict
-
-from sovereign_ops.financial_parser import FRED_SERIES
-
-FRED_OBSERVATION_WINDOWS: dict[str, tuple[str, str]] = {
-    "NASDAQCOM": ("1971-02-05", "2026-12-11"),
-    "VIXCLS": ("1990-01-02", "2026-12-10"),
-    "USREC": ("1854-12-01", "2026-11-01"),
-}
-"""Observation start and end dates of the pinned snapshot.  Bounded URLs
-return the same file on later downloads unless FRED revises past values; the
-pinned SHA-256 values are in DATASET_REGISTRY.json."""
+from urllib.parse import urlparse
 
 __all__ = [
-    "FREDFileReceipt",
-    "FREDReleaseReceipt",
-    "acquire_fred_series",
+    "TREASURY_DATASET_ID",
+    "TreasuryFileReceipt",
+    "TreasuryReleaseReceipt",
+    "acquire_treasury_yields",
+    "pinned_treasury_files",
 ]
 
 logger = logging.getLogger(__name__)
 
-# ---------------------------------------------------------------------------
-# URL allowlist: only FRED domains permitted
-# ---------------------------------------------------------------------------
+TREASURY_DATASET_ID = "UST-NBER-v1"
 
-_ALLOWED_HOSTS: frozenset[str] = frozenset(
-    {
-        "fred.stlouisfed.org",
-        "api.stlouisfed.org",
-    }
-)
+_ALLOWED_HOSTS: frozenset[str] = frozenset({"home.treasury.gov"})
 
-# ---------------------------------------------------------------------------
-# Typed receipts
-# ---------------------------------------------------------------------------
+_DEFAULT_REGISTRY = Path(__file__).resolve().parents[2] / "DATASET_REGISTRY.json"
 
 
-class FREDFileReceipt(TypedDict):
-    """Receipt for a single downloaded FRED CSV file."""
+class TreasuryFileReceipt(TypedDict):
+    """Receipt for one verified Treasury CSV file."""
 
     relative_path: str
     sha256: str
     size_bytes: int
-    downloaded_at: str  # ISO-8601 UTC
+    verified_at: str  # ISO-8601 UTC
 
 
-class FREDReleaseReceipt(TypedDict):
-    """Receipt for a complete FRED release acquisition."""
+class TreasuryReleaseReceipt(TypedDict):
+    """Receipt for the verified Treasury files of UST-NBER-v1."""
 
     dataset_id: str
     doi: str
     version: str
     license_id: str
-    files: list[FREDFileReceipt]
-
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
+    files: list[TreasuryFileReceipt]
 
 
 def _sha256_file(path: Path) -> str:
-    """Compute SHA-256 hex digest of a file."""
     h = hashlib.sha256()
     with path.open("rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
@@ -89,152 +73,95 @@ def _sha256_file(path: Path) -> str:
 
 
 def _validate_url(url: str) -> None:
-    """Raise if URL host is not in the allowlist."""
-    from urllib.parse import urlparse
-
-    parsed = urlparse(url)
-    host = parsed.hostname or ""
+    host = urlparse(url).hostname or ""
     if host not in _ALLOWED_HOSTS:
-        raise ValueError(f"Host '{host}' not in FRED allowlist: {sorted(_ALLOWED_HOSTS)}")
+        raise ValueError(f"Host '{host}' not in allowlist: {sorted(_ALLOWED_HOSTS)}")
 
 
-def _build_fred_url(series_id: str, file_type: str = "csv") -> str:
-    """Build a FRED download URL for a given series.
-
-    Parameters
-    ----------
-    series_id:
-        FRED series identifier (e.g. ``NASDAQCOM``, ``VIXCLS``).
-    file_type:
-        Download format: ``csv`` (default) or ``xls``.
-
-    Returns
-    -------
-    str
-        Full URL to the FRED data download endpoint, bounded by the pinned
-        observation window when the series is registered.
-    """
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.{file_type}?id={series_id}"
-    window = FRED_OBSERVATION_WINDOWS.get(series_id)
-    if window is not None:
-        url += f"&cosd={window[0]}&coed={window[1]}"
-    return url
+def pinned_treasury_files(registry_path: Path | None = None) -> list[dict[str, str]]:
+    """Name, source URL and pinned SHA-256 of every registered Treasury file."""
+    registry = json.loads((registry_path or _DEFAULT_REGISTRY).read_text(encoding="utf-8"))
+    for dataset in registry["datasets"]:
+        if dataset["id"] == TREASURY_DATASET_ID:
+            return [
+                {"name": f["name"], "source_url": f["source_url"], "sha256": f["sha256"]}
+                for f in dataset["files"]
+                if f.get("role") == "treasury_yields"
+            ]
+    raise KeyError(f"{TREASURY_DATASET_ID} is not in the registry")
 
 
-# ---------------------------------------------------------------------------
-# Acquisition
-# ---------------------------------------------------------------------------
+def _download(url: str, path: Path) -> None:
+    import ssl
+    import urllib.request
+
+    _validate_url(url)
+    ssl_ctx = ssl.create_default_context()
+    ca_bundle = Path.home() / ".ccr" / "ca-bundle.crt"
+    if ca_bundle.exists():
+        ssl_ctx.load_verify_locations(str(ca_bundle))
+    req = urllib.request.Request(url)  # noqa: S310 -- host checked against the allowlist
+    req.add_header("User-Agent", "sovereign-ops")
+    tmp = path.with_suffix(path.suffix + ".part")
+    try:
+        with urllib.request.urlopen(req, context=ssl_ctx, timeout=120) as resp:  # noqa: S310
+            tmp.write_bytes(resp.read())
+    except Exception as exc:
+        raise RuntimeError(f"Failed to download {url}: {exc}") from exc
+    tmp.replace(path)
 
 
-def acquire_fred_series(
+def acquire_treasury_yields(
     dest_dir: Path,
     *,
-    series: tuple[str, ...] = FRED_SERIES,
     verify_only: bool = False,
-) -> FREDReleaseReceipt:
-    """Acquire FRED market data CSV files.
+    registry_path: Path | None = None,
+) -> TreasuryReleaseReceipt:
+    """Download (or only verify) the pinned Treasury par-yield CSVs.
 
     Parameters
     ----------
     dest_dir:
-        Directory where CSV files will be stored (created if absent).
-    series:
-        FRED series identifiers to download.  Defaults to the three
-        registered series (NASDAQCOM, VIXCLS, USREC).
+        Directory for the CSV files (created if absent).
     verify_only:
-        If ``True``, only verify existing files on disk without
-        downloading.  Raises ``FileNotFoundError`` if any file is
-        missing.
-
-    Returns
-    -------
-    FREDReleaseReceipt
-        Typed receipt with SHA-256 digests for every file, suitable
-        for constructing an ``AcquisitionManifest``.
+        If ``True``, verify files already on disk without downloading;
+        ``FileNotFoundError`` if one is missing.
+    registry_path:
+        Alternative registry file (tests).
 
     Raises
     ------
-    FileNotFoundError
-        In ``verify_only`` mode when a file is missing.
     RuntimeError
-        On download failure or SHA-256 verification mismatch.
-    ValueError
-        If a URL is not in the allowlist.
+        On download failure or when a file's SHA-256 differs from the pinned
+        value.
     """
     dest_dir.mkdir(parents=True, exist_ok=True)
-    files: list[FREDFileReceipt] = []
-
-    for series_id in series:
-        csv_name = f"{series_id}.csv"
-        csv_path = dest_dir / csv_name
-
+    files: list[TreasuryFileReceipt] = []
+    for entry in pinned_treasury_files(registry_path):
+        path = dest_dir / entry["name"]
         if verify_only:
-            if not csv_path.exists():
-                raise FileNotFoundError(f"FRED series file not found: {csv_path}")
-            sha = _sha256_file(csv_path)
-            files.append(
-                FREDFileReceipt(
-                    relative_path=csv_name,
-                    sha256=sha,
-                    size_bytes=csv_path.stat().st_size,
-                    downloaded_at=datetime.now(UTC).isoformat(),
-                )
+            if not path.exists():
+                raise FileNotFoundError(f"Treasury file not found: {path}")
+        elif not path.exists() or _sha256_file(path) != entry["sha256"]:
+            logger.info("Downloading %s", entry["name"])
+            _download(entry["source_url"], path)
+        sha = _sha256_file(path)
+        if sha != entry["sha256"]:
+            raise RuntimeError(
+                f"SHA-256 mismatch for {entry['name']}: expected the pinned registry value"
             )
-            logger.info("Verified %s  sha256=%s", csv_name, sha[:16])
-            continue
-
-        url = _build_fred_url(series_id)
-        _validate_url(url)
-
-        # Download via urllib (no external dependencies)
-        import ssl
-        import urllib.request
-
-        logger.info("Downloading %s from %s", series_id, url)
-
-        # Build SSL context for proxy-aware environments
-        ssl_ctx = ssl.create_default_context()
-        ca_bundle = Path.home() / ".ccr" / "ca-bundle.crt"
-        if ca_bundle.exists():
-            ssl_ctx.load_verify_locations(str(ca_bundle))
-
-        req = urllib.request.Request(url)  # noqa: S310
-        req.add_header("User-Agent", "sovereign-ops/1.0.0")
-
-        # Resumable download
-        if csv_path.exists():
-            existing_size = csv_path.stat().st_size
-            req.add_header("Range", f"bytes={existing_size}-")
-        else:
-            existing_size = 0
-
-        try:
-            with urllib.request.urlopen(req, context=ssl_ctx, timeout=120) as resp:  # noqa: S310
-                mode = "ab" if existing_size > 0 and resp.status == 206 else "wb"
-                with csv_path.open(mode) as out:
-                    while True:
-                        chunk = resp.read(1 << 20)
-                        if not chunk:
-                            break
-                        out.write(chunk)
-        except Exception as exc:
-            raise RuntimeError(f"Failed to download FRED series {series_id}: {exc}") from exc
-
-        sha = _sha256_file(csv_path)
         files.append(
-            FREDFileReceipt(
-                relative_path=csv_name,
+            TreasuryFileReceipt(
+                relative_path=entry["name"],
                 sha256=sha,
-                size_bytes=csv_path.stat().st_size,
-                downloaded_at=datetime.now(UTC).isoformat(),
+                size_bytes=path.stat().st_size,
+                verified_at=datetime.now(UTC).isoformat(),
             )
         )
-        logger.info("Acquired %s  sha256=%s  bytes=%d", csv_name, sha[:16], csv_path.stat().st_size)
-
-    return FREDReleaseReceipt(
-        dataset_id="FRED-MARKET-v1",
-        doi="fred.stlouisfed.org/series",
+    return TreasuryReleaseReceipt(
+        dataset_id=TREASURY_DATASET_ID,
+        doi="home.treasury.gov/daily-treasury-rates",
         version="1",
-        license_id="mixed: USREC public domain; NASDAQCOM, VIXCLS copyrighted by source",
+        license_id="Treasury: US government work; NBER dates: copy with attribution",
         files=files,
     )

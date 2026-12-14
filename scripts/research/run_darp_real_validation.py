@@ -1,4 +1,4 @@
-"""DARP validation on real data only: ESA Mission 1, EDP SCADA, FRED + NBER.
+"""DARP validation on real data only: ESA Mission 1, EDP SCADA, US Treasury + NBER.
 
 This script replaces the cross-sector scripts that used generated signals.
 It reads only the files written by ``prepare_real_data.py`` and checks each
@@ -8,20 +8,24 @@ results file comes from this run; nothing is typed by hand.
 Protocol (identical for every asset unless stated)
 --------------------------------------------------
 1. Series at a fixed cadence with gaps kept as NaN
-   (ESA, EDP: 10-minute bins; FRED: trading days).
+   (ESA, EDP: 10-minute bins; Treasury: trading days).
 2. Detector score (a transparent, causal baseline that DARP governs):
    robust z-score of each value against the median and MAD of the trailing
-   window W (ESA, EDP: 144 bins = 1 day; FRED: 252 days).
-   FRED signal: log of the 21-day realised volatility of NASDAQ log returns.
+   window W (ESA, EDP: 144 bins = 1 day; Treasury: 252 days).
+   Treasury signal: log of the 21-day realised volatility of daily changes
+   in the 10-year par yield (percentage points; changes rather than log
+   returns because yields approach zero), fixed before the Treasury data
+   were analysed and mirroring the earlier NASDAQ signal.
 3. Non-overlapping decision windows (ESA, EDP: 144 bins = 1 day;
-   FRED: 63 trading days).  Window score = maximum point score.
+   Treasury: 63 trading days).  Window score = maximum point score.
 4. Chronological split: the first 30% of each asset's time span calibrates,
    the remaining 70% is the test period.
 5. Labels: a window is positive if it contains any ESA ``Anomaly`` point;
    otherwise a window that contains any ``Rare Event`` or ``Communication
    Gap`` point is excluded from calibration and evaluation.  EDP: the 7
    days up to each logged failure are positive.
-   FRED: NBER recession months (USREC) are positive.
+   Treasury: NBER recession months (month after each peak through the
+   trough month) are positive.
 6. Conformal threshold q: finite-sample (1 - epsilon) quantile of the
    calibration windows that are nominal, epsilon = 0.05.
 7. Spectral evidence: Airy (GMW beta = gamma = 3) divergence of each window
@@ -55,7 +59,8 @@ Known limitations (stated, not hidden)
 * EDP: the F99 view leaves about half of the 10-minute bins empty, many
   logged failures (hydraulic, transformer, gearbox) are unrelated to the
   generator-bearing signal, and each turbine has few failures.
-* FRED: one 63-day window per quarter gives few windows and four recessions.
+* Treasury: one 63-day window per quarter gives few windows and four
+  recessions (1990-91 falls in the calibration period).
 * AUC intervals use the Hanley-McNeil (1982) standard error, which treats
   windows as independent.  Anomalous windows cluster in events (for ESA,
   66 to 68 windows come from 37 to 39 events), so the true intervals are
@@ -160,17 +165,22 @@ def read_series(path: Path) -> tuple[list[datetime], NDArray[np.float64]]:
 
 
 def mark_intervals(
-    times: list[datetime], intervals: list[tuple[datetime, datetime, int, int]]
+    times: list[datetime],
+    intervals: list[tuple[datetime, datetime, int, int]],
+    bin_seconds: float = 600.0,
 ) -> tuple[NDArray[np.int8], NDArray[np.int64]]:
-    """intervals: (start, end, value, event_id); later intervals do not erase anomalies."""
+    """Label every bin [t, t + bin) that overlaps an interval [start, end].
+
+    intervals: (start, end, value, event_id); later intervals do not erase
+    anomalies.  Timestamps are bin starts (10-minute means)."""
     t = np.array([x.timestamp() for x in times])
     label = np.zeros(len(times), dtype=np.int8)
     events = np.full(len(times), -1, dtype=np.int64)
     for start, end, value, eid in intervals:
-        lo = int(np.searchsorted(t, start.timestamp(), side="left"))
+        lo = int(np.searchsorted(t, start.timestamp() - bin_seconds, side="right"))
         hi = int(np.searchsorted(t, end.timestamp(), side="right"))
         if hi <= lo:
-            hi = min(lo + 1, len(t))
+            continue
         if value == 1:
             label[lo:hi] = 1
             events[lo:hi] = eid
@@ -228,17 +238,17 @@ def load_edp(derived: Path, manifest: dict[str, str]) -> list[Asset]:
     return assets
 
 
-def load_fred(derived: Path, manifest: dict[str, str]) -> Asset:
-    path = checked(derived / "fred" / "daily.csv", manifest, "fred/daily.csv")
+def load_treasury(derived: Path, manifest: dict[str, str]) -> Asset:
+    path = checked(derived / "treasury" / "daily.csv", manifest, "treasury/daily.csv")
     rows = list(csv.DictReader(path.open()))
     times = [datetime.fromisoformat(r["date"]) for r in rows]
-    close = np.array([float(r["nasdaqcom"]) for r in rows])
+    y = np.array([float(r["yield_10y"]) for r in rows])
     rec = np.array([int(r["nber_recession"]) for r in rows])
-    ret = np.diff(np.log(close), prepend=np.nan)
-    rv = np.full(len(close), np.nan)
-    for i in range(21, len(close)):
-        rv[i] = math.sqrt(252.0) * float(np.std(ret[i - 20 : i + 1], ddof=1))
-    signal = np.log(rv)
+    change = np.diff(y, prepend=np.nan)  # percentage points; yields can be near zero
+    rv = np.full(len(y), np.nan)
+    for i in range(21, len(y)):
+        rv[i] = math.sqrt(252.0) * float(np.std(change[i - 20 : i + 1], ddof=1))
+    signal = np.where(rv > 0, np.log(np.where(rv > 0, rv, 1.0)), np.nan)
     label = rec.astype(np.int8)
     events = np.full(len(rec), -1, dtype=np.int64)
     eid = -1
@@ -247,8 +257,13 @@ def load_fred(derived: Path, manifest: dict[str, str]) -> Asset:
             if i == 0 or rec[i - 1] == 0:
                 eid += 1
             events[i] = eid
-    asset = Asset("FRED-MARKET-v1", "NASDAQCOM", times, signal, label, events, eid + 1, 252, 63)
-    asset.notes = {"signal": "log 21-day realised volatility of NASDAQCOM", "labels": "NBER USREC"}
+    asset = Asset("UST-NBER-v1", "10Y_PAR_YIELD", times, signal, label, events, eid + 1, 252, 63)
+    asset.notes = {
+        "signal": (
+            "log 21-day realised volatility of daily changes in the 10-year Treasury par yield"
+        ),
+        "labels": "NBER recession months (month after peak through trough month)",
+    }
     return asset
 
 
@@ -583,8 +598,8 @@ def asrd_null_summary(
     return {
         "asrd_null_mean": round(float(np.mean(null)), 2),
         "asrd_null_95_range": [
-            int(np.percentile(null, 2.5)),
-            int(np.percentile(null, 97.5)),
+            int(np.percentile(null, 2.5, method="lower")),
+            int(np.percentile(null, 97.5, method="higher")),
         ],
         "asrd_p_value_excess": round((1 + int(np.sum(null >= obs))) / (len(null) + 1), 4),
     }
@@ -621,7 +636,7 @@ def main() -> None:
     assets = (
         load_esa(args.derived, manifest)
         + load_edp(args.derived, manifest)
-        + [load_fred(args.derived, manifest)]
+        + [load_treasury(args.derived, manifest)]
     )
     per_asset = []
     inputs: dict[tuple[str, str], dict[str, object]] = {}
@@ -633,10 +648,10 @@ def main() -> None:
 
     esa0 = ("ESA-AD-v2", "channel_41")
     edp0 = ("EDP-SCADA-v2", "T01")
-    fred0 = ("FRED-MARKET-v1", "NASDAQCOM")
+    fin0 = ("UST-NBER-v1", "10Y_PAR_YIELD")
     pairs = [(esa0, ("ESA-AD-v2", c)) for c in ESA_CHANNELS[1:]]
     pairs += [(edp0, ("EDP-SCADA-v2", t)) for t in EDP_TURBINES[1:]]
-    pairs += [(a, b) for a in (esa0, edp0, fred0) for b in (esa0, edp0, fred0) if a != b]
+    pairs += [(a, b) for a in (esa0, edp0, fin0) for b in (esa0, edp0, fin0) if a != b]
     portability_rows = [portability(s, t, inputs) for s, t in pairs]
 
     results = {

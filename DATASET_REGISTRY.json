@@ -154,56 +154,365 @@
       "sector": "energy"
     },
     {
-      "id": "FRED-MARKET-v1",
+      "id": "UST-NBER-v1",
       "version": "1",
       "doi": null,
-      "source_url": "https://fred.stlouisfed.org",
-      "metadata_url": "https://fred.stlouisfed.org/docs/api/fred/",
+      "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "metadata_url": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",
       "acquisition_status": "DOWNLOADED_AND_PINNED",
-      "rights_status": "MIXED_NOT_REDISTRIBUTED",
-      "license_candidate": "USREC: public domain. NASDAQCOM: copyright Nasdaq, Inc. VIXCLS: copyright Cboe. Both reprinted in FRED with permission.",
-      "license_evidence_url": "https://fred.stlouisfed.org/docs/api/fred/terms_of_use.html",
-      "license_scope": "FRED flags NASDAQCOM and VIXCLS as copyrighted by their sources; this repository does not redistribute any FRED file. Each user downloads the date-bounded files from FRED and the hashes are checked locally.",
-      "acknowledgement": "Nasdaq, Inc., NASDAQ Composite Index [NASDAQCOM]; Chicago Board Options Exchange, CBOE Volatility Index: VIX [VIXCLS]; Federal Reserve Bank of St. Louis, NBER based Recession Indicators [USREC]; all retrieved from FRED, Federal Reserve Bank of St. Louis.",
+      "rights_status": "US_GOVERNMENT_WORK_AND_ATTRIBUTED_COPY",
+      "license_candidate": "Treasury par yields: work of the US federal government (17 U.S.C. 105). NBER business cycle dates: NBER grants permission to copy with attribution.",
+      "license_evidence_url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions",
+      "license_scope": "Treasury CSVs are downloaded by each user from home.treasury.gov and not redistributed. The six NBER peak/trough pairs are committed with attribution.",
+      "acknowledgement": "U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates; National Bureau of Economic Research, US Business Cycle Expansions and Contractions.",
       "file_inventory_status": "SNAPSHOT_PINNED_BY_SHA256",
-      "files": [
-        {
-          "name": "NASDAQCOM.csv",
-          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM&cosd=1971-02-05&coed=2026-12-11",
-          "description": "NASDAQ Composite Index, daily close (1971-02-05 onward)",
-          "actual_size_bytes": 281984,
-          "sha256": "659dd1518290a0a4b2ead67ee7b806dec00b196cb9f6d8ff815aa8711262dca4",
-          "retrieved_at": "2026-12-13"
-        },
-        {
-          "name": "VIXCLS.csv",
-          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS&cosd=1990-01-02&coed=2026-12-10",
-          "description": "CBOE Volatility Index, daily close (1990-01-02 onward)",
-          "actual_size_bytes": 162292,
-          "sha256": "5410fe41200f1e95dbdf871ac74ea311220a30fa78821837257399fca19aa55a",
-          "retrieved_at": "2026-12-13"
-        },
-        {
-          "name": "USREC.csv",
-          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USREC&cosd=1854-12-01&coed=2026-11-01",
-          "description": "NBER-based recession indicator, monthly (FRED series USREC)",
-          "actual_size_bytes": 26855,
-          "sha256": "30b9e2eab8edc85be57f44080107f65f21b48efc05cb74a81066f4efa8bf0b2c",
-          "retrieved_at": "2026-12-13"
-        }
-      ],
-      "published_total_size_bytes": 471131,
-      "name": "Federal Reserve Economic Data: Market Series",
-      "domain": "macroeconomic-indicators",
+      "published_total_size_bytes": 588390,
+      "name": "US Treasury par yields with NBER recession labels",
+      "domain": "financial-markets",
       "sector": "financial",
       "series_manifest": [
-        "NASDAQCOM",
-        "VIXCLS",
-        "USREC"
+        "10 Yr par yield (daily)",
+        "NBER peak and trough months"
       ],
-      "temporal_coverage": "1990-01-02/2026-12-10 (common window of NASDAQCOM and VIXCLS)",
-      "regime_labels": "NBER recession months from FRED series USREC; never derived from model inputs",
-      "revision_note": "FRED SP500 only covers the most recent ten years; NASDAQCOM replaces SP500 so that the sample spans the 1990-91, 2001, 2007-09 and 2020 NBER recessions. The source URLs are bounded by observation start and end dates (cosd, coed), so a later download returns the same file unless FRED revises past observations; on 2026-12-14 a fresh download of all three bounded URLs matched the pinned sha256. A revision makes the hash check fail by design."
+      "temporal_coverage": "1990-01-02/2025-12-31",
+      "regime_labels": "NBER recession months (month after each peak through the trough month); never derived from model inputs",
+      "revision_note": "Replaces FRED-MARKET-v1 (NASDAQCOM, VIXCLS, USREC), withdrawn on 14 December 2026 because FRED's terms prohibit using FRED content to develop software or machine learning systems and NASDAQCOM requires the holder's pre-approval. Only complete calendar years are used, so the annual files do not change; on 2026-12-14 a second download of the 2001 file matched its pinned sha256. A revision by Treasury makes the hash check fail by design.",
+      "files": [
+        {
+          "name": "daily_treasury_par_yield_curve_1990.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1990/all?type=daily_treasury_yield_curve&field_tdr_date_value=1990&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1990",
+          "actual_size_bytes": 14069,
+          "sha256": "d8d5e4bb7ae2f13ccf03a7f50537723a4a5a37e2ebe85da3e32f53328c411d18",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1991.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1991/all?type=daily_treasury_yield_curve&field_tdr_date_value=1991&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1991",
+          "actual_size_bytes": 14069,
+          "sha256": "d52d81bd96f5e02d8b7a74384d568eaafe36c2a067272e0840c5ea4022c1d4d4",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1992.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1992/all?type=daily_treasury_yield_curve&field_tdr_date_value=1992&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1992",
+          "actual_size_bytes": 14125,
+          "sha256": "13fb485ff7085d1c8afb70b3bb6fd7fe7c728f7b672a9c1844d7e9e6d26827f9",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1993.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1993/all?type=daily_treasury_yield_curve&field_tdr_date_value=1993&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1993",
+          "actual_size_bytes": 14575,
+          "sha256": "c5482e2e88fa8256eb513600c44fbcb8bd317e061a840a429676f4d1330cea3d",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1994.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1994/all?type=daily_treasury_yield_curve&field_tdr_date_value=1994&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1994",
+          "actual_size_bytes": 15266,
+          "sha256": "cea2fce245f7a1be83395a82c4f56e146d2074909255930226551170bf25de18",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1995.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1995/all?type=daily_treasury_yield_curve&field_tdr_date_value=1995&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1995",
+          "actual_size_bytes": 15327,
+          "sha256": "5815b05e0575a6220d84666346c56bc1fa39d0a4212b89bf0f50a3c09579de15",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1996.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1996/all?type=daily_treasury_yield_curve&field_tdr_date_value=1996&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1996",
+          "actual_size_bytes": 15449,
+          "sha256": "656992cb54c922745bb7ccf11a57a3dd5fe2f1653f7d8127d04d25f3e3aaa674",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1997.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1997/all?type=daily_treasury_yield_curve&field_tdr_date_value=1997&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1997",
+          "actual_size_bytes": 15327,
+          "sha256": "3653e22f12846593dc6e0d95a7518acfc2d2f6dd89ec83cc82e2ebeb4586b833",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1998.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1998/all?type=daily_treasury_yield_curve&field_tdr_date_value=1998&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1998",
+          "actual_size_bytes": 15327,
+          "sha256": "3861b3be824744c1c6c616224fd1b87054dfcf2e8106c7551a589b5fedeb7f4a",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_1999.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1999/all?type=daily_treasury_yield_curve&field_tdr_date_value=1999&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 1999",
+          "actual_size_bytes": 15388,
+          "sha256": "36bff57ac81eb582c68e57479c0ad4fbc4ee090e9028886d49b7f1ce434a5aea",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2000.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2000/all?type=daily_treasury_yield_curve&field_tdr_date_value=2000&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2000",
+          "actual_size_bytes": 15388,
+          "sha256": "a8cde4c7a757ac74f7b6257d3778db73a215483002317e19ee9e3f3c524a8a24",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2001.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2001/all?type=daily_treasury_yield_curve&field_tdr_date_value=2001&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2001",
+          "actual_size_bytes": 15872,
+          "sha256": "bc48181de2b452d19b159bc12354653f64ce3b119d7072dbf4aa92fa6998799c",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2002.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2002/all?type=daily_treasury_yield_curve&field_tdr_date_value=2002&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2002",
+          "actual_size_bytes": 15712,
+          "sha256": "33f84b7c6f50bf3ea0ca4703cb51c8d469bbb93dad92f181d42132b7e2359bf7",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2003.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2003/all?type=daily_treasury_yield_curve&field_tdr_date_value=2003&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2003",
+          "actual_size_bytes": 15326,
+          "sha256": "0c255188cf596e5bc42a4e00b9a60649df01fb95a58a3382d7586da83e5cc0e0",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2004.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2004/all?type=daily_treasury_yield_curve&field_tdr_date_value=2004&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2004",
+          "actual_size_bytes": 15326,
+          "sha256": "0f0561773c7a3220fe1eded9a7ba0645790e9239fd3cf569158171fedf2dc969",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2005.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2005/all?type=daily_treasury_yield_curve&field_tdr_date_value=2005&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2005",
+          "actual_size_bytes": 15326,
+          "sha256": "ecf2ab3d1ca1b6ee8e916fee90474028c2d1221b8d236131621ad58020db0552",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2006.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2006/all?type=daily_treasury_yield_curve&field_tdr_date_value=2006&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2006",
+          "actual_size_bytes": 16480,
+          "sha256": "cdbdcd8b32735caa453e00280232ff70c7012c055b7daf7b8cf1d9aaa8c66bfe",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2007.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2007/all?type=daily_treasury_yield_curve&field_tdr_date_value=2007&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2007",
+          "actual_size_bytes": 16650,
+          "sha256": "297f6be4059a605b1ec0f266eb7b8467c3d40504a0dd53341746223276e6e6d8",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2008.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2008/all?type=daily_treasury_yield_curve&field_tdr_date_value=2008&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2008",
+          "actual_size_bytes": 16638,
+          "sha256": "686db01584dd45f67addc243ee0c42339d491171a0e947c8f88ecac78ee0e9ea",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2009.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2009/all?type=daily_treasury_yield_curve&field_tdr_date_value=2009&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2009",
+          "actual_size_bytes": 16584,
+          "sha256": "3c9294cfa71136e1d5330b09a00bf996ecf86c865d593d7ee954d11984a5bdb1",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2010.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2010/all?type=daily_treasury_yield_curve&field_tdr_date_value=2010&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2010",
+          "actual_size_bytes": 16672,
+          "sha256": "f973bd3988989d3e408655cbc7fed89faefbaa8a1c111ec313241fb47fc75e2d",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2011.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2011/all?type=daily_treasury_yield_curve&field_tdr_date_value=2011&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2011",
+          "actual_size_bytes": 16584,
+          "sha256": "224eaf29d6fe7cbccc746c7a8c845f189cf91424bab43f46ca386a74e98d81f7",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2012.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2012/all?type=daily_treasury_yield_curve&field_tdr_date_value=2012&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2012",
+          "actual_size_bytes": 16584,
+          "sha256": "9c889b6e3cb87f40f3760bddb69f05f7525800ac480ef5712b2cf318765fa184",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2013.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2013/all?type=daily_treasury_yield_curve&field_tdr_date_value=2013&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2013",
+          "actual_size_bytes": 16584,
+          "sha256": "1e1a98426d9274afcc68467962f9238104db775b8765e48f45ac7488b33ff338",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2014.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2014/all?type=daily_treasury_yield_curve&field_tdr_date_value=2014&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2014",
+          "actual_size_bytes": 16584,
+          "sha256": "8d560698e03e4c0d8d22ff8be7f5f7c5c0d472b1e33a22b6a75373a57e84aa0f",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2015.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2015/all?type=daily_treasury_yield_curve&field_tdr_date_value=2015&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2015",
+          "actual_size_bytes": 16650,
+          "sha256": "b7665d1ce46d6ed6d08fbda34aae1831de38e274e3c7caed81904042aac9b5bc",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2016.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2016/all?type=daily_treasury_yield_curve&field_tdr_date_value=2016&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2016",
+          "actual_size_bytes": 16584,
+          "sha256": "b4d0a8d86e2734bc64d84d9a9824434d841737621582daeac58f13c7129f325c",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2017.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2017/all?type=daily_treasury_yield_curve&field_tdr_date_value=2017&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2017",
+          "actual_size_bytes": 16584,
+          "sha256": "56074da7c32103a28cf4ba2bdf5eaa12f98fd49852047aef1a6eb16e64bd6e83",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2018.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2018/all?type=daily_treasury_yield_curve&field_tdr_date_value=2018&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2018",
+          "actual_size_bytes": 16978,
+          "sha256": "e8375524a7a8d3e8091bbe7690d0378b9365be09efff5b18b8eefddc25f718d3",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2019.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2019/all?type=daily_treasury_yield_curve&field_tdr_date_value=2019&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2019",
+          "actual_size_bytes": 17841,
+          "sha256": "83fc47c17325e222c45fd3a1eb26c69ae01f62d33b793030b4b8b350ca0a290b",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2020.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2020/all?type=daily_treasury_yield_curve&field_tdr_date_value=2020&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2020",
+          "actual_size_bytes": 17912,
+          "sha256": "edcf1c8be9622f3cd92eb7de1847aefc3977e2118e2ff9af67f46614a5c306a7",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2021.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2021/all?type=daily_treasury_yield_curve&field_tdr_date_value=2021&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2021",
+          "actual_size_bytes": 17912,
+          "sha256": "1be57e49c63a99f6002431a1030c8fbe539b71066c3eaf14f9f58ddc34492cea",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2022.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2022/all?type=daily_treasury_yield_curve&field_tdr_date_value=2022&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2022",
+          "actual_size_bytes": 18226,
+          "sha256": "c33cb2758e5e34c2c23b7ab759d18681091860f3f9e5960112859f64f31cd814",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2023.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2023/all?type=daily_treasury_yield_curve&field_tdr_date_value=2023&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2023",
+          "actual_size_bytes": 19098,
+          "sha256": "edb7f3904e11dcaa502cdcc03ad9b1b16c893802d166ce9bc5fa1118251249d4",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2024.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&field_tdr_date_value=2024&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2024",
+          "actual_size_bytes": 19098,
+          "sha256": "6775840b76cd7fd41121f61d6f6c60184eca6b2ba49954ec7372c463cbeef34d",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "daily_treasury_par_yield_curve_2025.csv",
+          "role": "treasury_yields",
+          "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv",
+          "description": "Daily Treasury Par Yield Curve Rates, calendar year 2025",
+          "actual_size_bytes": 20155,
+          "sha256": "cf2fa3da7f160384b63d2ead698532b1d76cd9f789ce4911e2304db85b14e6d5",
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "name": "nber_business_cycle_dates.csv",
+          "role": "labels",
+          "repository_path": "reference/nber_business_cycle_dates.csv",
+          "source_url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions",
+          "description": "NBER US business cycle peak and trough months from 1980 onward, transcribed from the NBER chronology",
+          "actual_size_bytes": 120,
+          "sha256": "4864b99e1d9e7538f8cf5b90edfbe68b0de19194ccb820261371f51a154d0a66",
+          "retrieved_at": "2026-12-14"
+        }
+      ]
     }
   ]
 }

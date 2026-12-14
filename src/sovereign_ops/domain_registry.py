@@ -9,8 +9,8 @@ Sectors
 -------
 - **Aerospace** (ESA-AD-v2): Spacecraft housekeeping telemetry.
 - **Energy** (EDP-SCADA-v2): Wind turbine SCADA signals.
-- **Financial** (FRED-MARKET-v1): Market regime detection from
-  macroeconomic time series.
+- **Financial** (UST-NBER-v1): US Treasury 10-year par yield with NBER
+  recession months as labels.
 
 Each ``DomainConfig`` is a frozen Pydantic contract, ensuring that
 pipeline configurations are immutable and hashable once constructed.
@@ -190,20 +190,20 @@ _ENERGY_CONFIG = DomainConfig(
 
 
 _FINANCIAL_CONFIG = DomainConfig(
-    dataset_id="FRED-MARKET-v1",
+    dataset_id="UST-NBER-v1",
     sector="financial",
-    display_name="FRED Market Regime Data",
+    display_name="US Treasury yields with NBER recession labels",
     description=(
-        "Daily market series from the Federal Reserve Economic Data (FRED) "
-        "system: NASDAQ Composite (NASDAQCOM) and CBOE Volatility Index "
-        "(VIXCLS), with NBER recession months (USREC) as labels."
+        "Daily Treasury Par Yield Curve Rates (10-year) from the US Department "
+        "of the Treasury, with recession months from the NBER business cycle "
+        "chronology as labels."
     ),
-    doi="fred.stlouisfed.org/series",
-    license_id="mixed: USREC public domain; NASDAQCOM, VIXCLS copyrighted by source",
+    doi="home.treasury.gov/daily-treasury-rates",
+    license_id="Treasury: US government work; NBER dates: copy with attribution",
     version="1",
-    source_url="https://fred.stlouisfed.org/",
+    source_url="https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
     file_format="csv",
-    expected_size_mb=5.0,
+    expected_size_mb=0.6,
     spectral=SpectralConfig(
         n_scales=32,
         jsd_reference_window=252,  # ~1 trading year
@@ -218,8 +218,8 @@ _FINANCIAL_CONFIG = DomainConfig(
         abstention_rate_ceiling=0.50,  # financial data is noisier
         conformal_significance=0.05,
     ),
-    primary_signals=("close", "vix"),
-    derived_signals=("log_return", "realized_volatility"),
+    primary_signals=("yield_10y",),
+    derived_signals=("yield_change", "realized_volatility"),
     cusum_drift=0.8,
     cusum_threshold=3.5,
     regime_min_cluster_size=10,
@@ -229,7 +229,7 @@ _FINANCIAL_CONFIG = DomainConfig(
 DOMAIN_REGISTRY: dict[str, DomainConfig] = {
     "ESA-AD-v2": _AEROSPACE_CONFIG,
     "EDP-SCADA-v2": _ENERGY_CONFIG,
-    "FRED-MARKET-v1": _FINANCIAL_CONFIG,
+    "UST-NBER-v1": _FINANCIAL_CONFIG,
 }
 """Maps each registered ``DatasetId`` to its frozen ``DomainConfig``."""
 

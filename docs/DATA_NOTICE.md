@@ -23,7 +23,7 @@ pinned in `DATASET_REGISTRY.json`.
 |---------|--------|------|---------|-------------|
 | ESA-AD v2, Mission 1 | Aerospace | 3.8 GB archive (11.6 GB for all 3 missions) | CC BY 3.0 IGO | `10.5281/zenodo.15237121` |
 | EDP SCADA v2 | Energy | 188.8 MB | CC BY 4.0 | `10.17632/zjxjnjp3xs.2` |
-| FRED NASDAQCOM, VIXCLS, USREC | Financial | 0.47 MB | USREC public domain; NASDAQCOM and VIXCLS copyrighted by their sources | `fred.stlouisfed.org` (date-bounded URLs) |
+| US Treasury par yields 1990-2025 + NBER dates | Financial | 0.59 MB | Treasury: US government work; NBER dates: copy with attribution | `home.treasury.gov`; NBER chronology |
 
 **How to obtain:** See `DATASET_REGISTRY.json` for exact URLs and
 checksums, and [REPRODUCING.md](../REPRODUCING.md) (Step 5) for the
@@ -36,8 +36,9 @@ download commands used by the real-data validation.
 - **EDP SCADA v2:** 10-minute SCADA data from 4 wind turbines in
   Portugal (power, wind speed, rotor speed, 50+ parameters) with
   fault logs.
-- **FRED:** NASDAQ Composite (NASDAQCOM) and VIX (VIXCLS) daily
-  closes, with NBER recession months (USREC) as labels.
+- **US Treasury:** Daily Treasury Par Yield Curve Rates (the 10-year
+  tenor is used), with recession months from the NBER business cycle
+  chronology (`reference/nber_business_cycle_dates.csv`) as labels.
 
 ### 2. Synthetic Test Fixtures (Generated, In-Repository)
 
@@ -82,8 +83,8 @@ every input against its pinned SHA-256), then
   trading systems, or network infrastructure.
 - **Proprietary data.** No data from any private company or
   organisation is included. All three datasets are publicly available
-  from their publishers (ESA and EDP under open licenses; FRED under the
-  terms of each series' source).
+  from their publishers (ESA and EDP under open licenses; Treasury data as
+  US government works; NBER dates copied with attribution).
 
 ---
 
@@ -102,8 +103,9 @@ The package's frozen Pydantic contracts (107 frozen models) implement
 identification, but the real-data validation script does not chain a digest
 through every intermediate result or decision.
 
-ESA and EDP are pinned by DOI and version. FRED has no DOI; its files are
-pinned by date-bounded download URLs and SHA-256.
+ESA and EDP are pinned by DOI and version. The Treasury files have no DOI;
+each annual CSV is pinned by its download URL and SHA-256, and the committed
+NBER table is pinned by SHA-256.
 
 ---
 
@@ -122,7 +124,7 @@ git ls-files | grep -E '\.(csv|xlsx|parquet|h5|zip)$'
 # 3. Real-data validation (download the pinned files first)
 uv run --locked --group research python scripts/research/prepare_real_data.py \
     --esa-zip data/raw/esa/ESA-Mission1.zip --edp-dir data/raw/edp-v2 \
-    --fred-dir data/raw/fred --out data/derived
+    --treasury-dir data/raw/treasury --out data/derived
 uv run --locked python scripts/research/run_darp_real_validation.py --derived data/derived
 ```
 
@@ -134,9 +136,12 @@ uv run --locked python scripts/research/run_darp_real_validation.py --derived da
 |---------|---------|---------------|-------------|
 | ESA-AD v2 | CC BY 3.0 IGO | Allowed with attribution | Allowed with notice |
 | EDP SCADA v2 | CC BY 4.0 | Allowed with attribution | Allowed with notice |
-| FRED USREC | Public domain | Unrestricted | Unrestricted |
-| FRED NASDAQCOM, VIXCLS | Copyright Nasdaq, Inc. and Cboe (reprinted in FRED with permission) | Not redistributed here | Not redistributed here |
+| US Treasury par yields | US government work (17 U.S.C. 105) | Unrestricted (credit requested) | Unrestricted |
+| NBER business cycle dates | Copy permitted with attribution | Allowed with attribution | Not modified |
 
-This project **does not redistribute** any dataset. It documents how
+This project **does not redistribute** any dataset, apart from the six
+NBER peak/trough pairs, which are copied with attribution. It documents how
 to download each file from its original source and checks every file
-against a pinned SHA-256.
+against a pinned SHA-256. FRED data are no longer used: FRED's terms of use
+prohibit using FRED content to develop or train software or machine-learning
+systems.

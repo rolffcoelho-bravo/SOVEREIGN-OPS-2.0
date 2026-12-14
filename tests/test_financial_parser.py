@@ -1,12 +1,15 @@
-"""Tests for the FRED Market Data v1 parser (financial domain)."""
+"""Tests for the OHLC market parser (financial domain; seeded fixtures)."""
 
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
 
 from sovereign_ops.contracts import AcquiredFile, AcquisitionManifest
 from sovereign_ops.financial_parser import FinancialMarketParser
-from sovereign_ops.schemas import FRED_MARKET_SCHEMA, ViolationSeverity
+from sovereign_ops.schemas import MARKET_OHLC_SCHEMA, ViolationSeverity
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -26,7 +29,7 @@ def _make_csv(
 
 
 def _sample_csv() -> str:
-    """Return a small valid FRED market CSV."""
+    """Return a small valid OHLC market CSV."""
 
     def _row(
         d: str,
@@ -67,7 +70,7 @@ class TestProtocol:
 
     def test_dataset_id(self) -> None:
         parser = FinancialMarketParser()
-        assert parser.dataset_id == "FRED-MARKET-v1"
+        assert parser.dataset_id == "UST-NBER-v1"
 
 
 # ---------------------------------------------------------------------------
@@ -82,7 +85,7 @@ class TestValidateCsv:
         parser = FinancialMarketParser()
         report = parser.validate_csv(_sample_csv(), "nasdaqcom.csv")
         assert report.conforms is True
-        assert report.dataset_id == "FRED-MARKET-v1"
+        assert report.dataset_id == "UST-NBER-v1"
         assert report.total_rows == 5
 
     def test_missing_date_column(self) -> None:
@@ -103,8 +106,8 @@ class TestValidateCsv:
         dtype_violations = [v for v in report.violations if v.violation_type == "DTYPE_MISMATCH"]
         assert len(dtype_violations) > 0
 
-    def test_fred_dot_sentinel(self) -> None:
-        """FRED uses '.' for missing values: Volume is nullable."""
+    def test_dot_sentinel(self) -> None:
+        """'.' marks missing values: Volume is nullable."""
         csv_data = "Date,Open,High,Low,Close,Volume,AdjClose\n2024-01-02,99,101,98,100.0,.,100.0\n"
         parser = FinancialMarketParser()
         report = parser.validate_csv(csv_data, "dot_missing.csv")
@@ -123,8 +126,8 @@ class TestValidateCsv:
 
     def test_schema_sha256_deterministic(self) -> None:
         """Schema digest must be repeatable."""
-        digest_a = FRED_MARKET_SCHEMA.sha256_digest()
-        digest_b = FRED_MARKET_SCHEMA.sha256_digest()
+        digest_a = MARKET_OHLC_SCHEMA.sha256_digest()
+        digest_b = MARKET_OHLC_SCHEMA.sha256_digest()
         assert digest_a == digest_b
         assert len(digest_a) == 64
 
@@ -152,9 +155,9 @@ class TestDerivedFeatures:
 
         now = datetime.now(tz=UTC)
         manifest = AcquisitionManifest(
-            dataset_id="FRED-MARKET-v1",
+            dataset_id="UST-NBER-v1",
             version="1",
-            doi="fred.stlouisfed.org/series",
+            doi="home.treasury.gov/daily-treasury-rates",
             license_id="public-domain",
             rights_review_reference="docs/RIGHTS_REVIEW.md",
             files=(
@@ -162,7 +165,7 @@ class TestDerivedFeatures:
                     relative_path="NASDAQCOM.csv",
                     size_bytes=len(csv_bytes),
                     sha256=sha,
-                    source_url="https://fred.stlouisfed.org/series/NASDAQCOM",  # type: ignore[arg-type]
+                    source_url="https://example.org/market/NASDAQCOM",  # type: ignore[arg-type]
                     downloaded_at=now,
                 ),
             ),
@@ -202,9 +205,9 @@ class TestDerivedFeatures:
 
         now = datetime.now(tz=UTC)
         manifest = AcquisitionManifest(
-            dataset_id="FRED-MARKET-v1",
+            dataset_id="UST-NBER-v1",
             version="1",
-            doi="fred.stlouisfed.org/series",
+            doi="home.treasury.gov/daily-treasury-rates",
             license_id="public-domain",
             rights_review_reference="docs/RIGHTS_REVIEW.md",
             files=(
@@ -212,7 +215,7 @@ class TestDerivedFeatures:
                     relative_path="TEST.csv",
                     size_bytes=len(csv_bytes),
                     sha256=sha,
-                    source_url="https://fred.stlouisfed.org/series/TEST",  # type: ignore[arg-type]
+                    source_url="https://example.org/market/TEST",  # type: ignore[arg-type]
                     downloaded_at=now,
                 ),
             ),
@@ -241,9 +244,9 @@ class TestDerivedFeatures:
 
         now = datetime.now(tz=UTC)
         manifest = AcquisitionManifest(
-            dataset_id="FRED-MARKET-v1",
+            dataset_id="UST-NBER-v1",
             version="1",
-            doi="fred.stlouisfed.org/series",
+            doi="home.treasury.gov/daily-treasury-rates",
             license_id="public-domain",
             rights_review_reference="docs/RIGHTS_REVIEW.md",
             files=(
@@ -251,7 +254,7 @@ class TestDerivedFeatures:
                     relative_path="NASDAQCOM.csv",
                     size_bytes=len(csv_bytes),
                     sha256=sha,
-                    source_url="https://fred.stlouisfed.org/series/NASDAQCOM",  # type: ignore[arg-type]
+                    source_url="https://example.org/market/NASDAQCOM",  # type: ignore[arg-type]
                     downloaded_at=now,
                 ),
             ),
@@ -260,4 +263,47 @@ class TestDerivedFeatures:
         parser = FinancialMarketParser()
         for point in parser.iter_points(root, manifest):
             assert len(point.source_sha256) == 64
-            assert point.dataset_id == "FRED-MARKET-v1"
+            assert point.dataset_id == "UST-NBER-v1"
+
+
+class TestTreasuryAcquisitionVerification:
+    """acquire_treasury_yields rejects files that differ from the registry."""
+
+    def test_verify_only_rejects_tampered_file(self, tmp_path: Path) -> None:
+        import hashlib
+        import json
+
+        from sovereign_ops.financial_acquisition import acquire_treasury_yields
+
+        good = b"Date,10 Yr\n01/02/1990,7.94\n"
+        registry = {
+            "datasets": [
+                {
+                    "id": "UST-NBER-v1",
+                    "files": [
+                        {
+                            "name": "y.csv",
+                            "role": "treasury_yields",
+                            "source_url": "https://home.treasury.gov/x.csv",
+                            "sha256": hashlib.sha256(good).hexdigest(),
+                        }
+                    ],
+                }
+            ]
+        }
+        reg = tmp_path / "registry.json"
+        reg.write_text(json.dumps(registry))
+        data = tmp_path / "data"
+        data.mkdir()
+        (data / "y.csv").write_bytes(good)
+        receipt = acquire_treasury_yields(data, verify_only=True, registry_path=reg)
+        assert receipt["files"][0]["sha256"] == hashlib.sha256(good).hexdigest()
+        (data / "y.csv").write_bytes(good + b"01/03/1990,9.99\n")
+        with pytest.raises(RuntimeError, match="mismatch"):
+            acquire_treasury_yields(data, verify_only=True, registry_path=reg)
+
+    def test_rejects_hosts_outside_allowlist(self) -> None:
+        from sovereign_ops.financial_acquisition import _validate_url
+
+        with pytest.raises(ValueError):
+            _validate_url("https://fred.stlouisfed.org/graph/fredgraph.csv?id=X")

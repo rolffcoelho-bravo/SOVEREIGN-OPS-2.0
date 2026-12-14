@@ -17,15 +17,17 @@ Datasets
   timestamps carry a UTC offset; the failure log has none and is read as
   UTC (the publisher states no time zone).  Duplicate SCADA timestamps with
   conflicting values are set to missing.
-* FRED-MARKET-v1: NASDAQCOM and VIXCLS daily closes, NBER recession months
-  from USREC.  Labels never come from model inputs.  The date-bounded
-  download URLs are in DATASET_REGISTRY.json and REPRODUCING.md.
+* UST-NBER-v1: US Treasury Daily Par Yield Curve Rates, 10-year tenor,
+  calendar years 1990 to 2025 (one CSV per year from home.treasury.gov), with
+  recession months from the NBER business cycle chronology
+  (reference/nber_business_cycle_dates.csv).  Labels never come from model
+  inputs.  Download URLs and SHA-256 values are in DATASET_REGISTRY.json.
 
 Usage
 -----
 uv run --locked --group research python scripts/research/prepare_real_data.py \\
     --esa-zip data/raw/esa/ESA-Mission1.zip \\
-    --edp-dir data/raw/edp-v2 --fred-dir data/raw/fred --out data/derived
+    --edp-dir data/raw/edp-v2 --treasury-dir data/raw/treasury --out data/derived
 """
 
 from __future__ import annotations
@@ -166,31 +168,52 @@ def prepare_edp(edp_dir: Path, out: Path, manifest: dict[str, str]) -> None:
         print(f"EDP {t}: {int(signal.notna().sum())} of {len(signal)} 10-minute bins observed")
 
 
-def prepare_fred(fred_dir: Path, out: Path, manifest: dict[str, str]) -> None:
-    pins = pinned("FRED-MARKET-v1")
-    frames = {}
-    for s in ("NASDAQCOM", "VIXCLS", "USREC"):
-        path = fred_dir / f"{s}.csv"
-        verify(path, pins[path.name])
-        f = pd.read_csv(path)
-        f.columns = ["date", s]
-        f["date"] = pd.to_datetime(f["date"])
-        f[s] = pd.to_numeric(f[s], errors="coerce")
-        frames[s] = f
-    daily = frames["NASDAQCOM"].merge(frames["VIXCLS"], on="date", how="inner").dropna()
-    rec = frames["USREC"].copy()
-    rec["month"] = rec["date"].dt.to_period("M")
-    daily["month"] = daily["date"].dt.to_period("M")
-    daily = daily.merge(rec[["month", "USREC"]], on="month", how="left")
-    daily = daily[daily["USREC"].notna()]
+def recession_months(nber_csv: Path) -> set[pd.Period]:
+    """NBER convention: from the month after each peak through the trough month."""
+    months: set[pd.Period] = set()
+    for row in csv.DictReader(nber_csv.open(encoding="utf-8")):
+        peak = pd.Period(row["peak_month"], freq="M")
+        trough = pd.Period(row["trough_month"], freq="M")
+        m = peak + 1
+        while m <= trough:
+            months.add(m)
+            m += 1
+    return months
+
+
+def prepare_treasury(treasury_dir: Path, out: Path, manifest: dict[str, str]) -> None:
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    entry = next(d for d in reg["datasets"] if d["id"] == "UST-NBER-v1")
+    frames = []
+    nber_path: Path | None = None
+    for f in entry["files"]:
+        if f["role"] == "labels":
+            nber_path = ROOT / f["repository_path"]
+            verify(nber_path, f["sha256"])
+            continue
+        path = treasury_dir / f["name"]
+        verify(path, f["sha256"])
+        frame = pd.read_csv(path)
+        frame = frame[["Date", "10 Yr"]].rename(columns={"Date": "date", "10 Yr": "yield_10y"})
+        frame["date"] = pd.to_datetime(frame["date"], format="%m/%d/%Y")
+        frame["yield_10y"] = pd.to_numeric(frame["yield_10y"], errors="coerce")
+        frames.append(frame)
+    if nber_path is None:
+        raise SystemExit("NBER label file missing from the registry")
+    daily = pd.concat(frames).dropna().sort_values("date").drop_duplicates("date")
+    rec = recession_months(nber_path)
+    daily["nber_recession"] = [int(pd.Period(d, freq="M") in rec) for d in daily["date"]]
     rows = [
-        [r.date.strftime("%Y-%m-%d"), f"{r.NASDAQCOM:.10g}", f"{r.VIXCLS:.10g}", int(r.USREC)]
+        [r.date.strftime("%Y-%m-%d"), f"{r.yield_10y:.10g}", int(r.nber_recession)]
         for r in daily.itertuples()
     ]
-    manifest["fred/daily.csv"] = write_csv(
-        out / "fred" / "daily.csv", ["date", "nasdaqcom", "vixcls", "nber_recession"], rows
+    manifest["treasury/daily.csv"] = write_csv(
+        out / "treasury" / "daily.csv", ["date", "yield_10y", "nber_recession"], rows
     )
-    print(f"FRED: {len(rows)} aligned trading days, {daily['USREC'].sum():.0f} in NBER recessions")
+    print(
+        f"Treasury: {len(rows)} trading days with a 10-year par yield, "
+        f"{int(daily['nber_recession'].sum())} in NBER recessions"
+    )
 
 
 def main() -> None:
@@ -199,11 +222,11 @@ def main() -> None:
     )
     ap.add_argument("--esa-zip", type=Path, required=True)
     ap.add_argument("--edp-dir", type=Path, required=True)
-    ap.add_argument("--fred-dir", type=Path, required=True)
+    ap.add_argument("--treasury-dir", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "derived")
     args = ap.parse_args()
     manifest: dict[str, str] = {}
-    prepare_fred(args.fred_dir, args.out, manifest)
+    prepare_treasury(args.treasury_dir, args.out, manifest)
     prepare_edp(args.edp_dir, args.out, manifest)
     prepare_esa(args.esa_zip, args.out, manifest)
     (args.out / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")

@@ -11,9 +11,9 @@ and inspection scope.
 | EDP Mendeley version 2 | CC BY 4.0 displayed on version-specific page | Metadata licence confirmed; individual file coverage and notices must be checked at G1 |
 | ESA-ADB top-level code | MIT at reviewed commit | Not vendored or executed; individual algorithms have separate licences |
 | ShockBridge original code | Apache-2.0 | See [LICENSE](LICENSE) for the released software |
-| FRED USREC (NBER-based recession indicator) | Public domain (FRED terms) | Used as labels; not redistributed |
-| FRED NASDAQCOM | Copyright Nasdaq, Inc.; reprinted in FRED with permission | Downloaded by each user; not redistributed in this repository |
-| FRED VIXCLS | Copyright Chicago Board Options Exchange; reprinted in FRED with permission | Downloaded by each user; not redistributed in this repository |
+| US Treasury Daily Par Yield Curve Rates (home.treasury.gov) | Work of the US federal government; not subject to US copyright (17 U.S.C. 105) | Downloaded by each user and hash-checked; not redistributed. Credit: U.S. Department of the Treasury |
+| NBER US business cycle peak and trough dates | NBER: "Permission to copy is granted, provided attribution of source is given." | Six peak/trough pairs committed in `reference/` with attribution |
+| FRED (NASDAQCOM, VIXCLS, USREC) | FRED terms of use prohibit using FRED content to develop or train software or machine-learning systems and commercial use without consent; NASDAQCOM is "Copyrighted: Pre-approval required" | Not used from 14 December 2026; removed from the registry (see CORRECTIONS.md) |
 
 ## Attribution and separation
 
