@@ -1,13 +1,13 @@
-"""G2 Financial (FRED Market) adapter: structural audit and market data parsing.
+"""G2 Financial market adapter: structural audit of vendor-style OHLC CSVs.
 
 Reads CSV files containing Federal Reserve Economic Data market series,
-validates them against the declared FRED schema, and emits ``TelemetryPoint``
+validates them against the declared OHLC market schema, and emits ``TelemetryPoint``
 contracts with derived features (log returns, realized volatility).
 
 It expects vendor-style CSVs with ``date`` and ``close`` (optionally open,
-high, low, volume) columns.  FRED's own graph CSV (``observation_date,<ID>``)
-is read by ``scripts/research/prepare_real_data.py``, which produces the
-published real-data results; this engineering adapter is not used for them.
+high, low, volume) columns.  The Treasury par-yield CSVs used for the
+published financial results are read by ``scripts/research/prepare_real_data.py``;
+this engineering adapter is not used for them.
 
 The parser never downloads data: it operates on files already acquired and
 verified by the G1 acquisition pipeline.  Source integrity is enforced by
@@ -33,7 +33,7 @@ from sovereign_ops.contracts import (
     TimeWindow,
 )
 from sovereign_ops.schemas import (
-    FRED_MARKET_SCHEMA,
+    MARKET_OHLC_SCHEMA,
     ColumnDtype,
     ColumnSpec,
     ColumnViolation,
@@ -43,7 +43,6 @@ from sovereign_ops.schemas import (
 )
 
 __all__ = [
-    "FRED_SERIES",
     "FinancialMarketParser",
 ]
 
@@ -51,8 +50,6 @@ __all__ = [
 # Domain constants
 # ---------------------------------------------------------------------------
 
-FRED_SERIES: tuple[str, ...] = ("NASDAQCOM", "VIXCLS", "USREC")
-"""FRED series registered in DATASET_REGISTRY.json (FRED-MARKET-v1)."""
 
 VOLATILITY_WINDOW = 20
 """Rolling window for realized volatility (trading days)."""
@@ -227,11 +224,11 @@ def _compute_realized_volatility(
 
 
 class FinancialMarketParser:
-    """Structural parser for FRED Market Data v1.
+    """Structural parser for vendor-style OHLC market CSVs (financial sector).
 
     Implements the ``FinancialAdapter`` protocol:
 
-    - ``dataset_id`` → ``"FRED-MARKET-v1"``
+    - ``dataset_id`` → ``"UST-NBER-v1"``
     - ``inspect(root, manifest)`` → ``DataQualityReport``
     - ``iter_points(root, manifest)`` → ``Iterator[TelemetryPoint]``
 
@@ -241,8 +238,8 @@ class FinancialMarketParser:
     """
 
     @property
-    def dataset_id(self) -> Literal["FRED-MARKET-v1"]:
-        return "FRED-MARKET-v1"
+    def dataset_id(self) -> Literal["UST-NBER-v1"]:
+        return "UST-NBER-v1"
 
     @staticmethod
     def _verify_file_hash(path: Path, expected_sha256: str) -> bool:
@@ -269,8 +266,8 @@ class FinancialMarketParser:
         file_id: str,
         schema: DatasetSchema | None = None,
     ) -> SchemaConformanceReport:
-        """Validate a CSV string against the FRED Market schema."""
-        schema = schema or FRED_MARKET_SCHEMA
+        """Validate a CSV string against the OHLC market schema."""
+        schema = schema or MARKET_OHLC_SCHEMA
         reader = csv.DictReader(io.StringIO(csv_content))
         fieldnames: list[str] = list(reader.fieldnames or [])
         rows = list(reader)
@@ -449,7 +446,7 @@ class FinancialMarketParser:
             rows = list(reader)
 
             # Derive series identifier from filename
-            series_id = csv_path.stem  # e.g. NASDAQCOM, VIXCLS
+            series_id = csv_path.stem  # file stem names the series
 
             # Collect close prices for derived features
             dates: list[datetime] = []

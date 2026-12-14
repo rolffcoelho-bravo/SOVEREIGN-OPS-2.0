@@ -65,7 +65,7 @@ Fraction = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 DatasetId = Literal[
     "ESA-AD-v2",
     "EDP-SCADA-v2",
-    "FRED-MARKET-v1",
+    "UST-NBER-v1",
 ]
 """Registered dataset identifiers.  Adding a new domain requires a new literal.
 
@@ -73,7 +73,7 @@ Domains
 -------
 - ``ESA-AD-v2``      : ESA Spacecraft Anomaly Dataset v2 (Aerospace)
 - ``EDP-SCADA-v2``   : EDP Wind Turbine SCADA v2 (Energy)
-- ``FRED-MARKET-v1`` : Federal Reserve Economic Data market series (Financial)
+- ``UST-NBER-v1`` : US Treasury par yields with NBER recession labels (Financial)
 """
 
 
@@ -168,7 +168,7 @@ class AcquisitionManifest(Contract):
         expected: dict[str, str] = {
             "ESA-AD-v2": "10.5281/zenodo.15237121",
             "EDP-SCADA-v2": "10.17632/zjxjnjp3xs.2",
-            "FRED-MARKET-v1": "fred.stlouisfed.org/series",
+            "UST-NBER-v1": "home.treasury.gov/daily-treasury-rates",
         }
         if self.doi != expected[self.dataset_id]:
             raise ValueError("DOI does not match the registered dataset version")

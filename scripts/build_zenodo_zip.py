@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
-"""Build the reproducible Zenodo archive for SOVEREIGN OPS 2.0 v1.0.0.
+"""Build the reproducible Zenodo archive for the current SOVEREIGN OPS version.
 
-Creates a self-contained ZIP archive containing everything a reviewer
-or replicator needs:
-  - Full source code (src/, tests/, scripts/)
-  - Configuration (pyproject.toml, uv.lock, configs/)
-  - Documentation (README.md, LICENSE, CITATION.cff, docs/)
-  - Dataset registry with DOI-pinned provenance
-  - Pre-built Python wheel
-  - Docker deployment stack
-  - R package wrapper
+The archive contains every file tracked by Git (source, tests, scripts,
+configuration, documentation, reference tables, results, figures, examples,
+notebooks, R package), so that every link in README.md resolves inside the
+archive.  Raw datasets are not tracked and are never included; the archive's
+REPRODUCE.md explains how to download and verify them.
 
 Usage:
-    python scripts/build_zenodo_zip.py
+    uv run --locked python scripts/build_zenodo_zip.py
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import subprocess
 import tomllib
 import zipfile
 from datetime import UTC, datetime
@@ -26,98 +24,28 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSION = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())["project"]["version"]
-ARCHIVE_PREFIX = f"sovereign-ops-2.0-v{VERSION}/"
+ARCHIVE_DIR = f"sovereign-ops-2.0-v{VERSION}"
+ARCHIVE_PREFIX = f"{ARCHIVE_DIR}/"
 
-# Directories to include recursively
-INCLUDE_DIRS = [
-    "src",
-    "tests",
-    "scripts",
-    "docs",
-    "configs",
-    "results",
-    "paper",
-    "r_package",
-    "dist",
-    "docker",
-]
-
-# Top-level files to include
-INCLUDE_FILES = [
-    "pyproject.toml",
-    "uv.lock",
-    "README.md",
-    "CORRECTIONS.md",
-    "LICENSE",
-    "CITATION.cff",
-    "DATASET_REGISTRY.json",
-    "Dockerfile",
-    "docker-compose.yml",
-    ".dockerignore",
-    ".env.example",
-    "Makefile",
-    ".zenodo.json",
-]
-
-# Patterns to always exclude
-EXCLUDE_PREFIXES = (
-    ".git/",
-    ".venv/",
-    ".mypy_cache/",
-    ".ruff_cache/",
-    ".pytest_cache/",
-    "__pycache__/",
-    ".github/",
-    "data/",
-    "evidence/",
-)
-
-EXCLUDE_FILES = {
-    ".gitignore",
-    ".python-version",
-    ".secrets.baseline",
-}
-
-EXCLUDE_EXTENSIONS = (".pyc", ".pyo")
-
-
-def should_include(rel: str) -> bool:
-    """Return True if the file belongs in the Zenodo archive."""
-    if any(rel.startswith(p) for p in EXCLUDE_PREFIXES):
-        return False
-    if rel in EXCLUDE_FILES:
-        return False
-    if "__pycache__" in rel:
-        return False
-    if rel.endswith(EXCLUDE_EXTENSIONS):
-        return False
-    # Never include the Zenodo ZIP itself
-    if rel.startswith("dist/") and rel.endswith("-zenodo.zip"):
-        return False
-    return True
+# Tracked paths left out of the archive: CI configuration only.
+EXCLUDE_PREFIXES = (".github/",)
 
 
 def collect_files() -> list[Path]:
-    """Collect all files for the archive."""
-    files: list[Path] = []
-
-    # Include specific top-level files
-    for f in INCLUDE_FILES:
-        fp = REPO_ROOT / f
-        if fp.exists():
-            files.append(fp)
-
-    # Include directory trees
-    for d in INCLUDE_DIRS:
-        dp = REPO_ROOT / d
-        if not dp.exists():
+    """Every Git-tracked file except CI configuration."""
+    git = shutil.which("git")
+    if git is None:
+        raise RuntimeError("git is required to list the tracked files")
+    listing = subprocess.run(  # noqa: S603 -- fixed read-only git command, no shell
+        [git, "ls-files", "-z"], cwd=REPO_ROOT, check=True, capture_output=True, text=True
+    )
+    files = []
+    for rel in sorted(p for p in listing.stdout.split("\0") if p):
+        if rel.startswith(EXCLUDE_PREFIXES):
             continue
-        for fp in sorted(dp.rglob("*")):
-            if fp.is_file():
-                rel = str(fp.relative_to(REPO_ROOT))
-                if should_include(rel):
-                    files.append(fp)
-
+        fp = REPO_ROOT / rel
+        if fp.is_file():
+            files.append(fp)
     return files
 
 
@@ -159,79 +87,48 @@ def _build_reproduce_instructions() -> str:
 
 ## Prerequisites
 
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/) (recommended) or pip
-- Docker (optional, for containerised deployment)
+- Python 3.12
+- [uv](https://docs.astral.sh/uv/) 0.13.6 or later
 
-## Quick Start (Python)
+## Software checks
 
 ```bash
 unzip sovereign-ops-2.0-v{VERSION}-zenodo.zip
-cd sovereign-ops-2.0/
-
-# Install dependencies
-pip install uv
+cd {ARCHIVE_DIR}/
 uv sync --locked
-
-# Run the full test suite
-uv run --locked pytest -v
-
-# Start the API server
-uv run --locked uvicorn sovereign_ops.api:app --host 127.0.0.1 --port 8000
+uv run --locked pytest
+uv run --locked ruff check .
+uv run --locked mypy
 ```
 
-## Docker Deployment
+(`scripts/verify.py` and the secret scan need a Git checkout; use the
+GitHub repository for those.)
 
-```bash
-docker compose up --build
-# Health check: curl http://localhost:8000/health/live
-```
+## Real-data results
 
-## Dataset Acquisition
+This archive does not contain raw datasets. Download them and verify them
+against `DATASET_REGISTRY.json` as described in `REPRODUCING.md` (Step 5):
 
-This archive does NOT contain raw datasets (they are large and
-independently DOI-pinned). To run the full pipeline:
+| Sector    | Dataset                                | Folder               |
+|-----------|----------------------------------------|----------------------|
+| Aerospace | ESA Anomaly Dataset v2, Mission 1      | `data/raw/esa/`      |
+| Energy    | EDP Onshore Wind Farm SCADA v2         | `data/raw/edp-v2/`   |
+| Financial | US Treasury par yields 1990-2025       | `data/raw/treasury/` |
 
-1. Download datasets listed in `DATASET_REGISTRY.json`
-2. Place them in `data/raw/<sector>/`
-3. Each dataset has a DOI for provenance tracing
-4. Run `scripts/research/prepare_real_data.py` (verifies every input
-   against its pinned SHA-256) and then
-   `scripts/research/run_darp_real_validation.py`
+Sources: DOI 10.5281/zenodo.15237121 (ESA), DOI 10.17632/zjxjnjp3xs.2 (EDP),
+home.treasury.gov (Treasury; one URL per year in the registry).
+
+The NBER business cycle dates used as financial labels are included in
+`reference/`. Then run `scripts/research/prepare_real_data.py`,
+`scripts/research/run_darp_real_validation.py` and
+`scripts/research/render_results.py` as shown in `REPRODUCING.md`.
 
 Results of releases up to 2.1.4 are withdrawn; read `CORRECTIONS.md`.
 Current results are in `results/darp_real_validation.md`.
 
-| Sector     | Dataset                        | DOI                              |
-|------------|-------------------------------|----------------------------------|
-| Aerospace  | ESA Spacecraft Anomaly v2     | 10.5281/zenodo.15237121          |
-| Energy     | EDP Wind Turbine SCADA v2     | 10.17632/zjxjnjp3xs.2            |
-| Financial  | FRED Economic Indicators      | fred.stlouisfed.org              |
-
-## Verification
-
-```bash
-# Lint
-uv run --locked ruff check src/ tests/
-
-# Type check
-uv run --locked mypy --strict src/ tests/ scripts/
-
-# Full test suite
-uv run --locked pytest -v --tb=short
-
-# Security audit
-uv run --locked pip-audit
-```
-
-## Architecture
-
-See `docs/ARCHITECTURE.md` for the system design (a historical
-document) and `results/darp_real_validation.md` for the current results.
-
 ## Citation
 
-See `CITATION.cff` for the preferred citation format.
+See `CITATION.cff`.
 """
 
 
@@ -286,8 +183,8 @@ def main() -> None:
     print(f"SHA-256: {archive_sha}")
     print(f"Files:   {len(files)} + MANIFEST.json + REPRODUCE.md")
     print()
-    print("Upload this archive to Zenodo to mint the DOI.")
-    print("  DOI: 10.5281/zenodo.24364518")
+    print("Upload this archive as a new version of concept DOI 10.5281/zenodo.24364517;")
+    print("Zenodo assigns the version DOI.")
 
 
 if __name__ == "__main__":

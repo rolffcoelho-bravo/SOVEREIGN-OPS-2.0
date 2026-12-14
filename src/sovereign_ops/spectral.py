@@ -833,6 +833,8 @@ def airy_divergence_pvalue(
     n_scales: int = 16,
     beta: float = 3.0,
     gamma: float = 3.0,
+    valid: NDArray[np.bool_] | None = None,
+    max_missing_fraction: float = 0.2,
 ) -> AiryDivergenceCalibration:
     """Calibrate an Airy divergence against windows of nominal history.
 
@@ -856,6 +858,12 @@ def airy_divergence_pvalue(
         Seed for the window draws (recorded in the contract).
     n_scales, beta, gamma:
         Scalogram settings, shared by reference, null and test.
+    valid, max_missing_fraction:
+        Observed-sample mask of ``reference_history`` and the largest
+        gap-filled fraction allowed in a reference block or null window
+        (passed to :class:`AiryNullModel`).  Without ``valid`` every sample
+        counts as observed, so gap-filled history must be marked by the
+        caller.
 
     Returns
     -------
@@ -877,6 +885,8 @@ def airy_divergence_pvalue(
         n_scales=n_scales,
         beta=beta,
         gamma=gamma,
+        valid=valid,
+        max_missing_fraction=max_missing_fraction,
     )
     observed = model.divergence(test)
     return AiryDivergenceCalibration(

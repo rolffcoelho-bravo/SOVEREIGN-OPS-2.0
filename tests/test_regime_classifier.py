@@ -591,13 +591,24 @@ class TestCUSUMStandardisationRegression:
     """Regression for the audit findings on CUSUM (December 2026)."""
 
     def test_bounded_jsd_series_with_shift_is_detected_once(self) -> None:
-        rng = np.random.default_rng(20261213)
-        before = 0.10 + 0.01 * rng.standard_normal(80)
-        after = 0.16 + 0.01 * rng.standard_normal(80)
-        series = np.clip(np.concatenate([before, after]), 0.0, np.log(2.0))
-        result = build_change_point_series(series, dataset_id="ESA-AD-v2")
-        assert 1 <= result.n_detected <= 2
-        assert min(cp.location for cp in result.change_points) >= 80
+        # A 6-sigma level shift after 200 samples is flagged within 30 samples
+        # in almost every seed, and re-anchoring prevents an alarm at every
+        # later sample of the sustained new level.
+        detected = 0
+        later: list[int] = []
+        for seed in range(50):
+            rng = np.random.default_rng(20261213 + seed)
+            before = 0.10 + 0.01 * rng.standard_normal(200)
+            after = 0.16 + 0.01 * rng.standard_normal(200)
+            series = np.clip(np.concatenate([before, after]), 0.0, np.log(2.0))
+            result = build_change_point_series(series, dataset_id="ESA-AD-v2")
+            near = [cp for cp in result.change_points if 200 <= cp.location < 230]
+            detected += bool(near)
+            later.append(sum(1 for cp in result.change_points if cp.location >= 230))
+        assert detected >= 48
+        # about 170 monitored samples at the new level: false alarms only, at
+        # roughly the in-control rate (ARL0 about 169), not one per sample
+        assert float(np.mean(later)) < 2.0
 
     def test_stationary_bounded_series_alarm_rate_matches_arl0(self) -> None:
         # Two-sided ARL0 is about 168 for (k, h) = (0.5, 4): about 1.2 false
@@ -674,3 +685,18 @@ class TestCUSUMRound3Regression:
         a = simulate_null_change_point_counts(x, n_sim=20, seed=1)
         b = simulate_null_change_point_counts(x, n_sim=20, seed=1)
         assert np.array_equal(a, b)
+
+
+def test_null_p_value_is_roughly_calibrated_on_skewed_ar1() -> None:
+    from scipy.signal import lfilter
+
+    rng = np.random.default_rng(31)
+    rejections = 0
+    reps = 60
+    for r in range(reps):
+        e = rng.lognormal(0.0, 1.0, 300) - np.exp(0.5)
+        x = lfilter([1.0], [1.0, -0.7], e)
+        observed = build_change_point_series(x, dataset_id="ESA-AD-v2").n_detected
+        null = simulate_null_change_point_counts(x, n_sim=60, seed=r)
+        rejections += (1 + int(np.sum(null >= observed))) / 61 <= 0.05
+    assert rejections / reps <= 0.15

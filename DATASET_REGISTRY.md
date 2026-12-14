@@ -7,12 +7,13 @@ publisher metadata. Local receipts record which bytes were actually verified.
 | ID | Exact release | Official URL | Current state |
 |---|---|---|---|
 | ESA-AD-v2 | DOI 10.5281/zenodo.15237121 | https://zenodo.org/records/15237121 | Mission 1 archive downloaded and pinned (publisher MD5 matched, SHA-256 recorded); Missions 2 and 3 not used. Licence CC BY 3.0 IGO |
-| EDP-SCADA-v2 | DOI 10.17632/zjxjnjp3xs.2 | https://data.mendeley.com/datasets/zjxjnjp3xs/2 | 14 publisher entries pinned with SHA-256; the 12 workbooks used were verified against them. Licence CC BY 4.0 |
-| FRED-MARKET-v1 | No DOI; date-bounded FRED URLs | https://fred.stlouisfed.org | NASDAQCOM, VIXCLS and USREC pinned by SHA-256 (retrieved 2026-12-13). USREC public domain; NASDAQCOM and VIXCLS copyrighted by their sources, not redistributed |
+| EDP-SCADA-v2 | DOI 10.17632/zjxjnjp3xs.2 | https://data.mendeley.com/datasets/zjxjnjp3xs/2 | 14 publisher entries pinned with SHA-256; the validation reads 5 of them (the F99 workbooks of T01, T06, T07, T11 and the failure log), each verified against its pinned value. Licence CC BY 4.0 |
+| UST-NBER-v1 | No DOI; one CSV per year 1990 to 2025 | https://home.treasury.gov/resource-center/data-chart-center/interest-rates | Treasury Daily Par Yield Curve Rates pinned by SHA-256 (36 files, retrieved 2026-12-14); US government work, downloaded by each user. NBER business cycle dates committed in `reference/` with attribution (NBER grants permission to copy with attribution) |
 
 The sections below record the G0 acquisition requirements as written at the
-time; the table above is the current state (14 December 2026). CICIDS-2017 was
-removed from the registry; see [CORRECTIONS.md](CORRECTIONS.md).
+time; the table above is the current state (14 December 2026). CICIDS-2017 and
+the FRED series (FRED-MARKET-v1) were removed from the registry; see
+[CORRECTIONS.md](CORRECTIONS.md).
 
 ## ESA acquisition requirements
 

@@ -1093,8 +1093,8 @@ class TestDARPCompliance:
 # ===================================================================
 
 
-def _build_profile_fred(*, n_obs: int = 160) -> DomainPipelineProfile:
-    """Build a FRED-like (financial) domain profile.
+def _build_profile_financial(*, n_obs: int = 160) -> DomainPipelineProfile:
+    """Build a financial domain profile.
 
     Financial data has a higher noise floor: the Airy wavelet
     (GMW β=3, γ=3) decomposition captures volatility clustering,
@@ -1102,7 +1102,7 @@ def _build_profile_fred(*, n_obs: int = 160) -> DomainPipelineProfile:
     or energy domains.
     """
     return build_domain_profile(
-        dataset_id="FRED-MARKET-v1",
+        dataset_id="UST-NBER-v1",
         n_observations=n_obs,
         n_anomalies_detected=18,
         regime_counts={
@@ -1382,7 +1382,7 @@ class TestCDTVPipelineWithDASN:
         assert report.decision_boundary.normalization_factor_a == 0.0
 
     def test_financial_cross_domain_with_dasn(self) -> None:
-        """FRED pairs should benefit from DASN normalization.
+        """Financial pairs should benefit from DASN normalization.
 
         Financial data's higher noise floor (from Airy wavelet
         spectral energy in volatile regimes) produces thresholds
@@ -1390,7 +1390,7 @@ class TestCDTVPipelineWithDASN:
         equivalent once normalised.
         """
         pa = _build_profile_esa()
-        pb = _build_profile_fred()
+        pb = _build_profile_financial()
         sa = _make_spectral(200, mean=0.15, std=0.05, seed=600)
         sb = _make_spectral(160, mean=0.22, std=0.08, seed=601)
         report = run_cdtv_pipeline(
@@ -1411,16 +1411,16 @@ class TestCDTVPipelineWithDASN:
         )
 
     def test_all_three_sector_pairs_produce_reports(self) -> None:
-        """All cross-sector pairs (ESA, EDP, FRED) run to completion."""
+        """All cross-sector pairs (ESA, EDP, financial) run to completion."""
         profiles = {
             "esa": _build_profile_esa(),
             "edp": _build_profile_edp(),
-            "fred": _build_profile_fred(),
+            "financial": _build_profile_financial(),
         }
         spectral = {
             "esa": _make_spectral(200, mean=0.15, std=0.05, seed=700),
             "edp": _make_spectral(180, mean=0.17, std=0.06, seed=701),
-            "fred": _make_spectral(160, mean=0.22, std=0.08, seed=702),
+            "financial": _make_spectral(160, mean=0.22, std=0.08, seed=702),
         }
         pairs_tested = 0
         for name_a, pa in profiles.items():

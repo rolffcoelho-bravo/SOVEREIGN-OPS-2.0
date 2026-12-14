@@ -10,8 +10,8 @@ from software verification through to evaluation outputs.
 | Python | 3.12.x | Runtime |
 | [uv](https://docs.astral.sh/uv/) | ≥ 0.13.6 | Package management (locked) |
 | Git | any recent | Secret scanning, version control |
-| Disk space | ≥ 80 GB | ESA dataset (11.6 GB compressed) + working space |
-| RAM | ≥ 16 GB | ESA dataset loading; 32 GB recommended |
+| Disk space | ≥ 10 GB | ESA Mission 1 archive (3.8 GB) plus derived files; the full three-mission release is 11.6 GB |
+| RAM | ≥ 7 GB | The published real-data run used a machine with 7 GB of RAM and 2 cores; run the scripts one at a time |
 
 ## Step 1: Clone and verify the software
 
@@ -34,9 +34,11 @@ datasets and derived files in `DATASET_REGISTRY.json` and `results/*.json`
 (hex high-entropy plugin). They are checksums of public data, not
 credentials, and publishing them is what lets anyone verify the inputs.
 `scripts/check_secrets.py` waives exactly those findings: only that plugin,
-only in those files, and only on lines whose value is a single 64-character
-hex digest (counted in `waived_provenance_digests`). Every other finding still
-fails the scan; `tests/test_check_secrets.py` checks the waiver's limits.
+and only a line holding a registered digest under its expected key (a file
+`sha256` listed in the registry, or an entry of a results file's
+`data_manifest`); the count is reported as `waived_provenance_digests`. Any
+other finding, including a hex value under another key, still fails the scan;
+`tests/test_check_secrets.py` checks these limits.
 
 ## Step 2: Run the quickstart vignette
 
@@ -187,23 +189,22 @@ Every published number comes from three real datasets. Each input file is
 checked against the SHA-256 pinned in `DATASET_REGISTRY.json` before it is read.
 
 ```bash
-mkdir -p data/raw/esa data/raw/fred
+mkdir -p data/raw/esa data/raw/treasury
 # ESA Anomaly Dataset v2, Mission 1 only (Zenodo, CC BY 3.0 IGO)
 curl -L -o data/raw/esa/ESA-Mission1.zip \
   "https://zenodo.org/api/records/15237121/files/ESA-Mission1.zip/content"
 # EDP SCADA v2 (Mendeley, CC BY 4.0): download the release into data/raw/edp-v2,
 # for example with scripts/acquire_local_edp.py (Step 3)
-# FRED series, bounded by observation dates so later downloads return the same file
-curl -o data/raw/fred/NASDAQCOM.csv \
-  "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM&cosd=1971-02-05&coed=2026-12-11"
-curl -o data/raw/fred/VIXCLS.csv \
-  "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS&cosd=1990-01-02&coed=2026-12-10"
-curl -o data/raw/fred/USREC.csv \
-  "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USREC&cosd=1854-12-01&coed=2026-11-01"
+# US Treasury Daily Par Yield Curve Rates, complete years 1990 to 2025
+# (downloads every pinned file and checks it against DATASET_REGISTRY.json)
+uv run --locked python -c "from pathlib import Path; \
+from sovereign_ops.financial_acquisition import acquire_treasury_yields; \
+acquire_treasury_yields(Path('data/raw/treasury'))"
+# The NBER business cycle dates are committed in reference/.
 
 uv run --locked --group research python scripts/research/prepare_real_data.py \
   --esa-zip data/raw/esa/ESA-Mission1.zip --edp-dir data/raw/edp-v2 \
-  --fred-dir data/raw/fred --out data/derived
+  --treasury-dir data/raw/treasury --out data/derived
 uv run --locked python scripts/research/run_darp_real_validation.py --derived data/derived
 uv run --locked python scripts/research/render_results.py
 ```
@@ -211,10 +212,9 @@ uv run --locked python scripts/research/render_results.py
 The protocol and its limitations are in the docstring of
 `scripts/research/run_darp_real_validation.py`; the output is
 `results/darp_real_validation.json`, rendered into `README.md` and
-`results/darp_real_validation.md`. NASDAQCOM and VIXCLS are copyrighted by
-their sources (FRED reprints them with permission), so the repository does not
-redistribute them; if FRED revises a past observation, the hash check fails
-by design.
+`results/darp_real_validation.md`. Treasury data are US government works;
+the NBER dates are copied with attribution. If Treasury revises a past
+annual file, the hash check fails by design.
 
 The older synthetic engineering pipeline (`pipeline`, `decision_engine`) is
 not used for any published result.
@@ -224,10 +224,10 @@ not used for any published result.
 | Property | Mechanism |
 |---|---|
 | **Exact dependencies** | `uv.lock` pins every transitive dependency |
-| **Source provenance** | SHA-256 + MD5 dual hashing, DOI-pinned versions |
+| **Source provenance** | SHA-256 for every input before it is read; the registry also records the ESA publisher MD5, which `scripts/verify_local_esa.py` checks; DOI-pinned ESA and EDP versions |
 | **Evaluation integrity** | Chronological calibration/test split; protocol in the validation script docstring. It was revised during the December 2026 audit rounds after results had been seen (see CORRECTIONS.md), so it is not a pre-registered evaluation |
 | **Build reproducibility** | Hatchling build, `py.typed` PEP 561 marker |
-| **CI equivalence** | Local `make verify` mirrors the GitHub Actions pipeline |
+| **CI equivalence** | `make verify` runs the GitHub Actions checks plus a `pip-audit` dependency audit that CI does not run |
 | **Audit trail** | Machine-readable evidence in `evidence/` directory |
 
 ## Environment variables

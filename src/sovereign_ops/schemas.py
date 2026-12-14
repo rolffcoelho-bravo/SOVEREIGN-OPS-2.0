@@ -27,7 +27,7 @@ __all__ = [
     "ESA_SCHEMA",
     "EDP_SCADA_SCHEMA",
     "EDP_FAILURES_SCHEMA",
-    "FRED_MARKET_SCHEMA",
+    "MARKET_OHLC_SCHEMA",
 ]
 
 
@@ -325,15 +325,16 @@ EDP_FAILURES_SCHEMA = DatasetSchema(
 
 
 # ---------------------------------------------------------------------------
-# FRED Market Regime Data v1 -- daily series CSV schema
+# Vendor-style OHLC market CSV schema (engineering adapter; the published
+# financial results read Treasury par-yield CSVs in scripts/research)
 # ---------------------------------------------------------------------------
 
-FRED_MARKET_SCHEMA = DatasetSchema(
-    dataset_id="FRED-MARKET-v1",
+MARKET_OHLC_SCHEMA = DatasetSchema(
+    dataset_id="UST-NBER-v1",
     file_pattern="*.csv",
     description=(
-        "Federal Reserve Economic Data market series. Each CSV contains "
-        "daily observations with OHLCV columns for a single series."
+        "Vendor-style market series. Each CSV contains daily observations "
+        "with OHLCV columns for a single series."
     ),
     timestamp_column="Date",
     strict_columns=False,
