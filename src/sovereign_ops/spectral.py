@@ -90,6 +90,8 @@ __all__ = [
     "airy_cone_of_influence",
     "airy_divergence_pvalue",
     "AiryNullModel",
+    "airy_band_scales",
+    "airy_window_energies",
 ]
 
 # ---------------------------------------------------------------------------
@@ -746,6 +748,27 @@ def _window_energies(
         row = coefficients[i, edge : n - edge] if n - 2 * edge >= 2 else coefficients[i, :]
         out[i] = float(np.mean(np.abs(row) ** 2))
     return out
+
+
+def airy_window_energies(
+    x: NDArray[np.float64],
+    *,
+    n_scales: int = 16,
+    beta: float = 3.0,
+    gamma: float = 3.0,
+) -> NDArray[np.float64]:
+    """Full-band Airy scale energies of one window (public helper).
+
+    Scales from :func:`airy_band_scales` with the window-length cap used by
+    :class:`AiryNullModel`; energies are cone-of-influence-trimmed means of
+    |W(s, t)|^2, largest scale first, not normalised.
+    """
+    n = len(x)
+    max_scale = max(
+        float(n) * _airy_peak_frequency(beta, gamma) / (4.0 * math.sqrt(beta * gamma)), 2.0
+    )
+    scales = airy_band_scales(n_scales, beta, gamma, max_scale=max_scale)
+    return _window_energies(np.asarray(x, dtype=np.float64), scales, beta, gamma)
 
 
 def _js(p_energy: NDArray[np.float64], q_energy: NDArray[np.float64]) -> float:

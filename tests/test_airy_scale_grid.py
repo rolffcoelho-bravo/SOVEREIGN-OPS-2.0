@@ -53,3 +53,13 @@ def test_calibration_record_without_grid_reads_as_log() -> None:
         seed=0,
     )
     assert record.scale_grid == "log"
+
+
+def test_public_window_energies_match_the_null_model() -> None:
+    from sovereign_ops.spectral import AiryNullModel, airy_window_energies
+
+    rng = np.random.default_rng(9)
+    history = rng.standard_normal(3000)
+    model = AiryNullModel(history, 144, n_null=19, seed=0)
+    x = rng.standard_normal(144)
+    assert np.allclose(airy_window_energies(x), model._energies(x))
