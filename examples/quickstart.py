@@ -6,7 +6,7 @@ on a single signal, showing all four pillars:
 
   P1  Airy Wavelet (GMW beta=3, gamma=3) spectral analysis
   P2  Renyi alpha-spectrum divergence profiling
-  P3  Conformal prediction with coverage guarantees
+  P3  Split-conformal calibration (marginal coverage under exchangeability)
   P4  Dempster-Shafer evidence fusion -> Bel/Pl intervals
 
 This example runs on seeded example signals to show the API. It is NOT
@@ -26,7 +26,7 @@ import numpy as np
 from sovereign_ops.conformal import calibrate_conformal
 from sovereign_ops.entropy import build_alpha_spectrum, entropy_divergence_profile
 from sovereign_ops.spectral import airy_cwt
-from sovereign_ops.synthesis import build_mass_assignment, dempster_combine
+from sovereign_ops.synthesis import build_mass_assignment, dempster_combine_multi
 
 # ── P1: Airy Wavelet Spectral Analysis ─────────────────────────
 # Generate a test signal: sine + noise, with an injected anomaly
@@ -106,10 +106,10 @@ print(f"  Mean divergence: {div_profile.mean_divergence:.4f}")
 
 # ── P3: Conformal Prediction ───────────────────────────────────
 print("\n" + "=" * 60)
-print("P3: Conformal Prediction: Distribution-Free Guarantees")
+print("P3: Conformal Calibration")
 print("=" * 60)
 
-# Use energy ratios as nonconformity scores for calibration
+# Example nonconformity scores (seeded half-normal values, not real data)
 calibration_scores = np.abs(rng.standard_normal(500))
 cal_result = calibrate_conformal(
     calibration_scores,
@@ -120,14 +120,17 @@ cal_result = calibrate_conformal(
 print(f"  Significance level: epsilon = {cal_result.significance_level}")
 print(f"  Conformal threshold: q_hat = {cal_result.quantile_threshold:.4f}")
 print(f"  Calibration size: n = {cal_result.n_calibration}")
-print(f"  Coverage guarantee: >= {1 - cal_result.significance_level:.0%} (distribution-free)")
+print(
+    f"  Marginal coverage >= {1 - cal_result.significance_level:.0%} "
+    "if calibration and test scores are exchangeable"
+)
 
 # ── P4: Dempster-Shafer Evidence Fusion ─────────────────────────
 print("\n" + "=" * 60)
 print("P4: Dempster-Shafer: Evidence Fusion")
 print("=" * 60)
 
-# Three independent evidence sources → mass assignments
+# Three example evidence sources (Dempster's rule assumes independent sources)
 # build_mass_assignment converts a [0,1] anomaly score to a BPA
 source_spectral = build_mass_assignment(
     "pillar-spectral",
@@ -149,16 +152,8 @@ print(f"  Source 1 (spectral):  m(anom)={source_spectral.mass_anomalous:.3f}")
 print(f"  Source 2 (entropy):   m(anom)={source_entropy.mass_anomalous:.3f}")
 print(f"  Source 3 (conformal): m(anom)={source_conformal.mass_anomalous:.3f}")
 
-# Pairwise Dempster combination (associative)
-fused_12 = dempster_combine(source_spectral, source_entropy)
-
-# Build a MassAssignment from the fused result for the next combination
-fused_12_mass = build_mass_assignment(
-    "fused-spectral-entropy",
-    score=fused_12.belief_anomalous,
-    uncertainty=fused_12.combined_mass_uncertain,
-)
-fused_all = dempster_combine(fused_12_mass, source_conformal)
+# Dempster's rule over the three sources (associative and commutative)
+fused_all = dempster_combine_multi([source_spectral, source_entropy, source_conformal])
 
 print("\n  Fused result (Dempster's rule of combination):")
 print(f"    Bel(anomalous) = {fused_all.belief_anomalous:.4f}")

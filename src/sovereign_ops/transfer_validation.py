@@ -384,11 +384,10 @@ def test_decision_boundary(
     n_calibration_a: int,
     n_calibration_b: int,
     convergence_tolerance: float = 0.15,
-    # Domain-Adaptive Spectral Normalization (DASN) parameters.
-    # When all four are provided, thresholds are normalised by the
-    # combined spectral-conformal scale factor before comparison,
-    # accounting for domain-specific noise floors from the Airy
-    # wavelet (GMW β=3, γ=3) decomposition.
+    # Domain-Adaptive Spectral Normalization (DASN) parameters, an
+    # unvalidated heuristic (see the docstring).  When all are provided,
+    # thresholds are normalised by the sum of two standard deviations in
+    # different units before comparison.
     mean_spectral_divergence_a: float | None = None,
     mean_spectral_divergence_b: float | None = None,
     std_spectral_divergence_a: float | None = None,
@@ -670,9 +669,8 @@ def run_cdtv_pipeline(
     # Pillar 4: Decision Boundary Stability (with optional DASN)
     _dasn_kwargs: dict[str, float] = {}
     if config.enable_spectral_normalization:
-        # Domain-Adaptive Spectral Normalization (DASN): pass
-        # calibration landscape stats so thresholds are compared on a
-        # structurally equivalent basis across domains.
+        # Domain-Adaptive Spectral Normalization (DASN), opt-in and
+        # unvalidated: pass the calibration statistics to Pillar 4.
         _dasn_kwargs = {
             "mean_spectral_divergence_a": profile_a.mean_spectral_divergence,
             "mean_spectral_divergence_b": profile_b.mean_spectral_divergence,

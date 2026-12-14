@@ -36,7 +36,8 @@ Protocol (identical for every asset unless stated)
 8. Governance outcome per test window:
      BLOCK_DATA_INTEGRITY            more than 50% of the window missing
      ABSTAIN_INSUFFICIENT_EVIDENCE   20-50% missing, or window median outside
-                                     the central 99% of calibration values
+                                     the 0.5-99.5 percentile range of the
+                                     medians of nominal calibration windows
                                      (operating point never calibrated)
      SUPPORTED_ALERT                 score > q and spectral p <= 0.05
      INVESTIGATE                     exactly one of the two

@@ -300,7 +300,7 @@ graph TB
 - **Contract-first design.** In the package, data flows through immutable Pydantic models (`extra="forbid"`, `frozen=True`). `canonical_json()` + `sha256_digest()` for deterministic hashing.
 - **Domain isolation.** Evidence cannot cross domain boundaries (enforced at the type level). No ESA model output ever enters an EDP decision envelope.
 - **Input provenance.** Every real input file is checked against a published or pinned SHA-256 before it is read (the registry also records the ESA publisher MD5, checked by `scripts/verify_local_esa.py --missions 1`), and the derived files are hashed into a manifest. Contracts carry SHA-256 fields; the real-data results record input hashes, not a chain through every decision.
-- **Abstention-aware scoring.** The G5 evaluation module computes precision/recall/F1 over non-abstaining subsets, with coverage = 1 minus abstention rate. The real-data results table instead scores every labelled test window and counts an abstention as no alert.
+- **Abstention-aware scoring.** The G3 evaluation module (`evaluation.py`) computes precision/recall/F1 over non-abstaining subsets, with coverage = 1 minus abstention rate. The real-data results table instead scores every labelled test window and counts an abstention as no alert.
 - **Historical replay only.** This is a research platform for offline analysis. No connection to live satellites, wind farms, trading systems, or industrial controls.
 
 ## Evaluated Domains

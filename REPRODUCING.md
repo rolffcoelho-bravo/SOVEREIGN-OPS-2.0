@@ -235,7 +235,7 @@ not used for any published result.
 | **Evaluation integrity** | Chronological calibration/test split; protocol in the validation script docstring. It was revised during the December 2026 audit rounds after results had been seen (see CORRECTIONS.md), so it is not a pre-registered evaluation |
 | **Build reproducibility** | Hatchling build, `py.typed` PEP 561 marker |
 | **CI equivalence** | `make verify` runs the GitHub Actions checks plus a `pip-audit` dependency audit that CI does not run |
-| **Audit trail** | Machine-readable evidence in `evidence/` directory |
+| **Audit trail** | `evidence/g0/` holds the G0 verification record of 18 November 2026 (historical: it predates the current code and lock file); `scripts/verify.py` rewrites `evidence/g0/verification.json` and `tests.xml` for the current tree when run |
 
 ## Environment variables
 

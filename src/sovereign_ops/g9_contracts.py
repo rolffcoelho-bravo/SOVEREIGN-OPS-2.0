@@ -262,17 +262,15 @@ class RegimeTransferResult(Contract):
 class DecisionBoundaryComparison(Contract):
     """Compares conformal calibration thresholds across domains.
 
-    If the methodology's conformal scoring is domain-agnostic,
-    thresholds calibrated independently should converge within
-    a tolerance band.
+    A diagnostic: reports the relative difference of two independently
+    calibrated thresholds and whether it is within a tolerance.  It says
+    nothing about the false-alarm rate a threshold keeps on another domain.
 
-    When Domain-Adaptive Spectral Normalization (DASN) is enabled,
-    raw thresholds are normalised by the combined spectral-conformal
-    scale factor before comparison.  The Airy wavelet (GMW β=3, γ=3)
-    spectral divergence variance captures each domain's characteristic
-    noise floor, while the conformal score variance captures calibration
-    uncertainty.  Normalising by their sum ensures that the convergence
-    test is independent of the domain's inherent noise level.
+    When Domain-Adaptive Spectral Normalization (DASN) is enabled (off by
+    default), thresholds are normalised before comparison by the sum of the
+    conformal-score and spectral-divergence standard deviations.  DASN is an
+    unvalidated heuristic: the two quantities have different units, so widely
+    different thresholds can appear to converge.
 
     DASN formula::
 
@@ -286,7 +284,7 @@ class DecisionBoundaryComparison(Contract):
     relative_difference: NonNegFiniteFloat
     absolute_difference: NonNegFiniteFloat
     thresholds_converged: bool = Field(
-        description="True if relative difference < tolerance.",
+        description="True if relative difference <= tolerance.",
     )
     significance_level_a: FiniteFloat
     significance_level_b: FiniteFloat
