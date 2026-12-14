@@ -219,7 +219,12 @@ _FINANCIAL_CONFIG = DomainConfig(
         abstention_rate_ceiling=0.50,  # financial data is noisier
         conformal_significance=0.05,
     ),
-    primary_signals=("yield_10y",),
+    primary_signals=(
+        "yield_10y",
+        "yield_2y",
+        "yield_5y",
+        "spread_10y_2y",
+    ),
     derived_signals=("yield_change", "realized_volatility"),
     cusum_drift=0.8,
     cusum_threshold=3.5,
