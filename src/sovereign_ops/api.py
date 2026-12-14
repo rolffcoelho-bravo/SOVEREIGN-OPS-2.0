@@ -289,9 +289,9 @@ _DETECTOR_INFO: dict[str, DetectorInfo] = {
         family="IsolationForest",
         description=(
             "Ensemble-based anomaly detector using scikit-learn's "
-            "IsolationForest.  Normalizes decision_function output "
-            "from [-1, 1] to [0, 1].  Falls back to pure-NumPy "
-            "percentile-distance approach if sklearn unavailable."
+            "IsolationForest (a required dependency).  Scales "
+            "decision_function by the largest training-set magnitude and "
+            "clips to [0, 1]; scores are not calibrated probabilities."
         ),
         default_params={
             "n_estimators": 100,

@@ -36,8 +36,8 @@ download commands used by the real-data validation.
 - **EDP SCADA v2:** 10-minute SCADA data from 4 wind turbines in
   Portugal (power, wind speed, rotor speed, 50+ parameters) with
   fault logs.
-- **US Treasury:** Daily Treasury Par Yield Curve Rates (the 10-year
-  tenor is used), with recession months from the NBER business cycle
+- **US Treasury:** Daily Treasury Par Yield Curve Rates (the 2-, 5-
+  and 10-year tenors and the 10-year minus 2-year spread are used), with recession months from the NBER business cycle
   chronology (`reference/nber_business_cycle_dates.csv`) as labels.
 
 ### 2. Synthetic Test Fixtures (Generated, In-Repository)

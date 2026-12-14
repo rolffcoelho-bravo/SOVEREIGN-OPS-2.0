@@ -8,7 +8,9 @@
 #
 # DARP Pipeline Configuration: Aerospace Sector
 # Domain: ESA Spacecraft Anomaly Dataset v2
-# Sector: Spacecraft housekeeping telemetry -- thermal, power, attitude control
+# Sector: Spacecraft housekeeping telemetry (channels, subsystems and units are
+# anonymised by the publisher; the validation uses Mission 1, channels 41-46,
+# all in subsystem_5)
 #
 # Operational context: Mission-critical systems where false positives
 # trigger expensive anomaly investigations.  Abstention is preferred
@@ -24,9 +26,8 @@ version = "2"
 
 [domain.assets]
 missions = ["M1", "M2", "M3"]
-subsystems = ["thermal", "power", "attitude"]
-sampling_rate_hz = 1.0
-expected_duration_days = 365
+validation_channels = ["channel_41", "channel_42", "channel_43", "channel_44", "channel_45", "channel_46"]
+sampling = "irregular raw samples (channel_41: 15,381,169 samples, 2000-2013), resampled to 10-minute means"
 
 [spectral]
 wavelet_beta = 3.0
@@ -37,8 +38,8 @@ renyi_alpha_grid = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0]
 entropy_bins = 64
 
 [spectral.rationale]
-n_scales = "Higher resolution needed for multi-frequency spacecraft dynamics"
-jsd_reference_window = "Long baseline captures seasonal orbital patterns"
+n_scales = "Design default; not tuned on the data"
+jsd_reference_window = "Design default (long baseline); not tuned on the data"
 
 [decision]
 min_coverage = 0.85
@@ -52,7 +53,7 @@ conformal_significance = 0.05
 [decision.rationale]
 alert_confidence = "High threshold: false alerts cost 10+ engineer-hours per investigation"
 max_missing_fraction = "Low tolerance: telemetry gaps may indicate communication loss"
-min_coverage = "Spacecraft subsystems require high observation coverage"
+min_coverage = "Design default; not tuned on the data"
 
 [asrd]
 cusum_drift = 0.3
@@ -60,17 +61,15 @@ cusum_threshold = 5.0
 regime_min_cluster_size = 20
 
 [asrd.rationale]
-cusum_drift = "Conservative drift: eclipse transitions are known regime boundaries"
-cusum_threshold = "High threshold prevents regime-change alerts during manoeuvres"
+cusum_drift = "Design default (conservative); not tuned on the data"
+cusum_threshold = "Design default (high threshold); not tuned on the data"
 
 [signals.primary]
-names = ["temperature", "voltage", "current", "wheel_speed"]
+names = ["channel_value"]
 
 [signals.derived]
-names = ["thermal_gradient", "power_ratio", "attitude_residual"]
-thermal_gradient = "diff(temperature) over sliding window"
-power_ratio = "voltage * current / rated_power"
-attitude_residual = "measured_angle - commanded_angle"
+names = ["ten_minute_mean"]
+ten_minute_mean = "mean of the raw samples in each 10-minute bin"
 
 [evaluation]
 chronological_splits = 5

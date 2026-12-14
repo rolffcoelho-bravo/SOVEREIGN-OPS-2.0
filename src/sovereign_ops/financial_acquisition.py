@@ -59,7 +59,7 @@ class TreasuryReleaseReceipt(TypedDict):
     """Receipt for the verified Treasury files of UST-NBER-v1."""
 
     dataset_id: str
-    doi: str
+    source_identifier: str  # the Treasury data have no DOI
     version: str
     license_id: str
     files: list[TreasuryFileReceipt]
@@ -159,7 +159,7 @@ def acquire_treasury_yields(
         )
     return TreasuryReleaseReceipt(
         dataset_id=TREASURY_DATASET_ID,
-        doi="home.treasury.gov/daily-treasury-rates",
+        source_identifier="home.treasury.gov/daily-treasury-rates",
         version="1",
         license_id="Treasury: US government work; NBER dates: copy with attribution",
         files=files,

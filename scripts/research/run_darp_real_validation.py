@@ -15,7 +15,10 @@ Protocol (identical for every asset unless stated)
    Treasury signal: log of the 21-day realised volatility of daily changes
    in the 10-year par yield (percentage points; changes rather than log
    returns because yields approach zero), fixed before the Treasury data
-   were analysed and mirroring the earlier NASDAQ signal.
+   were analysed and mirroring the earlier NASDAQ signal.  Release 2.2.0
+   adds the same signal for the 2-year and 5-year yields and the 10-year
+   minus 2-year spread (added after the 10-year results were seen; all four
+   share the same NBER recessions).
 3. Non-overlapping decision windows (ESA, EDP: 144 bins = 1 day;
    Treasury: 63 trading days).  Window score = maximum point score.
 4. Chronological split: the first 30% of each asset's time span calibrates,
@@ -244,11 +247,25 @@ def load_edp(derived: Path, manifest: dict[str, str]) -> list[Asset]:
     return assets
 
 
-def load_treasury(derived: Path, manifest: dict[str, str]) -> Asset:
+TREASURY_SERIES: dict[str, tuple[str, str]] = {
+    # asset name: (series, description)
+    "10Y_PAR_YIELD": ("yield_10y", "the 10-year Treasury par yield"),
+    "2Y_PAR_YIELD": ("yield_2y", "the 2-year Treasury par yield"),
+    "5Y_PAR_YIELD": ("yield_5y", "the 5-year Treasury par yield"),
+    "10Y_2Y_SPREAD": ("spread_10y_2y", "the 10-year minus 2-year par-yield spread"),
+}
+
+
+def load_treasury(derived: Path, manifest: dict[str, str], name: str = "10Y_PAR_YIELD") -> Asset:
+    """One Treasury asset: log 21-day realised volatility of daily changes."""
+    column, description = TREASURY_SERIES[name]
     path = checked(derived / "treasury" / "daily.csv", manifest, "treasury/daily.csv")
     rows = list(csv.DictReader(path.open()))
     times = [datetime.fromisoformat(r["date"]) for r in rows]
-    y = np.array([float(r["yield_10y"]) for r in rows])
+    if column == "spread_10y_2y":
+        y = np.array([float(r["yield_10y"]) - float(r["yield_2y"]) for r in rows])
+    else:
+        y = np.array([float(r[column]) for r in rows])
     rec = np.array([int(r["nber_recession"]) for r in rows])
     change = np.diff(y, prepend=np.nan)  # percentage points; yields can be near zero
     rv = np.full(len(y), np.nan)
@@ -263,14 +280,21 @@ def load_treasury(derived: Path, manifest: dict[str, str]) -> Asset:
             if i == 0 or rec[i - 1] == 0:
                 eid += 1
             events[i] = eid
-    asset = Asset("UST-NBER-v1", "10Y_PAR_YIELD", times, signal, label, events, eid + 1, 252, 63)
+    asset = Asset("UST-NBER-v1", name, times, signal, label, events, eid + 1, 252, 63)
     asset.notes = {
-        "signal": (
-            "log 21-day realised volatility of daily changes in the 10-year Treasury par yield"
-        ),
+        "signal": f"log 21-day realised volatility of daily changes in {description}",
         "labels": "NBER recession months (month after peak through trough month)",
     }
     return asset
+
+
+def load_treasury_all(derived: Path, manifest: dict[str, str]) -> list[Asset]:
+    """The 10-year series (primary) followed by the 2-year, 5-year and spread series.
+
+    All four share the same three NBER recessions, so they are not independent
+    confirmations of one another.
+    """
+    return [load_treasury(derived, manifest, name) for name in TREASURY_SERIES]
 
 
 # ── scoring ─────────────────────────────────────────────────────────────
@@ -436,10 +460,12 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
         m = 0.5 * (p + r)
         return float(0.5 * np.sum(p * np.log(p / m)) + 0.5 * np.sum(r * np.log(r / m)))
 
+    # Same reference data as the Airy fingerprint: nominal calibration windows
+    # inside the first half of the calibration history.
     cal_windows = [
         interpolate(asset.values[s : s + asset.window])
         for s, ok in zip(win.start, cal_nominal, strict=True)
-        if ok
+        if ok and s + asset.window <= cal_end // 2
     ]
     haar_ref = np.mean([haar_energy(x) for x in cal_windows], axis=0)
     lo_band, hi_band = np.nanpercentile(win.median[cal_nominal], [0.5, 99.5])
@@ -642,7 +668,7 @@ def main() -> None:
     assets = (
         load_esa(args.derived, manifest)
         + load_edp(args.derived, manifest)
-        + [load_treasury(args.derived, manifest)]
+        + load_treasury_all(args.derived, manifest)
     )
     per_asset = []
     inputs: dict[tuple[str, str], dict[str, object]] = {}

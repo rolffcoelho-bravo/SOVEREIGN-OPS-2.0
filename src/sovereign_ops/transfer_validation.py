@@ -189,12 +189,12 @@ def test_structural_isomorphism(
             result_sha256=result_sha,
         )
 
-    # Use Fisher exact for 2×2, chi-squared otherwise
     n = contingency.sum()
-    min_expected = n / (2 * k) if k > 0 else 0
 
     chi2_res = sp_stats.chi2_contingency(contingency, correction=False)
     chi2 = float(chi2_res[0])
+    # Fisher exact for 2 x 2 tables with a smallest expected cell count below 5
+    min_expected = float(np.min(chi2_res[3]))
     if k == 2 and min_expected < 5:
         # Fisher exact test for sparse 2×2 tables
         _, fisher_p = sp_stats.fisher_exact(contingency)

@@ -708,12 +708,26 @@ def airy_spectral_divergence(
 # ---------------------------------------------------------------------------
 
 
+def airy_band_scales(n_scales: int, beta: float = 3.0, gamma: float = 3.0) -> NDArray[np.float64]:
+    """Scales whose peak frequencies are the centres of a uniform frequency partition.
+
+    The band [0, pi] (radians per sample, up to Nyquist) is split into
+    ``n_scales`` equal bands, the partition of a wavelet packet tree with
+    ``n_scales`` leaves; the scale for band k peaks at pi (k + 1/2) / n_scales.
+    Returned from the highest frequency (smallest scale) to the lowest.
+    """
+    if n_scales < 1:
+        raise ValueError("n_scales must be positive")
+    centres = np.pi * (np.arange(n_scales, dtype=np.float64) + 0.5) / n_scales
+    return np.asarray(_airy_peak_frequency(beta, gamma) / centres, dtype=np.float64)
+
+
 def _window_energies(
-    x: NDArray[np.float64], n_scales: int, beta: float, gamma: float, max_scale: float
+    x: NDArray[np.float64], scales: NDArray[np.float64], beta: float, gamma: float
 ) -> NDArray[np.float64]:
     """Cone-of-influence-trimmed mean scale energies of one window."""
     n = len(x)
-    scales = np.logspace(0.0, np.log10(max_scale), n_scales, dtype=np.float64)
+    n_scales = len(scales)
     coefficients = airy_cwt(np.asarray(x, dtype=np.float64), scales, beta=beta, gamma=gamma)
     out = np.empty(n_scales, dtype=np.float64)
     for i, sc in enumerate(scales):
@@ -757,11 +771,14 @@ class AiryNullModel:
         gamma: float = 3.0,
         valid: NDArray[np.bool_] | None = None,
         max_missing_fraction: float = 0.2,
+        scale_grid: Literal["full_band", "log"] = "full_band",
     ) -> None:
         ref = np.asarray(history, dtype=np.float64)
         ok = np.ones(len(ref), dtype=bool) if valid is None else np.asarray(valid, dtype=bool)
         if len(ok) != len(ref):
             raise ValueError("valid must have the same length as history")
+        if scale_grid not in ("full_band", "log"):
+            raise ValueError("scale_grid must be 'full_band' or 'log'")
         if window_length < 8:
             raise ValueError("window_length must be at least 8")
         if len(ref) < 2 * window_length:
@@ -773,11 +790,22 @@ class AiryNullModel:
         self.beta = beta
         self.gamma = gamma
         self.seed = seed
+        self.scale_grid = scale_grid
         self.max_scale = max(
             float(window_length)
             * _airy_peak_frequency(beta, gamma)
             / (4.0 * math.sqrt(beta * gamma)),
             2.0,
+        )
+        # full_band: peak frequencies at the centres of n_scales equal bands
+        # from 0 to Nyquist (the partition the Haar packet baseline uses).
+        # log: scales 1 .. max_scale, log-spaced (releases up to 2.2.0.dev0);
+        # its smallest scale peaks at 1 rad/sample (about 0.16 cycles per
+        # sample), so the band from there to Nyquist is barely analysed.
+        self.scales = (
+            airy_band_scales(n_scales, beta, gamma)
+            if scale_grid == "full_band"
+            else np.logspace(0.0, np.log10(self.max_scale), n_scales, dtype=np.float64)
         )
         # Out-of-sample null: the fingerprint is built from the first half of
         # the history and the null windows are drawn from the second half, so
@@ -813,7 +841,7 @@ class AiryNullModel:
         )
 
     def _energies(self, x: NDArray[np.float64]) -> NDArray[np.float64]:
-        return _window_energies(x, self.n_scales, self.beta, self.gamma, self.max_scale)
+        return _window_energies(x, self.scales, self.beta, self.gamma)
 
     def divergence(self, window: NDArray[np.float64]) -> float:
         """Jensen-Shannon divergence (nats) of a window from the reference."""
@@ -840,6 +868,7 @@ def airy_divergence_pvalue(
     gamma: float = 3.0,
     valid: NDArray[np.bool_] | None = None,
     max_missing_fraction: float = 0.2,
+    scale_grid: Literal["full_band", "log"] = "full_band",
 ) -> AiryDivergenceCalibration:
     """Calibrate an Airy divergence against windows of nominal history.
 
@@ -869,6 +898,9 @@ def airy_divergence_pvalue(
         (passed to :class:`AiryNullModel`).  Without ``valid`` every sample
         counts as observed, so gap-filled history must be marked by the
         caller.
+    scale_grid:
+        ``"full_band"`` (default): scales centred on equal frequency bands
+        up to Nyquist; ``"log"``: the log-spaced grid of earlier releases.
 
     Returns
     -------
@@ -892,6 +924,7 @@ def airy_divergence_pvalue(
         gamma=gamma,
         valid=valid,
         max_missing_fraction=max_missing_fraction,
+        scale_grid=scale_grid,
     )
     observed = model.divergence(test)
     return AiryDivergenceCalibration(
@@ -903,4 +936,5 @@ def airy_divergence_pvalue(
         window_length=length,
         reference_length=len(reference_history),
         seed=seed,
+        scale_grid=scale_grid,
     )
