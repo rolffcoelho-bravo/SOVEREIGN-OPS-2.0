@@ -361,7 +361,7 @@ uv run --locked python scripts/research/run_darp_real_validation.py --derived da
 uv run --locked python scripts/research/render_results.py
 
 # Draw the SEES pipeline diagram (PDF + PNG)
-uv run --locked python scripts/generate_figures.py
+uv run --locked --with matplotlib python scripts/generate_figures.py
 
 # Start the API (development mode)
 uv run --locked uvicorn sovereign_ops.api:app --host 127.0.0.1 --port 8000

@@ -8,7 +8,7 @@ The result figures of releases up to 2.1.4 were removed with the withdrawn
 results (see CORRECTIONS.md).
 
 Usage:
-    python -I scripts/generate_figures.py [--output-dir figures]
+    uv run --locked --with matplotlib python scripts/generate_figures.py [--output-dir figures]
 """
 
 from __future__ import annotations
