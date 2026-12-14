@@ -1,3 +1,5 @@
+> **Historical document.** It records the project state when it was written and is superseded where it conflicts with [CORRECTIONS.md](../CORRECTIONS.md) and the real-data results in [results/darp_real_validation.md](../results/darp_real_validation.md) (14 December 2026).
+
 # G1 Report: Data Sovereignty
 
 > **Evidence scope:** This gate report records an engineering milestone verified with synthetic fixtures. It does not certify acquisition, structural audit, or empirical results on the publisher datasets. See [Status Audit](STATUS_AUDIT.md) for current evidence status.

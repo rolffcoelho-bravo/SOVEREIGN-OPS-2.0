@@ -19,10 +19,10 @@
     }
   },
   "data_manifest": {
-    "edp/T01.csv": "46bf260d50b62b7383e88a7422b2227f884bbd5a2ba2a6944fa4efb6dfce2e52",
-    "edp/T06.csv": "2dd1900e1ee3876a2ade5951a67203541bfea9beab21443df5b452989c3eeaec",
-    "edp/T07.csv": "4aad3e810d25f18aabb3d19c31c3132481d2c2b38b1963992ecf340858e27469",
-    "edp/T11.csv": "852614b9b7e627ca7f20d1904fd7ad10adbaf327c4c3afdb18b5d7bb285a9d2d",
+    "edp/T01.csv": "8ff865d585dd97d8767e3a346863f3c550d919abddcc26d659b6310cc6a53344",
+    "edp/T06.csv": "d8f04cdf29534b68b73f2bd48d3d327aedf506092f4797d45dbb2dbf5021196d",
+    "edp/T07.csv": "f14f53090fb77b59abb4604789a5c27d3fd4b472992649306385dcf4795a61ef",
+    "edp/T11.csv": "ca9935f4bae979ff1b9386dcc6684e99bc381d9a6680e0714b3805661fb7248a",
     "edp/failures.csv": "955fe278699b45724d2d18931774042167cb81e5bd415cce772484d27c63cb77",
     "esa/channel_41.csv": "e00ba034c957701a20a3427ce8e77c6f1ab1c3a5333cef3fb44d12fa5711bdfc",
     "esa/channel_42.csv": "bc13281b10d3736543e930a212b52a3ab89207ac8e475e30d434637cbe432adf",
@@ -76,14 +76,14 @@
         "alarms": 2,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0013726835964310226,
+        "false_alarm_rate": 0.000574052812858783,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
         "alarms": 126,
         "precision": 0.07142857142857142,
-        "window_recall": 0.6923076923076923,
-        "false_alarm_rate": 0.08030199039121483,
+        "window_recall": 0.1323529411764706,
+        "false_alarm_rate": 0.033582089552238806,
         "event_recall": 0.23076923076923078
       },
       "spectral_auc": {
@@ -101,7 +101,9 @@
         "n_nominal": 3484
       },
       "spectral_nominal_rejection_rate": 0.04563719862227325,
-      "asrd_change_points": 13
+      "asrd_change_points": 13,
+      "asrd_series_length": 3580,
+      "asrd_expected_false_alarms_if_no_change": 21.18
     },
     {
       "dataset_id": "ESA-AD-v2",
@@ -144,14 +146,14 @@
         "alarms": 1,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.00047732696897374703,
+        "false_alarm_rate": 0.00028694404591104734,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
         "alarms": 189,
         "precision": 0.05291005291005291,
-        "window_recall": 0.5555555555555556,
-        "false_alarm_rate": 0.08544152744630072,
+        "window_recall": 0.14925373134328357,
+        "false_alarm_rate": 0.05136298421807747,
         "event_recall": 0.2631578947368421
       },
       "spectral_auc": {
@@ -169,7 +171,9 @@
         "n_nominal": 3485
       },
       "spectral_nominal_rejection_rate": 0.04189383070301291,
-      "asrd_change_points": 13
+      "asrd_change_points": 13,
+      "asrd_series_length": 3580,
+      "asrd_expected_false_alarms_if_no_change": 21.18
     },
     {
       "dataset_id": "ESA-AD-v2",
@@ -212,14 +216,14 @@
         "alarms": 5,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.004359197907585004,
+        "false_alarm_rate": 0.0014347202295552368,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
         "alarms": 202,
         "precision": 0.034653465346534656,
-        "window_recall": 1.0,
-        "false_alarm_rate": 0.17000871839581516,
+        "window_recall": 0.1044776119402985,
+        "false_alarm_rate": 0.05595408895265423,
         "event_recall": 0.18421052631578946
       },
       "spectral_auc": {
@@ -237,7 +241,9 @@
         "n_nominal": 3485
       },
       "spectral_nominal_rejection_rate": 0.10043041606886657,
-      "asrd_change_points": 11
+      "asrd_change_points": 11,
+      "asrd_series_length": 3580,
+      "asrd_expected_false_alarms_if_no_change": 21.18
     },
     {
       "dataset_id": "ESA-AD-v2",
@@ -280,14 +286,14 @@
         "alarms": 3,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.001875,
+        "false_alarm_rate": 0.000860832137733142,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
         "alarms": 142,
         "precision": 0.08450704225352113,
-        "window_recall": 0.75,
-        "false_alarm_rate": 0.08125,
+        "window_recall": 0.1791044776119403,
+        "false_alarm_rate": 0.03730272596843615,
         "event_recall": 0.3157894736842105
       },
       "spectral_auc": {
@@ -305,7 +311,9 @@
         "n_nominal": 3485
       },
       "spectral_nominal_rejection_rate": 0.042754662840746055,
-      "asrd_change_points": 12
+      "asrd_change_points": 12,
+      "asrd_series_length": 3580,
+      "asrd_expected_false_alarms_if_no_change": 21.18
     },
     {
       "dataset_id": "ESA-AD-v2",
@@ -348,14 +356,14 @@
         "alarms": 2,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0012113870381586917,
+        "false_alarm_rate": 0.0005738880918220947,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
         "alarms": 147,
         "precision": 0.06802721088435375,
-        "window_recall": 0.6666666666666666,
-        "false_alarm_rate": 0.08298001211387038,
+        "window_recall": 0.14925373134328357,
+        "false_alarm_rate": 0.03931133428981349,
         "event_recall": 0.2631578947368421
       },
       "spectral_auc": {
@@ -373,7 +381,9 @@
         "n_nominal": 3485
       },
       "spectral_nominal_rejection_rate": 0.03012912482065997,
-      "asrd_change_points": 12
+      "asrd_change_points": 12,
+      "asrd_series_length": 3580,
+      "asrd_expected_false_alarms_if_no_change": 21.18
     },
     {
       "dataset_id": "ESA-AD-v2",
@@ -416,14 +426,14 @@
         "alarms": 4,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.002244668911335578,
+        "false_alarm_rate": 0.0011474469305794606,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
         "alarms": 281,
         "precision": 0.03914590747330961,
-        "window_recall": 0.7857142857142857,
-        "false_alarm_rate": 0.15151515151515152,
+        "window_recall": 0.16666666666666666,
+        "false_alarm_rate": 0.0774526678141136,
         "event_recall": 0.2972972972972973
       },
       "spectral_auc": {
@@ -441,7 +451,9 @@
         "n_nominal": 3486
       },
       "spectral_nominal_rejection_rate": 0.11216293746414228,
-      "asrd_change_points": 10
+      "asrd_change_points": 10,
+      "asrd_series_length": 3580,
+      "asrd_expected_false_alarms_if_no_change": 21.18
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -469,47 +481,49 @@
       "outcomes": {
         "SUPPORTED_ALERT": 2,
         "INVESTIGATE": 43,
-        "NO_ALERT": 90,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 112,
+        "NO_ALERT": 89,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 113,
         "BLOCK_DATA_INTEGRITY": 264
       },
       "raw_detector": {
         "alarms": 48,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.15584415584415584,
+        "false_alarm_rate": 0.09542743538767395,
         "event_recall": 0.0
       },
       "darp_supported_alert": {
         "alarms": 2,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.014925373134328358,
+        "false_alarm_rate": 0.003976143141153081,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
         "alarms": 45,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.3358208955223881,
+        "false_alarm_rate": 0.08946322067594434,
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.5,
-        "haar": 0.2714285714285714,
+        "airy": 0.49640287769784175,
+        "haar": 0.2733812949640288,
         "airy_ci95": [
           0.0,
           1.0
         ],
         "haar_ci95": [
           0.0,
-          0.6794117171478662
+          0.6834337596479744
         ],
         "n_anomalous": 1,
-        "n_nominal": 140
+        "n_nominal": 139
       },
-      "spectral_nominal_rejection_rate": 0.10714285714285714,
-      "asrd_change_points": 4
+      "spectral_nominal_rejection_rate": 0.1079136690647482,
+      "asrd_change_points": 4,
+      "asrd_series_length": 140,
+      "asrd_expected_false_alarms_if_no_change": 0.83
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -537,47 +551,49 @@
       "outcomes": {
         "SUPPORTED_ALERT": 1,
         "INVESTIGATE": 28,
-        "NO_ALERT": 116,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 100,
+        "NO_ALERT": 115,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 101,
         "BLOCK_DATA_INTEGRITY": 266
       },
       "raw_detector": {
         "alarms": 12,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.04411764705882353,
+        "false_alarm_rate": 0.025477707006369428,
         "event_recall": 0.0
       },
       "darp_supported_alert": {
         "alarms": 1,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.007575757575757576,
+        "false_alarm_rate": 0.0021231422505307855,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
         "alarms": 29,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.2196969696969697,
+        "false_alarm_rate": 0.06157112526539278,
         "event_recall": 0.0
       },
       "spectral_auc": {
-        "airy": 0.417420814479638,
-        "haar": 0.5735294117647058,
+        "airy": 0.41766381766381766,
+        "haar": 0.5766381766381766,
         "airy_ci95": [
-          0.26292245630018796,
-          0.5719191726590881
+          0.2630619468324609,
+          0.5722656884951745
         ],
         "haar_ci95": [
-          0.40444593575325316,
-          0.7426128877761585
+          0.40743072708246786,
+          0.7458456261938854
         ],
         "n_anomalous": 13,
-        "n_nominal": 136
+        "n_nominal": 135
       },
-      "spectral_nominal_rejection_rate": 0.16176470588235295,
-      "asrd_change_points": 9
+      "spectral_nominal_rejection_rate": 0.16296296296296298,
+      "asrd_change_points": 9,
+      "asrd_series_length": 148,
+      "asrd_expected_false_alarms_if_no_change": 0.88
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -613,7 +629,7 @@
         "alarms": 15,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.05102040816326531,
+        "false_alarm_rate": 0.03138075313807531,
         "event_recall": 0.0
       },
       "darp_supported_alert": {
@@ -627,7 +643,7 @@
         "alarms": 9,
         "precision": 0.0,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.07086614173228346,
+        "false_alarm_rate": 0.01882845188284519,
         "event_recall": 0.0
       },
       "spectral_auc": {
@@ -645,7 +661,9 @@
         "n_nominal": 137
       },
       "spectral_nominal_rejection_rate": 0.014598540145985401,
-      "asrd_change_points": 2
+      "asrd_change_points": 2,
+      "asrd_series_length": 145,
+      "asrd_expected_false_alarms_if_no_change": 0.86
     },
     {
       "dataset_id": "EDP-SCADA-v2",
@@ -673,15 +691,15 @@
       "outcomes": {
         "SUPPORTED_ALERT": 0,
         "INVESTIGATE": 12,
-        "NO_ALERT": 146,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 113,
+        "NO_ALERT": 145,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 114,
         "BLOCK_DATA_INTEGRITY": 241
       },
       "raw_detector": {
         "alarms": 21,
         "precision": 0.14285714285714285,
-        "window_recall": 0.16666666666666666,
-        "false_alarm_rate": 0.05504587155963303,
+        "window_recall": 0.125,
+        "false_alarm_rate": 0.036885245901639344,
         "event_recall": 0.3333333333333333
       },
       "darp_supported_alert": {
@@ -694,26 +712,28 @@
       "darp_alert_or_investigate": {
         "alarms": 12,
         "precision": 0.08333333333333333,
-        "window_recall": 0.25,
-        "false_alarm_rate": 0.07142857142857142,
+        "window_recall": 0.041666666666666664,
+        "false_alarm_rate": 0.022540983606557378,
         "event_recall": 0.3333333333333333
       },
       "spectral_auc": {
-        "airy": 0.32249786142001713,
-        "haar": 0.5278015397775877,
+        "airy": 0.3218588640275387,
+        "haar": 0.5292598967297762,
         "airy_ci95": [
-          0.1449499094915445,
-          0.5000458133484897
+          0.1444844355321166,
+          0.49923329252296084
         ],
         "haar_ci95": [
-          0.30562264044989107,
-          0.7499804391052843
+          0.3069061162061992,
+          0.7516136772533533
         ],
         "n_anomalous": 7,
-        "n_nominal": 167
+        "n_nominal": 166
       },
-      "spectral_nominal_rejection_rate": 0.023952095808383235,
-      "asrd_change_points": 10
+      "spectral_nominal_rejection_rate": 0.024096385542168676,
+      "asrd_change_points": 10,
+      "asrd_series_length": 173,
+      "asrd_expected_false_alarms_if_no_change": 1.02
     },
     {
       "dataset_id": "FRED-MARKET-v1",
@@ -765,8 +785,8 @@
       "darp_alert_or_investigate": {
         "alarms": 11,
         "precision": 0.09090909090909091,
-        "window_recall": 0.09090909090909091,
-        "false_alarm_rate": 0.1111111111111111,
+        "window_recall": 0.08333333333333333,
+        "false_alarm_rate": 0.10989010989010989,
         "event_recall": 0.3333333333333333
       },
       "spectral_auc": {
@@ -784,7 +804,9 @@
         "n_nominal": 91
       },
       "spectral_nominal_rejection_rate": 0.08791208791208792,
-      "asrd_change_points": 3
+      "asrd_change_points": 3,
+      "asrd_series_length": 103,
+      "asrd_expected_false_alarms_if_no_change": 0.61
     }
   ],
   "threshold_portability": [

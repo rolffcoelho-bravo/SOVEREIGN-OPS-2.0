@@ -1,3 +1,5 @@
+> **Historical document.** It records the project state when it was written and is superseded where it conflicts with [CORRECTIONS.md](../CORRECTIONS.md) and the real-data results in [results/darp_real_validation.md](../results/darp_real_validation.md) (14 December 2026).
+
 # Pre-event exposure under unresolved clocks
 
 This analysis measures whether the filtered F95 source *contains timestamped

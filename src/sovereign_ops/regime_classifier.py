@@ -14,8 +14,11 @@ provable average-run-length guarantees:
 
 Alarm fires when S⁺_t > h or S⁻_t > h.
 
-The in-control ARL₀ = exp(2hk/σ²) / (2hk/σ²) gives the expected
-number of observations between false alarms.
+``build_change_point_series`` applies this to AR(1)-prewhitened residuals
+standardised on the reference quarter, so k and h are in standard-deviation
+units.  Its reported in-control ARL₀ is the two-sided value, half of
+Siegmund's one-sided approximation (exp(2kb) − 2kb − 1) / (2k²) with
+b = h + 1.166: the expected number of observations between false alarms.
 
 **Pillar 3: Entropy-Signature Regime Classification:**
 

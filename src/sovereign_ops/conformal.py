@@ -108,14 +108,14 @@ def calibrate_conformal(
     # With fewer than 1/epsilon - 1 scores the finite-sample quantile is
     # +infinity; the largest score is used and the calibration is flagged as
     # carrying no finite-sample guarantee.
-    finite_sample_valid = math.ceil((1.0 - significance_level) * (n + 1)) <= n
-    adjusted_level = math.ceil((1.0 - significance_level) * (n + 1)) / n
-    adjusted_level = min(adjusted_level, 1.0)
+    # k = ceil((1 - eps)(n + 1)); the small tolerance stops floating-point
+    # error (e.g. 0.9 * 10 = 9.000000000000002) from moving k up one rank.
+    k = math.ceil((1.0 - significance_level) * (n + 1) - 1e-9)
+    finite_sample_valid = k <= n
 
     sorted_scores = np.sort(clean)
-    # Quantile index (0-based)
-    idx = min(int(math.ceil(adjusted_level * n)) - 1, n - 1)
-    idx = max(idx, 0)
+    # k-th smallest score (0-based index k - 1), capped at the largest score
+    idx = min(max(k, 1), n) - 1
     threshold = float(sorted_scores[idx])
 
     # Provenance hash of calibration scores

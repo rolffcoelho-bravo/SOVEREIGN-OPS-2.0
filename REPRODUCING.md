@@ -175,8 +175,10 @@ scope and the remaining quality profiling and timestamp-semantic decisions.
 
 ## Step 5: Model training and evaluation (G3+)
 
-Real-data modeling remains pending source reconciliation and a frozen
-[evaluation protocol](EVALUATION_PROTOCOL.md). The synthetic pipeline accepts
+The real-data validation is reproduced with `scripts/research/prepare_real_data.py`
+and `scripts/research/run_darp_real_validation.py` (protocol in the script
+docstring; results in `results/darp_real_validation.json`). The paragraphs
+below describe the earlier synthetic engineering pipeline. The synthetic pipeline accepts
 one asset, signal and unit per run. It rejects repeated observation keys and
 source hashes absent from the acquisition manifest. Fractions apply to distinct
 timestamps, with ties kept together. Calibration rows are reserved but their

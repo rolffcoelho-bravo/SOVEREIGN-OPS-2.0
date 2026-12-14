@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Generate publication-quality figures for SOVEREIGN-OPS-2.0.
 
-Produces PDF and PNG figures that contain no empirical results:
-  1. DARP 10-Gate Architecture: multi-phase flowchart
-  2. SEES Evidence Fusion Pipeline: layered composition with data flow
-  3. DARP Gate Progress: horizontal Gantt-style with phase groupings
+Produces the SEES pipeline diagram (PDF and PNG).  It contains no
+empirical results.
 
 The result figures of releases up to 2.1.4 were removed with the withdrawn
 results (see CORRECTIONS.md).
@@ -22,10 +20,8 @@ from typing import Final
 import matplotlib
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
-import numpy as np
 from matplotlib.figure import Figure
 from matplotlib.patches import FancyBboxPatch
-from matplotlib.ticker import FuncFormatter
 
 matplotlib.use("Agg")  # headless rendering
 
@@ -47,12 +43,12 @@ WHITE: Final = "#ffffff"
 SECT_AERO: Final = "#1565c0"  # Aerospace: deep blue
 SECT_ENRG: Final = "#2e7d32"  # Energy: forest green
 SECT_FIN: Final = "#e65100"  # Financial: burnt orange
-SECT_CYB: Final = "#6a1b9a"  # Cyber: deep purple
+PILLAR4: Final = "#6a1b9a"  # Fourth SEES pillar: deep purple
 
 SECT_AERO_LIGHT: Final = "#bbdefb"
 SECT_ENRG_LIGHT: Final = "#c8e6c9"
 SECT_FIN_LIGHT: Final = "#ffe0b2"
-SECT_CYB_LIGHT: Final = "#e1bee7"
+PILLAR4_LIGHT: Final = "#e1bee7"
 
 # Regime palette
 REGIME_CALM: Final = "#43a047"
@@ -116,187 +112,7 @@ def _save(fig: Figure, name: str, output_dir: Path) -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════
-# Figure 1: DARP 10-Gate Architecture (Full-width)
-# ═══════════════════════════════════════════════════════════════════
-
-
-def fig_darp_architecture(output_dir: Path) -> None:
-    """Multi-phase DARP architecture with gradient backgrounds."""
-    fig, ax = plt.subplots(figsize=(7.2, 3.6))
-    ax.set_xlim(-0.2, 15.6)
-    ax.set_ylim(-0.5, 5.2)
-    ax.axis("off")
-    fig.patch.set_facecolor(WHITE)
-
-    phases = [
-        (
-            "Phase I\nData Integrity",
-            [
-                ("G0", "Schema\nDef."),
-                ("G1", "Source\nVerify"),
-                ("G2", "Quality\nProfile"),
-            ],
-            SECT_AERO_LIGHT,
-            SECT_AERO,
-        ),
-        (
-            "Phase II\nSpectral Analysis",
-            [
-                ("G3", "Airy\nWavelet"),
-                ("G4", "Rényi\nEntropy"),
-                ("G5", "SEES\nFusion"),
-            ],
-            SECT_ENRG_LIGHT,
-            SECT_ENRG,
-        ),
-        (
-            "Phase III\nTemporal Tracking",
-            [
-                ("G6", "CUSUM\nDetect"),
-                ("G7", "PAM\nCluster"),
-                ("G8", "ASRD\nAdapt"),
-            ],
-            SECT_FIN_LIGHT,
-            SECT_FIN,
-        ),
-        (
-            "Phase IV\nTransfer",
-            [
-                ("G9", "CDTV\nValidate"),
-            ],
-            SECT_CYB_LIGHT,
-            SECT_CYB,
-        ),
-    ]
-
-    gw = 1.1
-    gs = 0.12
-    phase_pad = 0.2
-    phase_gap = 0.35
-
-    x = 0.0
-    gate_positions: list[tuple[float, float]] = []
-
-    for _idx, (phase_name, gates, bg, border) in enumerate(phases):
-        w = len(gates) * gw + (len(gates) - 1) * gs + 2 * phase_pad
-
-        # Phase background with rounded corners
-        rect = FancyBboxPatch(
-            (x, 0.3),
-            w,
-            4.2,
-            boxstyle="round,pad=0.12",
-            facecolor=bg,
-            edgecolor=border,
-            linewidth=1.2,
-            alpha=0.7,
-        )
-        ax.add_patch(rect)
-
-        # Phase title
-        ax.text(
-            x + w / 2,
-            4.15,
-            phase_name,
-            ha="center",
-            va="center",
-            fontsize=7.5,
-            fontweight="bold",
-            color=border,
-            family="serif",
-            linespacing=1.2,
-        )
-
-        for i, (gate_id, gate_name) in enumerate(gates):
-            gx = x + phase_pad + i * (gw + gs)
-            gy = 1.1
-            gh = 2.2
-
-            # Gate box: white with colored left accent
-            gate_rect = FancyBboxPatch(
-                (gx, gy),
-                gw,
-                gh,
-                boxstyle="round,pad=0.06",
-                facecolor=WHITE,
-                edgecolor=border,
-                linewidth=0.8,
-            )
-            ax.add_patch(gate_rect)
-
-            # Left accent bar
-            accent = mpatches.Rectangle(
-                (gx, gy),
-                0.08,
-                gh,
-                facecolor=border,
-                edgecolor="none",
-            )
-            ax.add_patch(accent)
-
-            # Gate ID (bold)
-            ax.text(
-                gx + gw / 2,
-                gy + gh * 0.68,
-                gate_id,
-                ha="center",
-                va="center",
-                fontsize=10,
-                fontweight="bold",
-                color=SLATE,
-                family="serif",
-            )
-            # Gate description
-            ax.text(
-                gx + gw / 2,
-                gy + gh * 0.3,
-                gate_name,
-                ha="center",
-                va="center",
-                fontsize=6.5,
-                color=GRAY_500,
-                family="serif",
-                linespacing=1.1,
-            )
-
-            gate_positions.append((gx + gw / 2, gy + gh / 2))
-
-        x += w + phase_gap
-
-    # Flow arrows between gates
-    for i in range(len(gate_positions) - 1):
-        x1 = gate_positions[i][0] + gw / 2 - 0.05
-        x2 = gate_positions[i + 1][0] - gw / 2 + 0.05
-        y_arr = 2.2
-        ax.annotate(
-            "",
-            xy=(x2, y_arr),
-            xytext=(x1, y_arr),
-            arrowprops={
-                "arrowstyle": "->,head_width=0.15,head_length=0.08",
-                "color": GRAY_500,
-                "linewidth": 0.8,
-            },
-        )
-
-    # Title
-    ax.text(
-        7.7,
-        -0.1,
-        "Domain-Aware Reliability Protocol (DARP): 10-Gate Framework",
-        ha="center",
-        va="center",
-        fontsize=9,
-        fontstyle="italic",
-        color=GRAY_500,
-        family="serif",
-    )
-
-    _save(fig, "darp_architecture", output_dir)
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Figure 2: SEES Evidence Fusion Pipeline
+# SEES Evidence Fusion Pipeline
 # ═══════════════════════════════════════════════════════════════════
 
 
@@ -344,8 +160,8 @@ def fig_sees_pipeline(output_dir: Path) -> None:
             "Evidence Fusion",
             "$\\mathrm{Bel}(A)\\!=\\!\\sum_{B \\subseteq A}\\!m(B)$",
             8.5,
-            SECT_CYB,
-            SECT_CYB_LIGHT,
+            PILLAR4,
+            PILLAR4_LIGHT,
             3.1,
         ),
     ]
@@ -479,7 +295,7 @@ def fig_sees_pipeline(output_dir: Path) -> None:
         ha="left",
         va="center",
         fontsize=7,
-        color=SECT_CYB,
+        color=PILLAR4,
         family="serif",
         fontweight="bold",
     )
@@ -502,167 +318,12 @@ def fig_sees_pipeline(output_dir: Path) -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════
-# Figure 7: Gate Progress: Horizontal Gantt-style
-# ═══════════════════════════════════════════════════════════════════
-
-
-def fig_gate_progress(output_dir: Path) -> None:
-    """Horizontal bars showing gate completion with phase groupings."""
-    gates = [
-        ("G0: Schema Definition", 1.0, SECT_AERO),
-        ("G1: Source Verification", 1.0, SECT_AERO),
-        ("G2: Quality Profiling", 1.0, SECT_AERO),
-        ("G3: Airy Wavelet Analysis", 1.0, SECT_ENRG),
-        ("G4: Rényi Entropy", 1.0, SECT_ENRG),
-        ("G5: SEES Fusion", 1.0, SECT_ENRG),
-        ("G6: CUSUM Detection", 1.0, SECT_FIN),
-        ("G7: PAM Clustering", 1.0, SECT_FIN),
-        ("G8: ASRD Adaptation", 1.0, SECT_FIN),
-        ("G9: CDTV Validation", 1.0, SECT_CYB),
-    ]
-
-    fig, ax = plt.subplots(figsize=(8.5, 3.8))
-
-    y = np.arange(len(gates))[::-1]
-
-    for i, (_name, pct, color) in enumerate(gates):
-        # Background bar
-        ax.barh(
-            y[i],
-            1.0,
-            0.55,
-            color=GRAY_100,
-            edgecolor=GRAY_300,
-            linewidth=0.4,
-            zorder=1,
-        )
-        # Progress bar
-        ax.barh(
-            y[i],
-            pct,
-            0.55,
-            color=color,
-            alpha=0.8,
-            edgecolor=color,
-            linewidth=0.6,
-            zorder=2,
-        )
-        # Checkmark inside bar
-        ax.text(
-            pct - 0.03,
-            y[i],
-            "✓",
-            ha="right",
-            va="center",
-            fontsize=8,
-            color=WHITE,
-            fontweight="bold",
-        )
-
-    ax.set_yticks(y)
-    ax.set_yticklabels([g[0] for g in gates], fontsize=8)
-    ax.set_xlim(0, 1.38)
-    ax.set_xlabel("Completion", fontsize=9)
-    ax.xaxis.set_major_formatter(
-        FuncFormatter(
-            lambda val, _: f"{val:.0%}" if val <= 1.0 else "",
-        )
-    )
-    ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.spines["left"].set_visible(False)
-    ax.tick_params(axis="y", length=0)
-    ax.xaxis.grid(True, alpha=0.2, linewidth=0.4)
-    ax.set_axisbelow(True)
-
-    # Phase brackets: positioned well clear of the 100% bar end
-    phase_spans: list[tuple[int, int, str, str]] = [
-        (7, 9, "Phase I\nData Integrity", SECT_AERO),
-        (4, 6, "Phase II\nSpectral", SECT_ENRG),
-        (1, 3, "Phase III\nTemporal", SECT_FIN),
-        (0, 0, "Phase IV\nTransfer", SECT_CYB),
-    ]
-    for y_lo, y_hi, label, color in phase_spans:
-        y_mid = (y_lo + y_hi) / 2
-        # Percentage label per bar (single, right-aligned near bracket)
-        for yi in range(y_lo, y_hi + 1):
-            ax.text(
-                1.03,
-                yi,
-                "100%",
-                ha="left",
-                va="center",
-                fontsize=7.5,
-                fontweight="bold",
-                color=color,
-                family="serif",
-            )
-        # Bracket line
-        if y_hi > y_lo:
-            ax.plot(
-                [1.17, 1.17],
-                [y_lo - 0.2, y_hi + 0.2],
-                color=color,
-                linewidth=1.0,
-                clip_on=False,
-            )
-            ax.plot(
-                [1.15, 1.17],
-                [y_lo - 0.2, y_lo - 0.2],
-                color=color,
-                linewidth=1.0,
-                clip_on=False,
-            )
-            ax.plot(
-                [1.15, 1.17],
-                [y_hi + 0.2, y_hi + 0.2],
-                color=color,
-                linewidth=1.0,
-                clip_on=False,
-            )
-        else:
-            ax.plot(
-                [1.15, 1.17],
-                [y_lo, y_lo],
-                color=color,
-                linewidth=1.0,
-                clip_on=False,
-            )
-        # Phase label: far right, no overlap
-        ax.text(
-            1.20,
-            y_mid,
-            label,
-            ha="left",
-            va="center",
-            fontsize=6.5,
-            color=color,
-            fontweight="bold",
-            family="serif",
-            linespacing=1.1,
-        )
-
-    ax.set_title(
-        "DARP Gate Completion Status: All 10 Gates Passed",
-        fontsize=10,
-        fontweight="bold",
-        pad=10,
-    )
-
-    _save(fig, "gate_progress", output_dir)
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Figure 8: Methodology Comparison Radar
-# ═══════════════════════════════════════════════════════════════════
-
-
-# ═══════════════════════════════════════════════════════════════════
 # Main
 # ═══════════════════════════════════════════════════════════════════
 
 
 def main() -> None:
-    """Generate all publication figures."""
+    """Generate the SEES pipeline diagram."""
     parser = argparse.ArgumentParser(
         description="Generate publication-quality figures",
     )
@@ -678,9 +339,7 @@ def main() -> None:
     _journal_style()
 
     print("Generating publication-quality figures ...")
-    fig_darp_architecture(args.output_dir)
     fig_sees_pipeline(args.output_dir)
-    fig_gate_progress(args.output_dir)
     print(f"\nAll figures saved to {args.output_dir}/")
 
 

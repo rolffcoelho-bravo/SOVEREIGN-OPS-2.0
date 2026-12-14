@@ -1,3 +1,5 @@
+> **Historical document.** It records the project state when it was written and is superseded where it conflicts with [CORRECTIONS.md](../CORRECTIONS.md) and the real-data results in [results/darp_real_validation.md](../results/darp_real_validation.md) (14 December 2026).
+
 # Official source review
 
 Reviewed 2026-11-18. Only metadata, documentation, and benchmark source text were
