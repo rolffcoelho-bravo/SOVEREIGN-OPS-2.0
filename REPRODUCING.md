@@ -29,12 +29,14 @@ make verify
 This runs lint, format check, strict type checking, the test suite, the HTTP
 smoke test, the secret scanner, and a dependency vulnerability audit.
 
-Known open item on branch `fix/real-data-integrity`: the secret scanner
-(`detect-secrets`, hex high-entropy plugin) flags the SHA-256 digests of the
-public datasets in `DATASET_REGISTRY.json` and `results/darp_real_validation.json`.
-They are dataset checksums, not credentials, but the scan step fails until the
-owner decides how to handle them (for example a reviewed detect-secrets
-baseline). Every other step passes.
+The secret scanner (`detect-secrets`) flags the SHA-256 digests of the public
+datasets and derived files in `DATASET_REGISTRY.json` and `results/*.json`
+(hex high-entropy plugin). They are checksums of public data, not
+credentials, and publishing them is what lets anyone verify the inputs.
+`scripts/check_secrets.py` waives exactly those findings: only that plugin,
+only in those files, and only on lines whose value is a single 64-character
+hex digest (counted in `waived_provenance_digests`). Every other finding still
+fails the scan; `tests/test_check_secrets.py` checks the waiver's limits.
 
 ## Step 2: Run the quickstart vignette
 

@@ -375,7 +375,7 @@ curl http://127.0.0.1:8000/health/live
 **Full verification pipeline:**
 
 ```bash
-uv run --locked python scripts/verify.py     # all checks (see REPRODUCING.md for the open secret-scan item)
+uv run --locked python scripts/verify.py     # all 9 checks (writes evidence/g0/)
 uv run --locked mypy --strict src/            # Strict type checking
 uv run --locked ruff check .                  # Lint
 uv run --locked ruff format --check .         # Format verification
