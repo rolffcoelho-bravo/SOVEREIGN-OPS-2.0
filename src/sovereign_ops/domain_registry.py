@@ -11,8 +11,6 @@ Sectors
 - **Energy** (EDP-SCADA-v2): Wind turbine SCADA signals.
 - **Financial** (FRED-MARKET-v1): Market regime detection from
   macroeconomic time series.
-- **Defense** (CICIDS-2017): Network intrusion detection from flow
-  features.
 
 Each ``DomainConfig`` is a frozen Pydantic contract, ensuring that
 pipeline configurations are immutable and hashable once constructed.
@@ -229,56 +227,10 @@ _FINANCIAL_CONFIG = DomainConfig(
 )
 
 
-_DEFENSE_CONFIG = DomainConfig(
-    dataset_id="CICIDS-2017",
-    sector="defense",
-    display_name="CICIDS-2017 Network Intrusion",
-    description=(
-        "Network flow features from the Canadian Institute for "
-        "Cybersecurity Intrusion Detection Systems dataset (2017).  "
-        "Covers 5 days of normal and attack traffic including DDoS, "
-        "port scans, brute force, web attacks, and infiltration."
-    ),
-    doi="10.1007/978-3-319-98989-1_9",
-    license_id="CC-BY-4.0",
-    version="2017",
-    source_url="https://www.unb.ca/cic/datasets/ids-2017.html",
-    file_format="csv",
-    expected_size_mb=6500.0,
-    spectral=SpectralConfig(
-        n_scales=32,
-        jsd_reference_window=5000,  # more samples needed for network data
-        entropy_bins=128,
-    ),
-    thresholds=DecisionThresholds(
-        min_coverage=0.90,  # defense requires high coverage
-        min_f1=0.70,
-        alert_confidence=0.92,  # high confidence needed for threat alerts
-        investigate_confidence=0.60,
-        max_missing_fraction=0.05,
-        abstention_rate_ceiling=0.30,
-        conformal_significance=0.03,  # tighter significance for security
-    ),
-    primary_signals=(
-        "flow_bytes_per_s",
-        "flow_packets_per_s",
-        "flow_duration",
-        "flow_iat_mean",
-        "fwd_packets",
-        "bwd_packets",
-    ),
-    derived_signals=("packet_ratio", "flow_intensity", "iat_cv"),
-    cusum_drift=0.4,
-    cusum_threshold=4.5,
-    regime_min_cluster_size=25,
-)
-
-
 DOMAIN_REGISTRY: dict[str, DomainConfig] = {
     "ESA-AD-v2": _AEROSPACE_CONFIG,
     "EDP-SCADA-v2": _ENERGY_CONFIG,
     "FRED-MARKET-v1": _FINANCIAL_CONFIG,
-    "CICIDS-2017": _DEFENSE_CONFIG,
 }
 """Maps each registered ``DatasetId`` to its frozen ``DomainConfig``."""
 

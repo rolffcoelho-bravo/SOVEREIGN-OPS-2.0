@@ -200,7 +200,6 @@ independently DOI-pinned). To run the full pipeline:
 | Aerospace  | ESA Spacecraft Anomaly v2     | 10.5281/zenodo.15237121          |
 | Energy     | EDP Wind Turbine SCADA v2     | 10.17632/zjxjnjp3xs.2            |
 | Financial  | FRED Economic Indicators      | fred.stlouisfed.org              |
-| Defense    | CICIDS-2017                   | 10.1007/978-3-319-98989-1_9      |
 
 ## Verification
 

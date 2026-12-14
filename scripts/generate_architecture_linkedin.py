@@ -218,7 +218,6 @@ sectors = [
     ("ESA", "Aerospace"),
     ("EDP SCADA", "Energy"),
     ("FRED", "Financial"),
-    ("CICIDS", "Defence"),
 ]
 badge_y = 0.06
 badge_w = 0.12
