@@ -18,7 +18,7 @@ Datasets
   and is read as UTC, consistent with the Mendeley v2 description (UTC
   timestamps in ISO 8601) and EDP's pages (GMT); see DATA_RIGHTS.md.
   Duplicate SCADA timestamps with conflicting values are set to missing.
-* UST-NBER-v1: US Treasury Daily Par Yield Curve Rates, 10-year tenor,
+* UST-NBER-v1: US Treasury Daily Par Yield Curve Rates, 2-, 5- and 10-year tenors,
   calendar years 1990 to 2025 (one CSV per year from home.treasury.gov), with
   recession months from the NBER business cycle chronology
   (reference/nber_business_cycle_dates.csv).  Labels never come from model

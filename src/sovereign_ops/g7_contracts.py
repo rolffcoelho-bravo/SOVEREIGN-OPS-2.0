@@ -343,7 +343,8 @@ class AiryDivergenceCalibration(Contract):
     window_length: Annotated[int, Field(strict=True, ge=2)]
     reference_length: Annotated[int, Field(strict=True, ge=2)]
     seed: Annotated[int, Field(strict=True, ge=0)]
-    scale_grid: Literal["full_band", "log"] = "full_band"
+    # Records written before this field existed used the log grid.
+    scale_grid: Literal["full_band", "log"] = "log"
 
 
 class ConformalPredictionSet(Contract):

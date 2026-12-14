@@ -492,14 +492,10 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
         m = 0.5 * (p + r)
         return float(0.5 * np.sum(p * np.log(p / m)) + 0.5 * np.sum(r * np.log(r / m)))
 
-    # Same reference data as the Airy fingerprint: nominal calibration windows
-    # inside the first half of the calibration history.
-    cal_windows = [
-        interpolate(asset.values[s : s + asset.window])
-        for s, ok in zip(win.start, cal_nominal, strict=True)
-        if ok and s + asset.window <= cal_end // 2
-    ]
-    haar_ref = np.mean([haar_energy(x) for x in cal_windows], axis=0)
+    # Same reference blocks as the Airy fingerprint (identical sample ranges).
+    haar_ref = np.mean(
+        [haar_energy(history[st : st + asset.window]) for st in model.reference_starts], axis=0
+    )
     lo_band, hi_band = np.nanpercentile(win.median[cal_nominal], [0.5, 99.5])
 
     outcomes: list[str] = []

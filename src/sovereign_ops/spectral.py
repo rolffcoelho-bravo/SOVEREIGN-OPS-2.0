@@ -708,18 +708,29 @@ def airy_spectral_divergence(
 # ---------------------------------------------------------------------------
 
 
-def airy_band_scales(n_scales: int, beta: float = 3.0, gamma: float = 3.0) -> NDArray[np.float64]:
+def airy_band_scales(
+    n_scales: int,
+    beta: float = 3.0,
+    gamma: float = 3.0,
+    max_scale: float | None = None,
+) -> NDArray[np.float64]:
     """Scales whose peak frequencies are the centres of a uniform frequency partition.
 
-    The band [0, pi] (radians per sample, up to Nyquist) is split into
-    ``n_scales`` equal bands, the partition of a wavelet packet tree with
-    ``n_scales`` leaves; the scale for band k peaks at pi (k + 1/2) / n_scales.
-    Returned from the highest frequency (smallest scale) to the lowest.
+    The band [omega_min, pi] (radians per sample, up to Nyquist) is split into
+    ``n_scales`` equal bands and the scale for band k peaks at its centre.
+    ``omega_min`` is 0, or omega_p / max_scale when ``max_scale`` is given, so
+    no band needs a wavelet longer than the window allows.  With
+    omega_min = 0 this is the partition of a wavelet packet tree with
+    ``n_scales`` leaves.  Returned largest scale (lowest frequency) first.
     """
     if n_scales < 1:
         raise ValueError("n_scales must be positive")
-    centres = np.pi * (np.arange(n_scales, dtype=np.float64) + 0.5) / n_scales
-    return np.asarray(_airy_peak_frequency(beta, gamma) / centres, dtype=np.float64)
+    peak = _airy_peak_frequency(beta, gamma)
+    low = 0.0 if max_scale is None else peak / max_scale
+    if not 0.0 <= low < np.pi:
+        raise ValueError("max_scale is too small for any band below Nyquist")
+    centres = low + (np.pi - low) * (np.arange(n_scales, dtype=np.float64) + 0.5) / n_scales
+    return np.asarray(peak / centres, dtype=np.float64)
 
 
 def _window_energies(
@@ -798,12 +809,14 @@ class AiryNullModel:
             2.0,
         )
         # full_band: peak frequencies at the centres of n_scales equal bands
-        # from 0 to Nyquist (the partition the Haar packet baseline uses).
+        # from omega_p / max_scale to Nyquist (close to the partition the Haar
+        # packet baseline uses; the lower edge keeps every wavelet within the
+        # window-length cap).
         # log: scales 1 .. max_scale, log-spaced (releases up to 2.2.0.dev0);
         # its smallest scale peaks at 1 rad/sample (about 0.16 cycles per
         # sample), so the band from there to Nyquist is barely analysed.
         self.scales = (
-            airy_band_scales(n_scales, beta, gamma)
+            airy_band_scales(n_scales, beta, gamma, max_scale=self.max_scale)
             if scale_grid == "full_band"
             else np.logspace(0.0, np.log10(self.max_scale), n_scales, dtype=np.float64)
         )
@@ -821,11 +834,12 @@ class AiryNullModel:
 
         ref_missing = missing_counts(ok[:half])
         n_blocks = len(reference_part) // window_length
-        blocks = [
-            reference_part[k * window_length : (k + 1) * window_length]
+        self.reference_starts = [
+            k * window_length
             for k in range(n_blocks)
             if ref_missing[k * window_length] <= max_missing
         ]
+        blocks = [reference_part[st : st + window_length] for st in self.reference_starts]
         if not blocks:
             raise ValueError("no reference block meets the missing-data limit")
         self.reference_energy = np.mean([self._energies(b) for b in blocks], axis=0)

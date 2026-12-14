@@ -91,7 +91,7 @@ Standard anomaly detectors give you a score. DARP gives you a **verdict with an 
 
 The spectral engine uses the **Airy wavelet**, the generalized Morse wavelet with β = 3 and γ = 3 (Lilly and Olhede, 2009). From release 2.2.0 the transform pads by reflection, discards coefficients inside the cone of influence, caps the largest scale so the wavelet fits inside the window, and reports divergences as **Monte Carlo p-values against nominal history** (`AiryNullModel`, `airy_divergence_pvalue`; given a mask of observed samples, reference and null windows are drawn only from stretches with at most 20% gap-filled samples, as the validation does) instead of raw Jensen-Shannon values, which have no common meaning across domains or transforms.
 
-Earlier releases compared raw Airy and Haar divergences on generated signals and reported a 1.2× to 3.6× Airy advantage. Those generated signals are not evidence and the claim is withdrawn. The real-data comparison is in the validation section below. Both transforms now use the same 16 equal frequency bands up to Nyquist and the same reference data (release 2.2.0 corrected an Airy scale grid that barely covered the upper two thirds of the band). On ESA telemetry the calibrated Airy divergence separates anomalous from nominal windows with AUC 0.86 to 0.93, slightly below the Haar baseline (0.89 to 0.93; the confidence intervals overlap on every channel). On the four US Treasury series Airy is above Haar on all four, but neither method separates recession windows from expansion windows better than chance.
+Earlier releases compared raw Airy and Haar divergences on generated signals and reported a 1.2× to 3.6× Airy advantage. Those generated signals are not evidence and the claim is withdrawn. The real-data comparison is in the validation section below. Both transforms use the same 16-band frequency partition and the same reference blocks (release 2.2.0 corrected an Airy scale grid that barely covered the upper part of the band). On ESA telemetry the calibrated Airy divergence separates anomalous from nominal windows with AUC 0.87 to 0.92, slightly below the Haar baseline (0.89 to 0.93; the confidence intervals overlap on every channel). On the Treasury series neither method separates recession windows from expansion windows better than chance.
 
 <br>
 
@@ -108,39 +108,39 @@ Protocol: chronological split (30% calibration), conformal epsilon = 0.05, spect
 
 | Asset | Test windows (anomalous / nominal) | Events in test | Raw detector | DARP supported alert | Detector at the same false-alarm rate (hindsight) | DARP alert or investigate | Abstained or blocked |
 |---|---|---|---|---|---|---|---|
-| ESA-AD-v2: channel_41 | 68 / 3428 | 39 | 0.342 / 0.735 / 0.028 / 0.667 | 0.809 / 0.559 / 0.003 / 0.385 | 0.809 / 0.559 / 0.003 / 0.436 | 0.234 / 0.632 / 0.041 / 0.513 | 2072 of 3580 |
-| ESA-AD-v2: channel_42 | 67 / 3429 | 38 | 0.260 / 0.672 / 0.037 / 0.605 | 0.704 / 0.567 / 0.005 / 0.395 | 0.698 / 0.552 / 0.005 / 0.395 | 0.206 / 0.627 / 0.047 / 0.500 | 1442 of 3580 |
-| ESA-AD-v2: channel_43 | 67 / 3428 | 38 | 0.287 / 0.836 / 0.041 / 0.816 | 0.774 / 0.716 / 0.004 / 0.632 | 0.770 / 0.701 / 0.004 / 0.632 | 0.234 / 0.761 / 0.049 / 0.711 | 2359 of 3580 |
-| ESA-AD-v2: channel_44 | 67 / 3429 | 38 | 0.313 / 0.761 / 0.033 / 0.711 | 0.816 / 0.597 / 0.003 / 0.447 | 0.816 / 0.597 / 0.003 / 0.500 | 0.235 / 0.687 / 0.044 / 0.605 | 1924 of 3580 |
-| ESA-AD-v2: channel_45 | 67 / 3428 | 38 | 0.276 / 0.761 / 0.039 / 0.737 | 0.695 / 0.612 / 0.005 / 0.474 | 0.700 / 0.627 / 0.005 / 0.526 | 0.220 / 0.687 / 0.048 / 0.605 | 1856 of 3580 |
-| ESA-AD-v2: channel_46 | 66 / 3430 | 37 | 0.292 / 0.758 / 0.035 / 0.703 | 0.719 / 0.697 / 0.005 / 0.595 | 0.714 / 0.682 / 0.005 / 0.622 | 0.207 / 0.742 / 0.055 / 0.676 | 1740 of 3580 |
-| EDP-SCADA-v2: T01 | 8 / 503 | 1 | 0.000 / 0.000 / 0.095 / 0.000 | 0.000 / 0.000 / 0.002 / 0.000 | 0.000 / 0.000 / 0.002 / 0.000 | 0.000 / 0.000 / 0.068 / 0.000 | 377 of 511 |
-| EDP-SCADA-v2: T06 | 40 / 471 | 5 | 0.000 / 0.000 / 0.025 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.049 / 0.000 | 367 of 511 |
-| EDP-SCADA-v2: T07 | 33 / 478 | 5 | 0.000 / 0.000 / 0.031 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.019 / 0.000 | 378 of 511 |
-| EDP-SCADA-v2: T11 | 24 / 488 | 3 | 0.143 / 0.125 / 0.037 / 0.333 | n/a / 0.000 / 0.000 / 0.000 | 1.000 / 0.042 / 0.000 / 0.333 | 0.100 / 0.042 / 0.018 / 0.333 | 355 of 512 |
-| UST-NBER-v1: 10Y_PAR_YIELD | 13 / 87 | 3 | 0.667 / 0.154 / 0.011 / 0.333 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.333 / 0.154 / 0.046 / 0.333 | 29 of 100 |
-| UST-NBER-v1: 2Y_PAR_YIELD | 13 / 87 | 3 | 0.000 / 0.000 / 0.057 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.023 / 0.000 | 50 of 100 |
+| ESA-AD-v2: channel_41 | 68 / 3428 | 39 | 0.342 / 0.735 / 0.028 / 0.667 | 0.774 / 0.603 / 0.004 / 0.436 | 0.769 / 0.588 / 0.004 / 0.462 | 0.179 / 0.662 / 0.060 / 0.538 | 2068 of 3580 |
+| ESA-AD-v2: channel_42 | 67 / 3429 | 38 | 0.260 / 0.672 / 0.037 / 0.605 | 0.717 / 0.567 / 0.004 / 0.395 | 0.712 / 0.552 / 0.004 / 0.395 | 0.239 / 0.627 / 0.039 / 0.500 | 1442 of 3580 |
+| ESA-AD-v2: channel_43 | 67 / 3428 | 38 | 0.287 / 0.836 / 0.041 / 0.816 | 0.725 / 0.746 / 0.006 / 0.684 | 0.721 / 0.731 / 0.006 / 0.684 | 0.217 / 0.761 / 0.054 / 0.711 | 2356 of 3580 |
+| ESA-AD-v2: channel_44 | 67 / 3429 | 38 | 0.313 / 0.761 / 0.033 / 0.711 | 0.737 / 0.627 / 0.004 / 0.474 | 0.732 / 0.612 / 0.004 / 0.500 | 0.178 / 0.687 / 0.062 / 0.579 | 1919 of 3580 |
+| ESA-AD-v2: channel_45 | 67 / 3428 | 38 | 0.276 / 0.761 / 0.039 / 0.737 | 0.677 / 0.627 / 0.006 / 0.500 | 0.677 / 0.627 / 0.006 / 0.526 | 0.249 / 0.687 / 0.041 / 0.605 | 1851 of 3580 |
+| ESA-AD-v2: channel_46 | 66 / 3430 | 37 | 0.292 / 0.758 / 0.035 / 0.703 | 0.566 / 0.712 / 0.010 / 0.622 | 0.571 / 0.727 / 0.010 / 0.676 | 0.189 / 0.742 / 0.061 / 0.676 | 1734 of 3580 |
+| EDP-SCADA-v2: T01 | 8 / 503 | 1 | 0.000 / 0.000 / 0.095 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.070 / 0.000 | 377 of 511 |
+| EDP-SCADA-v2: T06 | 40 / 471 | 5 | 0.000 / 0.000 / 0.025 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.091 / 0.075 / 0.064 / 0.600 | 367 of 511 |
+| EDP-SCADA-v2: T07 | 33 / 478 | 5 | 0.000 / 0.000 / 0.031 / 0.000 | 0.000 / 0.000 / 0.002 / 0.000 | 0.000 / 0.000 / 0.002 / 0.000 | 0.000 / 0.000 / 0.046 / 0.000 | 378 of 511 |
+| EDP-SCADA-v2: T11 | 24 / 488 | 3 | 0.143 / 0.125 / 0.037 / 0.333 | n/a / 0.000 / 0.000 / 0.000 | 1.000 / 0.042 / 0.000 / 0.333 | 0.077 / 0.042 / 0.025 / 0.333 | 355 of 512 |
+| UST-NBER-v1: 10Y_PAR_YIELD | 13 / 87 | 3 | 0.667 / 0.154 / 0.011 / 0.333 | 0.000 / 0.000 / 0.011 / 0.000 | 0.667 / 0.154 / 0.011 / 0.333 | 0.400 / 0.154 / 0.034 / 0.333 | 28 of 100 |
+| UST-NBER-v1: 2Y_PAR_YIELD | 13 / 87 | 3 | 0.000 / 0.000 / 0.057 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.046 / 0.000 | 50 of 100 |
 | UST-NBER-v1: 5Y_PAR_YIELD | 13 / 87 | 3 | 0.000 / 0.000 / 0.023 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.057 / 0.000 | 28 of 100 |
-| UST-NBER-v1: 10Y_2Y_SPREAD | 13 / 87 | 3 | 0.000 / 0.000 / 0.023 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | n/a / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.103 / 0.000 | 19 of 100 |
+| UST-NBER-v1: 10Y_2Y_SPREAD | 13 / 87 | 3 | 0.000 / 0.000 / 0.023 / 0.000 | 0.000 / 0.000 / 0.011 / 0.000 | 0.000 / 0.000 / 0.011 / 0.000 | 0.000 / 0.000 / 0.046 / 0.000 | 19 of 100 |
 
 **Spectral evidence on real telemetry** (window-level AUC, anomalous vs nominal; nominal rejection rate of the Airy p-value at alpha = 0.05). The intervals treat windows as independent; anomalous windows cluster in events, so true intervals are wider.
 
 | Asset | Anomalous / nominal windows | Airy AUC (95% CI) | Haar AUC (95% CI) | Airy nominal rejection rate | ASRD change points (no-change null: mean, 95% range; p) |
 |---|---|---|---|---|---|
-| ESA-AD-v2: channel_41 | 68 / 3428 | 0.875 (0.82 to 0.93) | 0.888 (0.84 to 0.94) | 0.042 | 6 (null 28.0, 16 to 40; p = 1.000) |
-| ESA-AD-v2: channel_42 | 67 / 3429 | 0.878 (0.82 to 0.93) | 0.893 (0.84 to 0.94) | 0.042 | 6 (null 27.5, 16 to 39; p = 1.000) |
-| ESA-AD-v2: channel_43 | 67 / 3428 | 0.926 (0.88 to 0.97) | 0.934 (0.89 to 0.98) | 0.071 | 6 (null 28.0, 17 to 40; p = 1.000) |
-| ESA-AD-v2: channel_44 | 67 / 3429 | 0.881 (0.83 to 0.93) | 0.898 (0.85 to 0.95) | 0.043 | 6 (null 27.8, 16 to 39; p = 1.000) |
-| ESA-AD-v2: channel_45 | 67 / 3428 | 0.889 (0.84 to 0.94) | 0.918 (0.87 to 0.96) | 0.043 | 6 (null 28.2, 16 to 40; p = 1.000) |
-| ESA-AD-v2: channel_46 | 66 / 3430 | 0.864 (0.81 to 0.92) | 0.908 (0.86 to 0.96) | 0.055 | 6 (null 27.9, 16 to 39; p = 1.000) |
-| EDP-SCADA-v2: T01 | 1 / 139 | 0.360 (0.00 to 0.85) | 0.324 (0.00 to 0.78) | 0.022 | 0 (null 1.8, 0 to 4; p = 1.000) |
-| EDP-SCADA-v2: T06 | 13 / 135 | 0.351 (0.21 to 0.49) | 0.571 (0.40 to 0.74) | 0.119 | 1 (null 1.8, 0 to 4; p = 0.762) |
-| EDP-SCADA-v2: T07 | 8 / 137 | 0.339 (0.17 to 0.51) | 0.556 (0.34 to 0.77) | 0.022 | 0 (null 1.9, 0 to 4; p = 1.000) |
-| EDP-SCADA-v2: T11 | 7 / 166 | 0.413 (0.21 to 0.62) | 0.516 (0.30 to 0.74) | 0.006 | 2 (null 1.8, 0 to 5; p = 0.525) |
-| UST-NBER-v1: 10Y_PAR_YIELD | 13 / 87 | 0.527 (0.36 to 0.70) | 0.439 (0.28 to 0.60) | 0.057 | 3 (null 0.8, 0 to 3; p = 0.056) |
-| UST-NBER-v1: 2Y_PAR_YIELD | 13 / 87 | 0.477 (0.31 to 0.64) | 0.452 (0.29 to 0.62) | 0.034 | 3 (null 0.9, 0 to 3; p = 0.098) |
-| UST-NBER-v1: 5Y_PAR_YIELD | 13 / 87 | 0.562 (0.39 to 0.73) | 0.494 (0.33 to 0.66) | 0.034 | 2 (null 1.3, 0 to 3; p = 0.461) |
-| UST-NBER-v1: 10Y_2Y_SPREAD | 13 / 87 | 0.480 (0.31 to 0.65) | 0.464 (0.30 to 0.63) | 0.103 | 2 (null 1.1, 0 to 3; p = 0.349) |
+| ESA-AD-v2: channel_41 | 68 / 3428 | 0.886 (0.83 to 0.94) | 0.887 (0.83 to 0.94) | 0.058 | 6 (null 27.4, 15 to 40; p = 1.000) |
+| ESA-AD-v2: channel_42 | 67 / 3429 | 0.871 (0.82 to 0.93) | 0.891 (0.84 to 0.94) | 0.021 | 6 (null 25.0, 14 to 37; p = 1.000) |
+| ESA-AD-v2: channel_43 | 67 / 3428 | 0.917 (0.87 to 0.96) | 0.933 (0.89 to 0.97) | 0.056 | 6 (null 26.9, 15 to 40; p = 1.000) |
+| ESA-AD-v2: channel_44 | 67 / 3429 | 0.885 (0.83 to 0.94) | 0.897 (0.85 to 0.95) | 0.058 | 6 (null 26.9, 14 to 40; p = 1.000) |
+| ESA-AD-v2: channel_45 | 67 / 3428 | 0.888 (0.84 to 0.94) | 0.917 (0.87 to 0.96) | 0.019 | 6 (null 26.2, 14 to 40; p = 1.000) |
+| ESA-AD-v2: channel_46 | 66 / 3430 | 0.866 (0.81 to 0.92) | 0.906 (0.86 to 0.95) | 0.057 | 6 (null 26.2, 15 to 39; p = 1.000) |
+| EDP-SCADA-v2: T01 | 1 / 139 | 0.388 (0.00 to 0.90) | 0.324 (0.00 to 0.78) | 0.029 | 1 (null 1.7, 0 to 5; p = 0.721) |
+| EDP-SCADA-v2: T06 | 13 / 135 | 0.630 (0.46 to 0.80) | 0.570 (0.40 to 0.74) | 0.178 | 0 (null 1.4, 0 to 4; p = 1.000) |
+| EDP-SCADA-v2: T07 | 8 / 137 | 0.664 (0.45 to 0.88) | 0.556 (0.34 to 0.77) | 0.131 | 2 (null 1.4, 0 to 4; p = 0.441) |
+| EDP-SCADA-v2: T11 | 7 / 166 | 0.577 (0.35 to 0.80) | 0.516 (0.30 to 0.74) | 0.024 | 2 (null 1.6, 0 to 5; p = 0.493) |
+| UST-NBER-v1: 10Y_PAR_YIELD | 13 / 87 | 0.427 (0.27 to 0.59) | 0.430 (0.27 to 0.59) | 0.057 | 0 (null 0.9, 0 to 3; p = 1.000) |
+| UST-NBER-v1: 2Y_PAR_YIELD | 13 / 87 | 0.269 (0.14 to 0.40) | 0.457 (0.29 to 0.62) | 0.046 | 0 (null 1.1, 0 to 3; p = 1.000) |
+| UST-NBER-v1: 5Y_PAR_YIELD | 13 / 87 | 0.302 (0.17 to 0.44) | 0.490 (0.32 to 0.66) | 0.057 | 1 (null 0.9, 0 to 3; p = 0.591) |
+| UST-NBER-v1: 10Y_2Y_SPREAD | 13 / 87 | 0.356 (0.21 to 0.50) | 0.467 (0.30 to 0.63) | 0.046 | 2 (null 0.7, 0 to 2; p = 0.200) |
 
 ASRD counts are compared with the same CUSUM procedure run on 500 series with no change (AR(1) fitted to the reference block, innovations resampled from its residuals); p is the Monte Carlo probability of at least as many change points under that null.
 
