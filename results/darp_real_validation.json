@@ -10,6 +10,7 @@
     "epsilon": 0.05,
     "delta": 0.05,
     "spectral_alpha": 0.05,
+    "fused_alpha": 0.01,
     "calibration_fraction": 0.3,
     "n_null": 199,
     "airy": {
@@ -59,10 +60,10 @@
       },
       "threshold": 1.6997305026798395,
       "outcomes": {
-        "SUPPORTED_ALERT": 60,
-        "INVESTIGATE": 106,
+        "SUPPORTED_ALERT": 61,
+        "INVESTIGATE": 147,
         "NO_ALERT": 1300,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 2114,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 2072,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -73,18 +74,25 @@
         "event_recall": 0.6666666666666666
       },
       "darp_supported_alert": {
-        "alarms": 50,
-        "precision": 0.16,
-        "window_recall": 0.11764705882352941,
-        "false_alarm_rate": 0.012252042007001166,
-        "event_recall": 0.20512820512820512
+        "alarms": 47,
+        "precision": 0.8085106382978723,
+        "window_recall": 0.5588235294117647,
+        "false_alarm_rate": 0.0026254375729288216,
+        "event_recall": 0.38461538461538464
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 47,
+        "precision": 0.8085106382978723,
+        "window_recall": 0.5588235294117647,
+        "false_alarm_rate": 0.0026254375729288216,
+        "event_recall": 0.4358974358974359
       },
       "darp_alert_or_investigate": {
-        "alarms": 148,
-        "precision": 0.06756756756756757,
-        "window_recall": 0.14705882352941177,
-        "false_alarm_rate": 0.040256709451575265,
-        "event_recall": 0.2564102564102564
+        "alarms": 184,
+        "precision": 0.23369565217391305,
+        "window_recall": 0.6323529411764706,
+        "false_alarm_rate": 0.0411318553092182,
+        "event_recall": 0.5128205128205128
       },
       "spectral_auc": {
         "airy": 0.8749313611092044,
@@ -135,10 +143,10 @@
       },
       "threshold": 1.6650734651157884,
       "outcomes": {
-        "SUPPORTED_ALERT": 64,
-        "INVESTIGATE": 118,
+        "SUPPORTED_ALERT": 66,
+        "INVESTIGATE": 159,
         "NO_ALERT": 1913,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1485,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1442,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -149,18 +157,25 @@
         "event_recall": 0.6052631578947368
       },
       "darp_supported_alert": {
+        "alarms": 54,
+        "precision": 0.7037037037037037,
+        "window_recall": 0.5671641791044776,
+        "false_alarm_rate": 0.004666083406240887,
+        "event_recall": 0.39473684210526316
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
         "alarms": 53,
-        "precision": 0.09433962264150944,
-        "window_recall": 0.07462686567164178,
-        "false_alarm_rate": 0.01399825021872266,
-        "event_recall": 0.13157894736842105
+        "precision": 0.6981132075471698,
+        "window_recall": 0.5522388059701493,
+        "false_alarm_rate": 0.004666083406240887,
+        "event_recall": 0.39473684210526316
       },
       "darp_alert_or_investigate": {
-        "alarms": 167,
-        "precision": 0.059880239520958084,
-        "window_recall": 0.14925373134328357,
-        "false_alarm_rate": 0.0457859434237387,
-        "event_recall": 0.2631578947368421
+        "alarms": 204,
+        "precision": 0.20588235294117646,
+        "window_recall": 0.6268656716417911,
+        "false_alarm_rate": 0.047244094488188976,
+        "event_recall": 0.5
       },
       "spectral_auc": {
         "airy": 0.8781159817709353,
@@ -211,10 +226,10 @@
       },
       "threshold": 1.657228567103418,
       "outcomes": {
-        "SUPPORTED_ALERT": 66,
-        "INVESTIGATE": 117,
+        "SUPPORTED_ALERT": 76,
+        "INVESTIGATE": 163,
         "NO_ALERT": 982,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 2415,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 2359,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -225,18 +240,25 @@
         "event_recall": 0.8157894736842105
       },
       "darp_supported_alert": {
-        "alarms": 58,
-        "precision": 0.08620689655172414,
-        "window_recall": 0.07462686567164178,
-        "false_alarm_rate": 0.015460910151691949,
-        "event_recall": 0.13157894736842105
+        "alarms": 62,
+        "precision": 0.7741935483870968,
+        "window_recall": 0.7164179104477612,
+        "false_alarm_rate": 0.004084014002333722,
+        "event_recall": 0.631578947368421
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 61,
+        "precision": 0.7704918032786885,
+        "window_recall": 0.7014925373134329,
+        "false_alarm_rate": 0.004084014002333722,
+        "event_recall": 0.631578947368421
       },
       "darp_alert_or_investigate": {
-        "alarms": 170,
-        "precision": 0.041176470588235294,
-        "window_recall": 0.1044776119402985,
-        "false_alarm_rate": 0.04754959159859977,
-        "event_recall": 0.18421052631578946
+        "alarms": 218,
+        "precision": 0.23394495412844038,
+        "window_recall": 0.7611940298507462,
+        "false_alarm_rate": 0.04871645274212369,
+        "event_recall": 0.7105263157894737
       },
       "spectral_auc": {
         "airy": 0.9255995402218777,
@@ -287,10 +309,10 @@
       },
       "threshold": 1.6995341291748332,
       "outcomes": {
-        "SUPPORTED_ALERT": 68,
-        "INVESTIGATE": 109,
+        "SUPPORTED_ALERT": 62,
+        "INVESTIGATE": 157,
         "NO_ALERT": 1437,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1966,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1924,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -301,18 +323,25 @@
         "event_recall": 0.7105263157894737
       },
       "darp_supported_alert": {
-        "alarms": 57,
-        "precision": 0.15789473684210525,
-        "window_recall": 0.13432835820895522,
-        "false_alarm_rate": 0.01399825021872266,
-        "event_recall": 0.23684210526315788
+        "alarms": 49,
+        "precision": 0.8163265306122449,
+        "window_recall": 0.5970149253731343,
+        "false_alarm_rate": 0.0026246719160104987,
+        "event_recall": 0.4473684210526316
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 49,
+        "precision": 0.8163265306122449,
+        "window_recall": 0.5970149253731343,
+        "false_alarm_rate": 0.0026246719160104987,
+        "event_recall": 0.5
       },
       "darp_alert_or_investigate": {
-        "alarms": 161,
-        "precision": 0.08074534161490683,
-        "window_recall": 0.19402985074626866,
-        "false_alarm_rate": 0.0431612715077282,
-        "event_recall": 0.34210526315789475
+        "alarms": 196,
+        "precision": 0.23469387755102042,
+        "window_recall": 0.6865671641791045,
+        "false_alarm_rate": 0.04374453193350831,
+        "event_recall": 0.6052631578947368
       },
       "spectral_auc": {
         "airy": 0.8809669935536665,
@@ -363,10 +392,10 @@
       },
       "threshold": 1.6502584133259675,
       "outcomes": {
-        "SUPPORTED_ALERT": 73,
-        "INVESTIGATE": 114,
+        "SUPPORTED_ALERT": 74,
+        "INVESTIGATE": 159,
         "NO_ALERT": 1491,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1902,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1856,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -377,18 +406,25 @@
         "event_recall": 0.7368421052631579
       },
       "darp_supported_alert": {
-        "alarms": 62,
-        "precision": 0.06451612903225806,
-        "window_recall": 0.05970149253731343,
-        "false_alarm_rate": 0.01691948658109685,
-        "event_recall": 0.10526315789473684
+        "alarms": 59,
+        "precision": 0.6949152542372882,
+        "window_recall": 0.6119402985074627,
+        "false_alarm_rate": 0.005250875145857643,
+        "event_recall": 0.47368421052631576
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 60,
+        "precision": 0.7,
+        "window_recall": 0.6268656716417911,
+        "false_alarm_rate": 0.005250875145857643,
+        "event_recall": 0.5263157894736842
       },
       "darp_alert_or_investigate": {
-        "alarms": 169,
-        "precision": 0.0650887573964497,
-        "window_recall": 0.16417910447761194,
-        "false_alarm_rate": 0.046091015169194866,
-        "event_recall": 0.2894736842105263
+        "alarms": 209,
+        "precision": 0.22009569377990432,
+        "window_recall": 0.6865671641791045,
+        "false_alarm_rate": 0.04754959159859977,
+        "event_recall": 0.6052631578947368
       },
       "spectral_auc": {
         "airy": 0.8894529685295808,
@@ -439,10 +475,10 @@
       },
       "threshold": 1.6938841074511142,
       "outcomes": {
-        "SUPPORTED_ALERT": 60,
-        "INVESTIGATE": 148,
+        "SUPPORTED_ALERT": 79,
+        "INVESTIGATE": 176,
         "NO_ALERT": 1585,
-        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1787,
+        "ABSTAIN_INSUFFICIENT_EVIDENCE": 1740,
         "BLOCK_DATA_INTEGRITY": 0
       },
       "raw_detector": {
@@ -453,18 +489,25 @@
         "event_recall": 0.7027027027027027
       },
       "darp_supported_alert": {
-        "alarms": 49,
-        "precision": 0.14285714285714285,
-        "window_recall": 0.10606060606060606,
-        "false_alarm_rate": 0.012244897959183673,
-        "event_recall": 0.1891891891891892
+        "alarms": 64,
+        "precision": 0.71875,
+        "window_recall": 0.696969696969697,
+        "false_alarm_rate": 0.0052478134110787176,
+        "event_recall": 0.5945945945945946
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 63,
+        "precision": 0.7142857142857143,
+        "window_recall": 0.6818181818181818,
+        "false_alarm_rate": 0.0052478134110787176,
+        "event_recall": 0.6216216216216216
       },
       "darp_alert_or_investigate": {
-        "alarms": 195,
-        "precision": 0.05641025641025641,
-        "window_recall": 0.16666666666666666,
-        "false_alarm_rate": 0.053644314868804666,
-        "event_recall": 0.2972972972972973
+        "alarms": 237,
+        "precision": 0.20675105485232068,
+        "window_recall": 0.7424242424242424,
+        "false_alarm_rate": 0.05481049562682216,
+        "event_recall": 0.6756756756756757
       },
       "spectral_auc": {
         "airy": 0.8640825161233324,
@@ -535,6 +578,13 @@
         "false_alarm_rate": 0.0019880715705765406,
         "event_recall": 0.0
       },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 1,
+        "precision": 0.0,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0019880715705765406,
+        "event_recall": 0.0
+      },
       "darp_alert_or_investigate": {
         "alarms": 34,
         "precision": 0.0,
@@ -591,8 +641,8 @@
       },
       "threshold": 14.838796708485095,
       "outcomes": {
-        "SUPPORTED_ALERT": 1,
-        "INVESTIGATE": 22,
+        "SUPPORTED_ALERT": 0,
+        "INVESTIGATE": 23,
         "NO_ALERT": 121,
         "ABSTAIN_INSUFFICIENT_EVIDENCE": 101,
         "BLOCK_DATA_INTEGRITY": 266
@@ -605,10 +655,17 @@
         "event_recall": 0.0
       },
       "darp_supported_alert": {
-        "alarms": 1,
-        "precision": 0.0,
+        "alarms": 0,
+        "precision": null,
         "window_recall": 0.0,
-        "false_alarm_rate": 0.0021231422505307855,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
         "event_recall": 0.0
       },
       "darp_alert_or_investigate": {
@@ -681,6 +738,13 @@
         "event_recall": 0.0
       },
       "darp_supported_alert": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
         "alarms": 0,
         "precision": null,
         "window_recall": 0.0,
@@ -763,6 +827,13 @@
         "false_alarm_rate": 0.0,
         "event_recall": 0.0
       },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 1,
+        "precision": 1.0,
+        "window_recall": 0.041666666666666664,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.3333333333333333
+      },
       "darp_alert_or_investigate": {
         "alarms": 10,
         "precision": 0.1,
@@ -836,6 +907,13 @@
         "event_recall": 0.3333333333333333
       },
       "darp_supported_alert": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
         "alarms": 0,
         "precision": null,
         "window_recall": 0.0,
@@ -921,6 +999,13 @@
         "false_alarm_rate": 0.0,
         "event_recall": 0.0
       },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
       "darp_alert_or_investigate": {
         "alarms": 2,
         "precision": 0.0,
@@ -1000,6 +1085,13 @@
         "false_alarm_rate": 0.0,
         "event_recall": 0.0
       },
+      "detector_at_supported_alert_false_alarm_rate": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
       "darp_alert_or_investigate": {
         "alarms": 5,
         "precision": 0.0,
@@ -1073,6 +1165,13 @@
         "event_recall": 0.0
       },
       "darp_supported_alert": {
+        "alarms": 0,
+        "precision": null,
+        "window_recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "event_recall": 0.0
+      },
+      "detector_at_supported_alert_false_alarm_rate": {
         "alarms": 0,
         "precision": null,
         "window_recall": 0.0,

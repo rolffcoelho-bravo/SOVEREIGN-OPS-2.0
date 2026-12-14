@@ -29,7 +29,8 @@ def fmt(v: object, digits: int = 3) -> str:
 
 DETECTION_HEADER = (
     "| Asset | Test windows (anomalous / nominal) | Events in test | Raw detector "
-    "| DARP supported alert | DARP alert or investigate | Abstained or blocked |"
+    "| DARP supported alert | Detector at the same false-alarm rate (hindsight) "
+    "| DARP alert or investigate | Abstained or blocked |"
 )
 SPECTRAL_TITLE = (
     "**Spectral evidence on real telemetry** (window-level AUC, anomalous vs nominal; "
@@ -80,15 +81,19 @@ def render(r: dict[str, Any]) -> str:
         "computed on all labelled test windows; a window that DARP abstains on or blocks, "
         "or that has no detector score, counts as no alert. The DARP columns apply the "
         "per-window governance rule in `scripts/research/run_darp_real_validation.py`: "
-        "supported alert when the conformal detector and the Airy p-value both fire, "
-        "investigate when one fires, abstain when more than 20% of the window is missing or "
-        "its median is outside the calibrated operating range, block when more than 50% is "
-        "missing. The package's `decision_engine.make_decision` is not used here: it decides "
+        "supported alert when the Cauchy combination of the detector's conformal p-value "
+        "and the Airy p-value is at most 1%; otherwise abstain when more than 20% of the "
+        "window is missing or its median is outside the calibrated operating range, "
+        "investigate when the detector or the Airy p-value fires alone; block when more "
+        "than 50% is missing. The hindsight column moves the detector's threshold, using "
+        "the test labels, until it makes as many false alarms as the supported alert; a "
+        "deployment cannot do this. The package's `decision_engine.make_decision` is not "
+        "used here: it decides "
         "for a whole dataset from labelled evaluation metrics, which a deployment does not have."
     )
     out.append("")
     out.append(DETECTION_HEADER)
-    out.append("|---|---|---|---|---|---|---|")
+    out.append("|---|---|---|---|---|---|---|---|")
     for a in assets:
         t = a["test_labels"]
         o = a["outcomes"]
@@ -103,6 +108,7 @@ def render(r: dict[str, Any]) -> str:
             f"| {a['dataset_id']}: {a['asset']} "
             f"| {t['anomalous']} / {t['nominal']} | {t['events_in_test']} | "
             f"{cell(a['raw_detector'])} | {cell(a['darp_supported_alert'])} | "
+            f"{cell(a['detector_at_supported_alert_false_alarm_rate'])} | "
             f"{cell(a['darp_alert_or_investigate'])} | {held} of {total} |"
         )
     out.append("")

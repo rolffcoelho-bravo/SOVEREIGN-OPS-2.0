@@ -38,12 +38,18 @@ Protocol (identical for every asset unless stated)
    most 20% gap-filled samples, the rule applied to scored test windows.
 8. Governance outcome per test window:
      BLOCK_DATA_INTEGRITY            more than 50% of the window missing
-     ABSTAIN_INSUFFICIENT_EVIDENCE   20-50% missing, or window median outside
-                                     the 0.5-99.5 percentile range of the
-                                     medians of nominal calibration windows
-                                     (operating point never calibrated)
-     SUPPORTED_ALERT                 score > q and spectral p <= 0.05
-     INVESTIGATE                     exactly one of the two
+     ABSTAIN_INSUFFICIENT_EVIDENCE   20-50% missing
+     SUPPORTED_ALERT                 fused p <= 0.01: the Cauchy combination
+                                     of the detector's conformal p-value and
+                                     the spectral p-value (release 2.2.0;
+                                     earlier: score > q and spectral p <= 0.05)
+     ABSTAIN_INSUFFICIENT_EVIDENCE   otherwise, if the window median lies
+                                     outside the 0.5-99.5 percentile range of
+                                     the medians of nominal calibration
+                                     windows (operating point never
+                                     calibrated); strong fused evidence is
+                                     escalated even there
+     INVESTIGATE                     score > q or spectral p <= 0.05
      NO_ALERT                        neither (a label of this script; the
                                      DecisionEnvelope contract has no
                                      no-alert outcome)
@@ -122,6 +128,8 @@ from sovereign_ops.spectral import (  # noqa: E402
 EPSILON = 0.05
 DELTA = 0.05
 SPECTRAL_ALPHA = 0.05
+# Escalation level of the fused evidence, fixed before the rule was evaluated.
+FUSED_ALPHA = 0.01
 CAL_FRACTION = 0.30
 N_NULL = 199
 SEED = 20261213
@@ -338,6 +346,30 @@ def asset_scores(asset: Asset) -> NDArray[np.float64]:
     return robust_z(asset.values, asset.trailing, asset.values[:cal_end])
 
 
+def detector_p_value(cal_sorted: NDArray[np.float64], score: float) -> float:
+    """Conformal p-value of a window score against nominal calibration scores.
+
+    (1 + #{calibration scores >= score}) / (n + 1); 1 for an undefined score.
+    """
+    if not math.isfinite(score):
+        return 1.0
+    n_ge = len(cal_sorted) - int(np.searchsorted(cal_sorted, score, side="left"))
+    return (1.0 + n_ge) / (len(cal_sorted) + 1.0)
+
+
+def cauchy_combination(p_values: list[float]) -> float:
+    """Equal-weight Cauchy combination of p-values (Liu and Xie, 2020).
+
+    T = mean(tan((1/2 - p_i) pi)), combined p = 1/2 - arctan(T) / pi.  Its
+    tail is close to standard Cauchy under arbitrary dependence when the
+    level is small; at alpha = 0.01 it is an approximation, so the realised
+    false-alarm rate is measured and reported.
+    """
+    p = np.clip(np.asarray(p_values, dtype=np.float64), 1e-15, 1.0 - 1e-15)
+    t = float(np.mean(np.tan((0.5 - p) * np.pi)))
+    return float(min(1.0, max(1e-15, 0.5 - math.atan(t) / math.pi)))
+
+
 def conformal_quantile(scores: NDArray[np.float64], eps: float) -> float:
     s = np.sort(scores[np.isfinite(scores)])
     n = len(s)
@@ -472,6 +504,8 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
 
     outcomes: list[str] = []
     pvals = np.full(n_win, np.nan)
+    fused = np.full(n_win, np.nan)
+    cal_sorted = np.sort(win.score[cal_nominal])
     airy_div = np.full(n_win, np.nan)
     haar_div = np.full(n_win, np.nan)
     for i in range(n_win):
@@ -486,14 +520,19 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
             airy_div[i] = model.divergence(x)
             pvals[i] = model.p_value(x)
             haar_div[i] = js(haar_energy(x), haar_ref)
-        if win.missing[i] > 0.2 or not (lo_band <= win.median[i] <= hi_band):
+        if win.missing[i] > 0.2:
             outcomes.append("ABSTAIN_INSUFFICIENT_EVIDENCE")
             continue
+        p_det = detector_p_value(cal_sorted, float(win.score[i]))
+        fused[i] = cauchy_combination([p_det, float(pvals[i])])
         det = bool(win.score[i] > q)
         spec = bool(pvals[i] <= SPECTRAL_ALPHA)
-        outcomes.append(
-            "SUPPORTED_ALERT" if det and spec else "INVESTIGATE" if det or spec else "NO_ALERT"
-        )
+        if fused[i] <= FUSED_ALPHA:
+            outcomes.append("SUPPORTED_ALERT")
+        elif not (lo_band <= win.median[i] <= hi_band):
+            outcomes.append("ABSTAIN_INSUFFICIENT_EVIDENCE")
+        else:
+            outcomes.append("INVESTIGATE" if det or spec else "NO_ALERT")
 
     t_idx = np.flatnonzero(test)
     out = np.array(outcomes)
@@ -519,6 +558,15 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
     raw_mask = evaluable
     supported = out == "SUPPORTED_ALERT"
     flagged = np.isin(out, ["SUPPORTED_ALERT", "INVESTIGATE"])
+    # Evaluation-only reference (uses test labels): the detector alone with
+    # its threshold moved so that it makes as many false alarms on the nominal
+    # test windows as the supported-alert rule; the detector's best possible
+    # recall at the rule's false-alarm rate.
+    test_scores = np.nan_to_num(win.score[t_idx], nan=-np.inf)
+    n_fp = int(np.sum(supported & evaluable & (lab == 0)))
+    neg_scores = np.sort(test_scores[evaluable & (lab == 0)])[::-1]
+    matched_thr = neg_scores[n_fp] if n_fp < len(neg_scores) else -np.inf
+    matched_alarm = test_scores > matched_thr
 
     def event_recall(alarm: NDArray[np.bool_]) -> float | None:
         if asset.n_events == 0:
@@ -581,6 +629,10 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
         "darp_supported_alert": {
             **confusion(supported, evaluable),
             "event_recall": event_recall(supported),
+        },
+        "detector_at_supported_alert_false_alarm_rate": {
+            **confusion(matched_alarm, evaluable),
+            "event_recall": event_recall(matched_alarm & evaluable),
         },
         "darp_alert_or_investigate": {
             **confusion(flagged, evaluable),
@@ -698,6 +750,7 @@ def main() -> None:
             "epsilon": EPSILON,
             "delta": DELTA,
             "spectral_alpha": SPECTRAL_ALPHA,
+            "fused_alpha": FUSED_ALPHA,
             "calibration_fraction": CAL_FRACTION,
             "n_null": N_NULL,
             "airy": {"beta": 3.0, "gamma": 3.0, "n_scales": 16},
