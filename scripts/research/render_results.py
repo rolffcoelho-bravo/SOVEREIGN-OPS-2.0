@@ -1,0 +1,120 @@
+"""Render results/darp_real_validation.json into Markdown tables.
+
+Writes results/darp_real_validation.md and replaces the block between the
+REAL-RESULTS markers in README.md, so every published number comes from the
+results file and none is typed by hand.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+RESULTS = ROOT / "results" / "darp_real_validation.json"
+START = "<!-- REAL-RESULTS:START -->"
+END = "<!-- REAL-RESULTS:END -->"
+
+
+def fmt(v: object, digits: int = 3) -> str:
+    if v is None:
+        return "n/a"
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    if isinstance(v, float):
+        return f"{v:.{digits}f}"
+    return str(v)
+
+
+DETECTION_HEADER = (
+    "| Asset | Test windows (anomalous / nominal) | Events | Raw detector "
+    "| DARP supported alert | DARP alert or investigate | Abstained or blocked |"
+)
+SPECTRAL_TITLE = (
+    "**Spectral evidence on real telemetry** (window-level AUC, anomalous vs nominal; "
+    "nominal rejection rate of the Airy p-value at alpha = 0.05)"
+)
+PORTABILITY_TITLE = (
+    "**Threshold portability** (false-alarm rate of the source threshold on the "
+    "target's nominal test windows; tolerance epsilon + delta)"
+)
+
+
+def render(r: dict[str, Any]) -> str:
+    assets: list[dict[str, Any]] = r["assets"]
+    out: list[str] = []
+    p: dict[str, Any] = r["parameters"]
+    out.append(
+        f"Protocol: chronological split ({int(100 * p['calibration_fraction'])}% calibration), "
+        f"conformal epsilon = {p['epsilon']}, spectral alpha = {p['spectral_alpha']}, "
+        f"{p['n_null']} null windows, seed {r['seed']}, package {r['package_version']}. "
+        f"Synthetic data used: {fmt(r['synthetic_data_used'])}."
+    )
+    out.append("")
+    out.append(
+        "**Detection quality on test windows** "
+        "(precision / window recall / false-alarm rate / event recall)"
+    )
+    out.append("")
+    out.append(DETECTION_HEADER)
+    out.append("|---|---|---|---|---|---|---|")
+    for a in assets:
+        t = a["test_labels"]
+        o = a["outcomes"]
+
+        def cell(d: dict[str, Any]) -> str:
+            keys = ("precision", "window_recall", "false_alarm_rate", "event_recall")
+            return " / ".join(fmt(d[k]) for k in keys)
+
+        held = o["ABSTAIN_INSUFFICIENT_EVIDENCE"] + o["BLOCK_DATA_INTEGRITY"]
+        total = sum(o.values())
+        out.append(
+            f"| {a['dataset_id']}: {a['asset']} "
+            f"| {t['anomalous']} / {t['nominal']} | {t['events']} | "
+            f"{cell(a['raw_detector'])} | {cell(a['darp_supported_alert'])} | "
+            f"{cell(a['darp_alert_or_investigate'])} | {held} of {total} |"
+        )
+    out.append("")
+    out.append(SPECTRAL_TITLE)
+    out.append("")
+    out.append("| Asset | Airy AUC | Haar AUC | Airy nominal rejection rate | ASRD change points |")
+    out.append("|---|---|---|---|---|")
+    for a in assets:
+        s = a["spectral_auc"]
+        out.append(
+            f"| {a['dataset_id']}: {a['asset']} | {fmt(s['airy'])} | {fmt(s['haar'])} | "
+            f"{fmt(a['spectral_nominal_rejection_rate'])} | {fmt(a['asrd_change_points'])} |"
+        )
+    out.append("")
+    out.append(PORTABILITY_TITLE)
+    out.append("")
+    out.append(
+        "| Source | Target | Nominal test windows | Realised false-alarm rate | Within tolerance |"
+    )
+    out.append("|---|---|---|---|---|")
+    rows: list[dict[str, Any]] = r["threshold_portability"]
+    for c in rows:
+        out.append(
+            f"| {c['source']} | {c['target']} | {c['target_nominal_test_windows']} | "
+            f"{fmt(c['realised_false_alarm_rate'])} | {fmt(c['within_epsilon_plus_delta'])} |"
+        )
+    return "\n".join(out) + "\n"
+
+
+def main() -> None:
+    r = json.loads(RESULTS.read_text())
+    md = render(r)
+    (ROOT / "results" / "darp_real_validation.md").write_text(
+        "# DARP real-data validation\n\n" + md
+    )
+    readme = ROOT / "README.md"
+    text = readme.read_text()
+    a = text.index(START) + len(START)
+    b = text.index(END)
+    readme.write_text(text[:a] + "\n" + md + text[b:])
+    print("Rendered results/darp_real_validation.md and README block")
+
+
+if __name__ == "__main__":
+    main()
