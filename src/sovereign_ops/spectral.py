@@ -92,6 +92,7 @@ __all__ = [
     "AiryNullModel",
     "airy_band_scales",
     "airy_window_energies",
+    "airy_trimmed_energies",
 ]
 
 # ---------------------------------------------------------------------------
@@ -735,19 +736,32 @@ def airy_band_scales(
     return np.asarray(peak / centres, dtype=np.float64)
 
 
-def _window_energies(
-    x: NDArray[np.float64], scales: NDArray[np.float64], beta: float, gamma: float
+def airy_trimmed_energies(
+    coefficients: NDArray[np.complex128],
+    scales: NDArray[np.float64],
+    beta: float = 3.0,
+    gamma: float = 3.0,
 ) -> NDArray[np.float64]:
-    """Cone-of-influence-trimmed mean scale energies of one window."""
-    n = len(x)
-    n_scales = len(scales)
-    coefficients = airy_cwt(np.asarray(x, dtype=np.float64), scales, beta=beta, gamma=gamma)
-    out = np.empty(n_scales, dtype=np.float64)
+    """Mean |W(s, t)|^2 per scale outside the cone of influence.
+
+    ``coefficients`` has one row per scale (as returned by :func:`airy_cwt`);
+    when the cone covers a whole row, the full row is used.
+    """
+    n = coefficients.shape[1]
+    out = np.empty(len(scales), dtype=np.float64)
     for i, sc in enumerate(scales):
         edge = min(airy_cone_of_influence(float(sc), beta, gamma), max((n - 2) // 2, 0))
         row = coefficients[i, edge : n - edge] if n - 2 * edge >= 2 else coefficients[i, :]
         out[i] = float(np.mean(np.abs(row) ** 2))
     return out
+
+
+def _window_energies(
+    x: NDArray[np.float64], scales: NDArray[np.float64], beta: float, gamma: float
+) -> NDArray[np.float64]:
+    """Cone-of-influence-trimmed mean scale energies of one window."""
+    coefficients = airy_cwt(np.asarray(x, dtype=np.float64), scales, beta=beta, gamma=gamma)
+    return airy_trimmed_energies(coefficients, scales, beta, gamma)
 
 
 def airy_window_energies(
