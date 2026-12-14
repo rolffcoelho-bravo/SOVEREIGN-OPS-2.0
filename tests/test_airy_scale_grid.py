@@ -65,25 +65,19 @@ def test_public_window_energies_match_the_null_model() -> None:
     assert np.allclose(airy_window_energies(x), model._energies(x))
 
 
-def test_trimmed_energies_match_window_energies_and_fall_back_to_full_rows() -> None:
-    from sovereign_ops.spectral import (
-        _window_energies,
-        airy_band_scales,
-        airy_cwt,
-        airy_max_scale,
-        airy_trimmed_energies,
-    )
+def test_trimmed_energies_match_a_hand_computed_slice() -> None:
+    from sovereign_ops.spectral import airy_cone_of_influence, airy_cwt, airy_trimmed_energies
 
     rng = np.random.default_rng(11)
-    for n in (16, 144):
-        x = rng.standard_normal(n)
-        scales = airy_band_scales(16, max_scale=airy_max_scale(n))
-        coeffs = airy_cwt(x, scales, beta=3.0, gamma=3.0)
-        assert np.allclose(
-            airy_trimmed_energies(coeffs, scales), _window_energies(x, scales, 3.0, 3.0)
-        )
-    # a scale whose cone covers the whole row uses the full row
-    x = rng.standard_normal(8)
-    big = np.array([50.0])
-    coeffs = airy_cwt(x, big, beta=3.0, gamma=3.0)
-    assert np.isclose(airy_trimmed_energies(coeffs, big)[0], float(np.mean(np.abs(coeffs[0]) ** 2)))
+    x = rng.standard_normal(144)
+    scales = np.array([0.5, 2.0, 10.0])
+    coeffs = airy_cwt(x, scales, beta=3.0, gamma=3.0)
+    got = airy_trimmed_energies(coeffs, scales)
+    for i, s in enumerate(scales):
+        e = min(airy_cone_of_influence(float(s), 3.0, 3.0), (144 - 2) // 2)
+        assert got[i] == float(np.mean(np.abs(coeffs[i, e : 144 - e]) ** 2))
+        assert got[i] > 0
+    # a scale whose cone exceeds the row keeps the two central samples
+    big = np.array([80.0])
+    c_big = airy_cwt(x, big, beta=3.0, gamma=3.0)
+    assert airy_trimmed_energies(c_big, big)[0] == float(np.mean(np.abs(c_big[0, 71:73]) ** 2))

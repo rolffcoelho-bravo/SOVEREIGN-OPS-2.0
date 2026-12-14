@@ -465,7 +465,7 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
     cal = np.arange(n_win) < n_cal
     test = ~cal
 
-    cal_nominal = cal & (win.label == 0) & np.isfinite(win.score) & (win.missing <= 0.2)
+    cal_nominal = cal & (win.label == 0) & np.isfinite(win.score) & (win.missing <= ABSTAIN_MISSING)
     q = conformal_quantile(win.score[cal_nominal], EPSILON)
 
     # Spectral null model on calibration nominal history
@@ -478,7 +478,12 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
     # Reference blocks and null windows obey the same <= 20% gap-filled rule
     # as the test windows that receive a p-value.
     model = AiryNullModel(
-        history, asset.window, n_null=N_NULL, seed=SEED, valid=observed, max_missing_fraction=0.2
+        history,
+        asset.window,
+        n_null=N_NULL,
+        seed=SEED,
+        valid=observed,
+        max_missing_fraction=ABSTAIN_MISSING,
     )
 
     # Haar reference: average energy of nominal calibration windows
@@ -515,7 +520,7 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
             outcomes.append("BLOCK_DATA_INTEGRITY")
             continue
         x = interpolate(seg)
-        if win.missing[i] <= 0.2:
+        if win.missing[i] <= ABSTAIN_MISSING:
             airy_div[i] = model.divergence(x)
             pvals[i] = model.p_value(x)
             haar_div[i] = js(haar_energy(x), haar_ref)

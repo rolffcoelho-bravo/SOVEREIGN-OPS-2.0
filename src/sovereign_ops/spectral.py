@@ -762,15 +762,15 @@ def airy_trimmed_energies(
 ) -> NDArray[np.float64]:
     """Mean |W(s, t)|^2 per scale outside the cone of influence.
 
-    ``coefficients`` has one row per scale (as returned by :func:`airy_cwt`);
-    when the cone covers a whole row, the full row is used.
+    ``coefficients`` has one row per scale (as returned by :func:`airy_cwt`).
+    The trimmed edge is capped at (n - 2) // 2, so at least the two central
+    samples of each row are always kept.
     """
     n = coefficients.shape[1]
     out = np.empty(len(scales), dtype=np.float64)
     for i, sc in enumerate(scales):
         edge = min(airy_cone_of_influence(float(sc), beta, gamma), max((n - 2) // 2, 0))
-        row = coefficients[i, edge : n - edge] if n - 2 * edge >= 2 else coefficients[i, :]
-        out[i] = float(np.mean(np.abs(row) ** 2))
+        out[i] = float(np.mean(np.abs(coefficients[i, edge : n - edge]) ** 2))
     return out
 
 
@@ -795,11 +795,7 @@ def airy_window_energies(
     :class:`AiryNullModel`; energies are cone-of-influence-trimmed means of
     |W(s, t)|^2, largest scale first, not normalised.
     """
-    n = len(x)
-    max_scale = max(
-        float(n) * _airy_peak_frequency(beta, gamma) / (4.0 * math.sqrt(beta * gamma)), 2.0
-    )
-    scales = airy_band_scales(n_scales, beta, gamma, max_scale=max_scale)
+    scales = airy_band_scales(n_scales, beta, gamma, max_scale=airy_max_scale(len(x), beta, gamma))
     return _window_energies(np.asarray(x, dtype=np.float64), scales, beta, gamma)
 
 
@@ -857,12 +853,7 @@ class AiryNullModel:
         self.gamma = gamma
         self.seed = seed
         self.scale_grid = scale_grid
-        self.max_scale = max(
-            float(window_length)
-            * _airy_peak_frequency(beta, gamma)
-            / (4.0 * math.sqrt(beta * gamma)),
-            2.0,
-        )
+        self.max_scale = airy_max_scale(window_length, beta, gamma)
         # full_band: peak frequencies at the centres of n_scales equal bands
         # from omega_p / max_scale to Nyquist (close to the partition the Haar
         # packet baseline uses; the lower edge keeps every wavelet within the
