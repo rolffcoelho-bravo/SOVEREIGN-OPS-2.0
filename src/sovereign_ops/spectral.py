@@ -93,6 +93,8 @@ __all__ = [
     "airy_band_scales",
     "airy_window_energies",
     "airy_trimmed_energies",
+    "airy_peak_frequency",
+    "airy_max_scale",
 ]
 
 # ---------------------------------------------------------------------------
@@ -350,6 +352,22 @@ def spectral_divergence(
 def _airy_peak_frequency(beta: float, gamma: float) -> float:
     """Peak frequency ω_p = (β/γ)^{1/γ} of the Airy wavelet."""
     return float((beta / gamma) ** (1.0 / gamma))
+
+
+def airy_peak_frequency(beta: float = 3.0, gamma: float = 3.0) -> float:
+    """Peak frequency omega_p = (beta/gamma)^(1/gamma) in radians per sample at scale 1."""
+    return _airy_peak_frequency(beta, gamma)
+
+
+def airy_max_scale(window_length: int, beta: float = 3.0, gamma: float = 3.0) -> float:
+    """Largest scale whose wavelet duration P s / omega_p fits in a quarter of the window.
+
+    Floored at 2; P = sqrt(beta gamma).  The cap used by :class:`AiryNullModel`.
+    """
+    return max(
+        float(window_length) * _airy_peak_frequency(beta, gamma) / (4.0 * math.sqrt(beta * gamma)),
+        2.0,
+    )
 
 
 def _airy_normalising_constant(beta: float, gamma: float) -> float:
