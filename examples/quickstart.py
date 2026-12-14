@@ -130,7 +130,8 @@ print("\n" + "=" * 60)
 print("P4: Dempster-Shafer: Evidence Fusion")
 print("=" * 60)
 
-# Three example evidence sources (Dempster's rule assumes independent sources)
+# Three example evidence sources with fixed illustrative scores (not derived
+# from P1-P3 above); Dempster's rule assumes independent sources.
 # build_mass_assignment converts a [0,1] anomaly score to a BPA
 source_spectral = build_mass_assignment(
     "pillar-spectral",
@@ -158,11 +159,11 @@ fused_all = dempster_combine_multi([source_spectral, source_entropy, source_conf
 print("\n  Fused result (Dempster's rule of combination):")
 print(f"    Bel(anomalous) = {fused_all.belief_anomalous:.4f}")
 print(f"    Pl(anomalous)  = {fused_all.plausibility_anomalous:.4f}")
-print(f"    Conflict K     = {fused_all.conflict_mass:.4f}")
+print(f"    Total conflict = {fused_all.conflict_mass:.4f}")
 
 verdict = "ANOMALOUS" if fused_all.belief_anomalous > 0.5 else "NORMAL"
-print(f"\n  -> Verdict: {verdict}")
+print(f"\n  -> Illustrative verdict for the fixed scores: {verdict}")
 
 print("\n" + "=" * 60)
-print("SEES Pipeline Complete: All Four Pillars Executed")
+print("Done: the four SEES components were called on example inputs")
 print("=" * 60)

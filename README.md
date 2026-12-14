@@ -231,7 +231,7 @@ A five-pillar statistical comparison of two domains. From release 2.2.0 the pill
 | Pillar | Method | What it reports (diagnostic) |
 |---|---|---|
 | Structural Isomorphism | Chi-squared/Fisher exact + Cramér's V | Whether the two decision distributions differ detectably |
-| Pipeline Fidelity | Mann-Whitney U on spectral distributions | Whether the two feature distributions differ detectably |
+| Pipeline Fidelity | Mann-Whitney U on spectral distributions, change-point density ratio within 0.2 to 5, regime counts within 2 | Whether the spectral distributions differ detectably and whether change-point densities and regime counts are of similar size |
 | Regime Transfer | Stability coherence + transition density | How similar the regime dynamics look |
 | Decision Boundary | Conformal threshold convergence | Relative difference of the two calibrated thresholds (raw by default; an optional, unvalidated normalisation, DASN, mixes units and is off by default) |
 | Provenance Chain | AND of two integrity flags supplied by the caller | Whether the caller reports both provenance chains as intact; the pillar does not recompute any hash |
@@ -313,33 +313,20 @@ graph TB
 
 ## Development Status
 
-**All 10 gates implemented as code.** Run `uv run --locked pytest` for the current test count; the gate table below is the history as recorded at v2.1.4. mypy strict. 3 sectors evaluated on real data.
+**All 10 gates implemented as code.** Run `uv run --locked pytest` for the current test count. mypy strict. 3 sectors evaluated on real data. The gate reports in `docs/` are historical records of each gate.
 
-| Gate | Status | Description | Tests |
-|:---:|:---:|---|:---:|
-| G0 | Done | Foundation: contracts, API skeleton, CI, threat model | 38 |
-| G1 | Done | Data sovereignty: cryptographic provenance, DOI-pinned acquisition | 72 |
-| G2 | Done | Structural audit: domain parsers, quality profiler, schema validation | 110 |
-| G3 | Done | Baseline models: Z-Score (MAD), Isolation Forest, abstention-aware eval | 169 |
-| G4 | Done | DARP core: pipeline orchestrator, decision engine, evidence chains | 199 |
-| G5 | Done | Confirmatory eval: 5-layer statistical pipeline | 365 |
-| G6 | Done | Observability: pipeline logger, metrics, stage timing, audit trail | 410 |
-| G7 | Done | SEES: Airy wavelet spectral, Rényi entropy, conformal, Dempster-Shafer | 548 |
-| G8 | Done | ASRD: adaptive spectral regime detection (tracking, CUSUM, PAM, regime conformal) | 802 |
-| G9 | Done | CDTV: cross-domain transfer diagnostics (3 sectors from release 2.2.0) | 965 |
-
-<div align="center">
-
-```mermaid
-%%{init: {'theme':'dark'}}%%
-xychart-beta
-    title "Test Growth by Gate"
-    x-axis ["G0","G1","G2","G3","G4","G5","G6","G7","G8","G9"]
-    y-axis "Cumulative Tests" 0 --> 1050
-    bar [38,72,110,169,199,365,410,548,802,965]
-```
-
-</div>
+| Gate | Status | Description |
+|:---:|:---:|---|
+| G0 | Done | Foundation: contracts, API skeleton, CI, threat model |
+| G1 | Done | Data sovereignty: cryptographic provenance, DOI-pinned acquisition |
+| G2 | Done | Structural audit: domain parsers, quality profiler, schema validation |
+| G3 | Done | Baseline models: Z-Score (MAD), Isolation Forest, abstention-aware eval |
+| G4 | Done | DARP core: pipeline orchestrator, decision engine, evidence chains |
+| G5 | Done | Confirmatory eval: 5-layer statistical pipeline |
+| G6 | Done | Observability: pipeline logger, metrics, stage timing, audit trail |
+| G7 | Done | SEES: Airy wavelet spectral, Rényi entropy, conformal, Dempster-Shafer |
+| G8 | Done | ASRD: adaptive spectral regime detection (tracking, CUSUM, PAM, regime conformal) |
+| G9 | Done | CDTV: cross-domain transfer diagnostics (3 sectors from release 2.2.0) |
 
 ## Quick Start
 
@@ -394,7 +381,8 @@ cd sovereign-ops-2.0
 uv sync --locked
 
 # Or install directly from GitHub
-pip install git+https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0.git
+pip install "git+https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0.git@fix/real-data-integrity"
+# (main still holds release 2.1.4, whose results are withdrawn, until this branch is merged)
 ```
 
 ### SDK Usage: Airy Wavelet Spectral Analysis (P1)

@@ -237,13 +237,18 @@ def dempster_combine_multi(
 
     Returns
     -------
-    DempsterShaferResult with combined masses from all sources.
+    DempsterShaferResult with combined masses from all sources; its
+    ``conflict_mass`` is the total conflict of the N-source combination,
+    1 - prod(1 - K_i) over the pairwise steps.
     """
     if len(assignments) < 2:
         raise ValueError("Need at least 2 mass assignments to combine")
 
     # Combine first two
     result = dempster_combine(assignments[0], assignments[1])
+    # Total conflict of the N-source combination: the unnormalised mass on
+    # the empty set equals 1 - prod(1 - K_i) over the pairwise steps.
+    no_conflict = 1.0 - result.conflict_mass
 
     # Combine remaining sources iteratively
     for i in range(2, len(assignments)):
@@ -255,6 +260,7 @@ def dempster_combine_multi(
             mass_uncertain=result.combined_mass_uncertain,
         )
         result = dempster_combine(intermediate, assignments[i])
+        no_conflict *= 1.0 - result.conflict_mass
 
     # Reconstruct with all source assignments and correct n_sources
     all_sources = tuple(assignments)
@@ -263,7 +269,7 @@ def dempster_combine_multi(
         combined_mass_anomalous=result.combined_mass_anomalous,
         combined_mass_normal=result.combined_mass_normal,
         combined_mass_uncertain=result.combined_mass_uncertain,
-        conflict_mass=result.conflict_mass,
+        conflict_mass=round(min(max(1.0 - no_conflict, 0.0), 1.0), 10),
         belief_anomalous=result.belief_anomalous,
         plausibility_anomalous=result.plausibility_anomalous,
         belief_normal=result.belief_normal,

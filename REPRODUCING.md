@@ -200,8 +200,9 @@ curl -L -o data/raw/esa/ESA-Mission1.zip \
 # optional: size, publisher MD5, SHA-256 and ZIP directory of Mission 1
 uv run --locked python scripts/verify_local_esa.py data/raw/esa --missions 1 \
   --output /tmp/esa-mission1-receipt.json
-# EDP SCADA v2 (Mendeley, CC BY 4.0): download the release into data/raw/edp-v2,
-# for example with scripts/acquire_local_edp.py (Step 3)
+# EDP SCADA v2 (Mendeley, CC BY 4.0): download and verify all 14 files
+uv run --locked python scripts/acquire_local_edp.py data/raw/edp-v2 \
+  --output /tmp/edp-v2-receipt.json
 # US Treasury Daily Par Yield Curve Rates, complete years 1990 to 2025
 # (downloads every pinned file and checks it against DATASET_REGISTRY.json)
 uv run --locked python -c "from pathlib import Path; \
