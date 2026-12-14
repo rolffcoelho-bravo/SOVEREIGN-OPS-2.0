@@ -1,5 +1,5 @@
 {
-  "title": "Sovereign Ops 2.0: Domain-Aware Reliability Protocol for Cross-Sector Operational Assurance",
+  "title": "Sovereign Ops 2.0: Domain-Aware Reliability Protocol (DARP)",
   "description": "Research software implementing the Domain-Aware Reliability Protocol (DARP), a governance layer for structured alerting, calibrated abstention and spectral-entropic evidence synthesis, evaluated on real data from aerospace (ESA Mission 1 telemetry), energy (EDP wind-turbine SCADA) and financial markets (US Treasury yields, with NBER recession labels). Airy wavelet (generalised Morse, beta=3, gamma=3) spectral evidence is reported as Monte Carlo p-values against nominal history; conformal coverage is measured, not assumed. Results published with releases up to 2.1.4 (cross-sector transfer, SACP, Airy versus Haar ratios) are withdrawn: three of the four sectors were evaluated on generated signals. See CORRECTIONS.md. Python SDK (shockbridge-sovereign-ops) and R interface (sovereignops) included.",
   "creators": [
     {

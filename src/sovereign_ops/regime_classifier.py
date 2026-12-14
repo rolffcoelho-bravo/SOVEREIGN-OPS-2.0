@@ -6,8 +6,10 @@ Implements pillars 2 and 3 of Adaptive Spectral Regime Detection:
 
 Page's CUSUM (Cumulative Sum) control chart (Page, 1954) detects
 shifts in the mean of a monitored process.  Applied to the spectral
-divergence series from G8.2, it identifies regime transitions with
-provable average-run-length guarantees:
+divergence series from G8.2, it flags candidate regime transitions.  The
+in-control average run length (ARL0) has a closed-form approximation only for
+independent Gaussian residuals; for real series, compare change-point counts
+with :func:`simulate_null_change_point_counts`:
 
     S⁺_t = max(0, S⁺_{t-1} + (x_t − μ₀ − k))   [upward shift]
     S⁻_t = max(0, S⁻_{t-1} + (μ₀ − k − x_t))   [downward shift]
@@ -162,7 +164,7 @@ def cusum_detect(
 def _reference_fit(
     x: NDArray[np.float64], cal_end: int
 ) -> tuple[float, float, float, NDArray[np.float64]]:
-    """Mean, AR(1) coefficient, robust residual scale and standardised
+    """Mean, AR(1) coefficient, residual standard deviation and standardised
     residuals of the reference block ``x[:cal_end]``."""
     cal = x[:cal_end]
     mu = float(np.mean(cal)) if len(cal) else 0.0
@@ -262,7 +264,7 @@ def build_change_point_series(
     ---------
     1. The leading ``reference_fraction`` of the series is the in-control
        reference.  Its mean, lag-1 autocorrelation rho (clipped to
-       [0, 0.95]) and the robust scale of its AR(1) residuals are estimated
+       [0, 0.95]) and the standard deviation of its AR(1) residuals are estimated
        from that block only.
     2. Monitoring starts after the reference block; no change point is ever
        reported inside it.  Each monitored value is turned into a
@@ -354,12 +356,13 @@ def simulate_null_change_point_counts(
     from the simulated reference and the post-alarm warm-up, is rerun on
     each null series.
 
-    Measured calibration (14 December 2026): on AR(1) series with no change,
-    Gaussian or skewed lognormal innovations, rho from 0 to 0.98 and lengths
-    150 and 1000, the Monte Carlo p-value (1 + #null >= observed) / (n + 1)
-    rejected 0.7% to 7% of series at the 5% level (100 to 200 replications
-    per case, 100 to 150 null series each).  It is a parametric bootstrap:
-    dependence beyond AR(1) is not reproduced.
+    Measured size (scripts/research/cusum_null_calibration.py, output in
+    docs/method_checks/cusum_null_calibration.json): on simulated AR(1)
+    series with no change, Gaussian or skewed lognormal innovations, rho in
+    {0, 0.5, 0.9, 0.98} and lengths 150 and 1000, the Monte Carlo p-value
+    (1 + #null >= observed) / (n + 1) rejected 0.7% to 7.3% of series at the
+    5% level (150 replications per case, 150 null series each).  It is a
+    parametric bootstrap: dependence beyond AR(1) is not reproduced.
     """
     x = np.asarray(series, dtype=np.float64)
     n = len(x)

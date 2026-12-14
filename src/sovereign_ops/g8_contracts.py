@@ -10,7 +10,8 @@ that dynamically adapts to non-stationary operating environments:
 
 2. **Change-Point Detection via Spectral Divergence Monitoring** :
    CUSUM (Page, 1954) on the spectral divergence series detects
-   regime transitions with provable average-run-length guarantees.
+   candidate regime transitions; counts are compared with a simulated
+   no-change null.
 
 3. **Entropy-Signature Regime Classification**: Operational regimes
    are characterised by their Rényi α-spectrum signature and
@@ -362,10 +363,10 @@ class ASRDReport(Contract):
     classification, and regime-conditioned conformal scoring into
     a single auditable evidence structure.
 
-    **Novelty**: This is the first framework to combine wavelet
-    spectral tracking, information-theoretic regime fingerprinting,
-    and distribution-free conformal inference with regime-conditional
-    guarantees in a unified, cryptographically verifiable pipeline.
+    It combines wavelet spectral tracking, information-theoretic regime
+    fingerprinting and split-conformal scoring per regime in one contract.
+    The per-regime coverage holds only if calibration and test data are
+    exchangeable within each regime.
 
     ``regime_aware_score`` is the final anomaly score ∈ [0, 1]
     conditioned on the current operational regime: the key

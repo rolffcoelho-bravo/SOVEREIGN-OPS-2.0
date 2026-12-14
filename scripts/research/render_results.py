@@ -68,8 +68,10 @@ def render(r: dict[str, Any]) -> str:
         f"conformal epsilon = {p['epsilon']}, spectral alpha = {p['spectral_alpha']}, "
         f"{p['n_null']} null windows, seed {r['seed']}, {r['release_status']}. "
         f"Synthetic data used: {fmt(r['synthetic_data_used'])}. "
-        "Calibration windows are cleaned with the ground-truth labels, so these figures "
-        "are an upper bound for a label-free deployment."
+        "Calibration windows are cleaned with the ground-truth labels, which a deployment "
+        "cannot do: a label-free calibration would include anomalies, which usually raises "
+        "the threshold (fewer false alarms and fewer detections) and contaminates the Airy "
+        "reference, so these figures are not those of a label-free deployment."
     )
     out.append("")
     out.append(

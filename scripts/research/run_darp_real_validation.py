@@ -54,8 +54,10 @@ Known limitations (stated, not hidden)
 --------------------------------------
 * Calibration is label-cleaned: anomalous points are removed from the
   calibration windows, the Airy history and the operating-range band using
-  the ground-truth labels.  A deployment has no such labels, so these
-  results are an upper bound on what a label-free calibration achieves.
+  the ground-truth labels.  A deployment has no such labels.  A label-free
+  calibration would include anomalies, which usually raises the threshold
+  (fewer false alarms and fewer detections) and contaminates the Airy
+  reference, so these results are not those of a label-free deployment.
 * EDP: the F99 view leaves about half of the 10-minute bins empty, many
   logged failures (hydraulic, transformer, gearbox) are unrelated to the
   generator-bearing signal, and each turbine has few failures.

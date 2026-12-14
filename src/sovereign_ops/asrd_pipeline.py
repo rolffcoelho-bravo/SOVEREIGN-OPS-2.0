@@ -10,7 +10,8 @@ single auditable evidence structure:
 
 **Pillar 2: Change-Point Detection:**
     Page's CUSUM (Page, 1954) detects regime transitions in the
-    spectral divergence series with provable ARL₀ guarantees.
+    spectral divergence series; counts are compared with a simulated
+    no-change null (the closed-form ARL₀ assumes Gaussian residuals).
 
 **Pillar 3: Regime Classification:**
     Rényi α-spectrum signatures characterise each segment between

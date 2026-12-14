@@ -1,0 +1,109 @@
+{
+  "purpose": "size check of the ASRD Monte Carlo p-value on simulated no-change series",
+  "simulated_data": true,
+  "is_research_result": false,
+  "seed": 20261214,
+  "replications_per_case": 150,
+  "null_series_per_replication": 150,
+  "alpha": 0.05,
+  "rejection_rate_min": 0.0067,
+  "rejection_rate_max": 0.0733,
+  "cases": [
+    {
+      "n": 150,
+      "rho": 0.0,
+      "innovations": "gaussian",
+      "rejection_rate": 0.0133
+    },
+    {
+      "n": 150,
+      "rho": 0.0,
+      "innovations": "lognormal",
+      "rejection_rate": 0.0467
+    },
+    {
+      "n": 150,
+      "rho": 0.5,
+      "innovations": "gaussian",
+      "rejection_rate": 0.0333
+    },
+    {
+      "n": 150,
+      "rho": 0.5,
+      "innovations": "lognormal",
+      "rejection_rate": 0.0733
+    },
+    {
+      "n": 150,
+      "rho": 0.9,
+      "innovations": "gaussian",
+      "rejection_rate": 0.0267
+    },
+    {
+      "n": 150,
+      "rho": 0.9,
+      "innovations": "lognormal",
+      "rejection_rate": 0.0333
+    },
+    {
+      "n": 150,
+      "rho": 0.98,
+      "innovations": "gaussian",
+      "rejection_rate": 0.0333
+    },
+    {
+      "n": 150,
+      "rho": 0.98,
+      "innovations": "lognormal",
+      "rejection_rate": 0.0267
+    },
+    {
+      "n": 1000,
+      "rho": 0.0,
+      "innovations": "gaussian",
+      "rejection_rate": 0.02
+    },
+    {
+      "n": 1000,
+      "rho": 0.0,
+      "innovations": "lognormal",
+      "rejection_rate": 0.04
+    },
+    {
+      "n": 1000,
+      "rho": 0.5,
+      "innovations": "gaussian",
+      "rejection_rate": 0.06
+    },
+    {
+      "n": 1000,
+      "rho": 0.5,
+      "innovations": "lognormal",
+      "rejection_rate": 0.04
+    },
+    {
+      "n": 1000,
+      "rho": 0.9,
+      "innovations": "gaussian",
+      "rejection_rate": 0.0467
+    },
+    {
+      "n": 1000,
+      "rho": 0.9,
+      "innovations": "lognormal",
+      "rejection_rate": 0.0333
+    },
+    {
+      "n": 1000,
+      "rho": 0.98,
+      "innovations": "gaussian",
+      "rejection_rate": 0.0067
+    },
+    {
+      "n": 1000,
+      "rho": 0.98,
+      "innovations": "lognormal",
+      "rejection_rate": 0.02
+    }
+  ]
+}

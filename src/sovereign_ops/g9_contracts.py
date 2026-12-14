@@ -1,6 +1,8 @@
 """G9 Cross-Domain Transfer Validation (CDTV) contracts.
 
-Gate 9 proves that the DARP methodology generalises across domains.
+Gate 9 contracts for the cross-domain transfer diagnostics (CDTV).  The
+diagnostics report detectable differences between two domains; they are not
+evidence that the DARP methodology generalises (see CORRECTIONS.md).
 Given two independent pipelines (ESA satellite anomaly detection,
 EDP SCADA power-grid monitoring), CDTV tests five invariants:
 

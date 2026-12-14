@@ -24,6 +24,7 @@ private/
 *.arrow
 *.xlsx
 *.csv
+!reference/*.csv
 *.pkl
 *.pickle
 *.pt

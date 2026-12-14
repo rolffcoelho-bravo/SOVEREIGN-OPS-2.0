@@ -53,6 +53,10 @@ logic, mathematical correctness, and edge cases. These fixtures:
 - Run in under 60 seconds on CI without any external data download
 - Are never used to produce or support a published result
 
+The size check of the change-point test in `docs/method_checks/` also uses
+simulated series on purpose; it checks a statistical procedure and is not a
+result about any dataset.
+
 **Why synthetic for tests:** Unit tests must be deterministic,
 fast, and self-contained. Using real data for unit tests would
 introduce external dependencies, non-determinism from data
@@ -119,7 +123,8 @@ uv run --locked pytest -x -q
 
 # 2. Check that no real data is committed
 git ls-files | grep -E '\.(csv|xlsx|parquet|h5|zip)$'
-# Should return empty: only references, never data files
+# Should list only reference/nber_business_cycle_dates.csv (six NBER
+# peak/trough pairs, copied with attribution); no dataset file is tracked
 
 # 3. Real-data validation (download the pinned files first)
 uv run --locked --group research python scripts/research/prepare_real_data.py \
