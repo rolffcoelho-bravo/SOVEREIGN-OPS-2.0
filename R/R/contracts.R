@@ -13,7 +13,7 @@ NULL
 #' Constructs a typed decision envelope through the Python contract system,
 #' ensuring domain isolation and evidence validation.
 #'
-#' @param dataset_id Character. One of "ESA-AD-v2" or "EDP-SCADA-v2".
+#' @param dataset_id Character. One of "ESA-AD-v2", "EDP-SCADA-v2" or "UST-NBER-v1".
 #' @param asset_id Character. Asset identifier within the domain.
 #' @param outcome Character. One of "SUPPORTED_ALERT", "INVESTIGATE",
 #'   "ABSTAIN_INSUFFICIENT_EVIDENCE", "BLOCK_DATA_INTEGRITY", "DEGRADED_SERVICE".

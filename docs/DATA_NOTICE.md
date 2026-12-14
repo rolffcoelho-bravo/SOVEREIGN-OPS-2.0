@@ -139,8 +139,8 @@ uv run --locked python scripts/research/run_darp_real_validation.py --derived da
 
 | Dataset | License | Redistribution | Modification |
 |---------|---------|---------------|-------------|
-| ESA-AD v2 | CC BY 3.0 IGO | Allowed with attribution | Allowed with notice |
-| EDP SCADA v2 | CC BY 4.0 | Allowed with attribution | Allowed with notice |
+| ESA-AD v2 | CC BY 3.0 IGO (record level) | Licence permits it with attribution; file-level notices not yet reviewed; not redistributed here | Allowed with notice |
+| EDP SCADA v2 | CC BY 4.0 (Mendeley v2 page) | Licence permits it with attribution; file-level notices and the upstream EDP licence chain (CC BY-SA 4.0) not yet resolved, see DATA_RIGHTS.md; not redistributed here | Allowed with notice |
 | US Treasury par yields | US government work (17 U.S.C. 105) | Unrestricted (credit requested) | Unrestricted |
 | NBER business cycle dates | Copy permitted with attribution | Allowed with attribution | Not modified |
 

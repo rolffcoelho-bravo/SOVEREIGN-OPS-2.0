@@ -31,9 +31,9 @@ The divergence profile across α identifies *which* distributional
 features drive the anomaly: a richer characterisation than
 single-α (KL) divergence alone.
 
-**Novel contribution**: the α-spectrum divergence profile as an
-anomaly characterisation tool is, to our knowledge, not previously
-used in industrial anomaly detection pipelines.
+The α-spectrum divergence profile is used here as a descriptive
+anomaly characterisation; Rényi divergences of several orders are
+standard, and no novelty or validated benefit is claimed.
 
 **No live telemetry**: operates on historical arrays only.
 """

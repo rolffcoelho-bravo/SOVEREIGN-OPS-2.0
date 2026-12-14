@@ -44,8 +44,9 @@ darp_configure <- function(src_path = NULL) {
 #' Verify DARP contract invariants
 #'
 #' Checks that the Contract base class enforces \code{extra="forbid"}
-#' and \code{frozen=True}, and that the DecisionEnvelope has the
-#' expected 5-outcome taxonomy.
+#' and \code{frozen=True}.  The returned \code{decision_outcomes} is the
+#' documented 5-outcome taxonomy, listed here for reference; it is not read
+#' from the Python contract.
 #'
 #' @return A named list with verification results.
 #' @export
