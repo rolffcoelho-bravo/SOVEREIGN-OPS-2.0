@@ -41,10 +41,11 @@ from __future__ import annotations
 
 import hashlib
 import math
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.signal import lfilter
 
 from sovereign_ops.contracts import DatasetId
 from sovereign_ops.g8_contracts import (
@@ -158,11 +159,82 @@ def cusum_detect(
     return states, change_points
 
 
+def _reference_fit(
+    x: NDArray[np.float64], cal_end: int
+) -> tuple[float, float, float, NDArray[np.float64]]:
+    """Mean, AR(1) coefficient, robust residual scale and standardised
+    residuals of the reference block ``x[:cal_end]``."""
+    cal = x[:cal_end]
+    mu = float(np.mean(cal)) if len(cal) else 0.0
+    rho = 0.0
+    if len(cal) >= 3 and float(np.var(cal)) > 0.0:
+        cc = cal - mu
+        rho = float(np.dot(cc[:-1], cc[1:]) / np.dot(cc, cc))
+        rho = min(max(rho, 0.0), 0.95)
+    resid = (cal[1:] - mu) - rho * (cal[:-1] - mu) if len(cal) >= 2 else np.zeros(1)
+    mad = float(np.median(np.abs(resid - np.median(resid)))) if len(resid) else 0.0
+    if mad > 1e-12:
+        sigma = mad / 0.6745
+    elif len(resid) > 1:
+        sigma = float(np.std(resid, ddof=1))
+    else:
+        sigma = 1.0
+    if not (np.isfinite(sigma) and sigma > 1e-12):
+        sigma = 1.0
+    return mu, rho, sigma, np.asarray(resid / sigma, dtype=np.float64)
+
+
+def _reference_length(n: int, reference_fraction: float) -> int:
+    if n < 2:
+        return n
+    return min(n, max(2, int(n * reference_fraction)))
+
+
+def _cusum_monitor(
+    x: NDArray[np.float64],
+    k: float,
+    h: float,
+    cal_end: int,
+    mu: float,
+    rho: float,
+    sigma: float,
+) -> tuple[list[tuple[int, Literal["increase", "decrease"], float]], int]:
+    """Run the re-anchoring two-sided CUSUM from ``cal_end`` onwards.
+
+    Returns the alarms ``(t, direction, statistic)`` and the number of
+    samples actually monitored (samples in post-alarm warm-up blocks are not
+    monitored)."""
+    n = len(x)
+    warmup = max(4, cal_end // 4)
+    s_plus = 0.0
+    s_minus = 0.0
+    alarms: list[tuple[int, Literal["increase", "decrease"], float]] = []
+    monitored = 0
+    t = max(cal_end, 1)
+    while t < n:
+        z = ((x[t] - mu) - rho * (x[t - 1] - mu)) / sigma
+        monitored += 1
+        s_plus = max(0.0, s_plus + z - k)
+        s_minus = max(0.0, s_minus - z - k)
+        if s_plus > h or s_minus > h:
+            alarms.append((t, "increase" if s_plus > h else "decrease", max(s_plus, s_minus)))
+            s_plus = 0.0
+            s_minus = 0.0
+            block = x[t + 1 : t + 1 + warmup]
+            if len(block):
+                mu = float(np.mean(block))
+            t = t + 1 + warmup + 1
+            continue
+        t += 1
+    return alarms, monitored
+
+
 def build_change_point_series(
     series: NDArray[np.float64],
     dataset_id: DatasetId,
     k: float = _DEFAULT_CUSUM_K,
     h: float = _DEFAULT_CUSUM_H,
+    reference_fraction: float = 0.25,
 ) -> ChangePointSeries:
     """Two-sided CUSUM on AR(1)-prewhitened, standardised residuals.
 
@@ -174,80 +246,53 @@ def build_change_point_series(
         Source dataset identifier.
     k, h : float
         CUSUM allowance and decision interval in standard-deviation units.
+    reference_fraction : float
+        Leading fraction of the series used as the in-control reference.
 
     Procedure
     ---------
-    1. The first quarter of the series is the in-control reference.  Its
-       mean, lag-1 autocorrelation rho (clipped to [0, 0.95]) and the robust
-       scale of its AR(1) residuals are estimated from that quarter only
-       (no look-ahead).
-    2. Each value is turned into a standardised residual
-       ((x_t - mu) - rho (x_{t-1} - mu)) / sigma_r, so serial dependence does
-       not inflate the alarm rate.
+    1. The leading ``reference_fraction`` of the series is the in-control
+       reference.  Its mean, lag-1 autocorrelation rho (clipped to
+       [0, 0.95]) and the robust scale of its AR(1) residuals are estimated
+       from that block only.
+    2. Monitoring starts after the reference block; no change point is ever
+       reported inside it.  Each monitored value is turned into a
+       standardised residual ((x_t - mu) - rho (x_{t-1} - mu)) / sigma_r, so
+       serial dependence does not inflate the alarm rate.
     3. After an alarm, the statistics are reset and the level mu is
        re-estimated from the next warm-up block (a quarter of the reference
-       length, at least 4 points) before monitoring resumes, so one shift
-       produces one change point, not an alarm at every later sample.
+       length, at least 4 points); those samples are not monitored.  One
+       sustained shift therefore produces one change point, not an alarm at
+       every later sample.
+
+    Because of the warm-up blocks, ``length / ARL0`` overstates the number
+    of false alarms expected under no change.  Use
+    :func:`simulate_null_change_point_counts` for the expected count of this
+    exact procedure.
 
     Releases up to 2.1.4 monitored the raw series with (k, h) meant for
     standardised data, which could never alarm on a series bounded by ln 2.
     """
     x = np.asarray(series, dtype=np.float64)
     n = len(x)
-    cal_end = max(2, n // 4) if n >= 2 else n
-    cal = x[:cal_end]
-    mu = float(np.mean(cal)) if n > 0 else 0.0
-    rho = 0.0
-    if len(cal) >= 3 and float(np.var(cal)) > 0.0:
-        cc = cal - mu
-        rho = float(np.dot(cc[:-1], cc[1:]) / np.dot(cc, cc))
-        rho = min(max(rho, 0.0), 0.95)
-    resid_cal = (cal[1:] - mu) - rho * (cal[:-1] - mu) if len(cal) >= 2 else np.zeros(1)
-    mad = float(np.median(np.abs(resid_cal - np.median(resid_cal)))) if len(resid_cal) else 0.0
-    sigma = (
-        mad / 0.6745
-        if mad > 1e-12
-        else float(np.std(resid_cal, ddof=1))
-        if len(resid_cal) > 1
-        else 1.0
-    )
-    if not (np.isfinite(sigma) and sigma > 1e-12):
-        sigma = 1.0
+    cal_end = _reference_length(n, reference_fraction)
+    mu, rho, sigma, _ = _reference_fit(x, cal_end)
+    alarms, monitored = _cusum_monitor(x, k, h, cal_end, mu, rho, sigma)
 
-    warmup = max(4, cal_end // 4)
-    s_plus = 0.0
-    s_minus = 0.0
     change_points: list[ChangePoint] = []
-    last_alarm = -1
-    resume_at = 1
-    t = 1
-    while t < n:
-        if t < resume_at:
-            t += 1
-            continue
-        z = ((x[t] - mu) - rho * (x[t - 1] - mu)) / sigma
-        s_plus = max(0.0, s_plus + z - k)
-        s_minus = max(0.0, s_minus - z - k)
-        if s_plus > h or s_minus > h:
-            stat = max(s_plus, s_minus)
-            change_points.append(
-                ChangePoint(
-                    location=t,
-                    direction="increase" if s_plus > h else "decrease",
-                    cusum_value=stat,
-                    threshold=h,
-                    run_length=max(1, t - last_alarm if last_alarm >= 0 else t + 1),
-                    significance=max(0.0, min(1.0, 1.0 - math.exp(-stat / h))),
-                )
+    last_alarm = cal_end - 1
+    for t, direction, stat in alarms:
+        change_points.append(
+            ChangePoint(
+                location=t,
+                direction=direction,
+                cusum_value=stat,
+                threshold=h,
+                run_length=max(1, t - last_alarm),
+                significance=max(0.0, min(1.0, 1.0 - math.exp(-stat / h))),
             )
-            last_alarm = t
-            s_plus = 0.0
-            s_minus = 0.0
-            block = x[t + 1 : t + 1 + warmup]
-            if len(block):
-                mu = float(np.mean(block))
-            resume_at = t + 1 + warmup + 1
-        t += 1
+        )
+        last_alarm = t
 
     # Two-sided in-control ARL: half of Siegmund's one-sided approximation
     # ARL0 = (exp(2kb) - 2kb - 1) / (2k^2), b = h + 1.166.
@@ -267,11 +312,49 @@ def build_change_point_series(
         n_detected=len(change_points),
         cusum_k=k,
         cusum_h=h,
-        in_control_mean=float(np.mean(cal)) if n > 0 else 0.0,
+        in_control_mean=float(np.mean(x[:cal_end])) if n > 0 else 0.0,
         in_control_std=sigma,
         average_run_length_0=arl_0,
         monitoring_sha256=sha,
+        monitoring_start=int(cal_end),
+        samples_monitored=int(monitored),
     )
+
+
+def simulate_null_change_point_counts(
+    series: NDArray[np.float64],
+    k: float = _DEFAULT_CUSUM_K,
+    h: float = _DEFAULT_CUSUM_H,
+    reference_fraction: float = 0.25,
+    n_sim: int = 200,
+    seed: int = 0,
+) -> NDArray[np.int64]:
+    """Change-point counts of the exact :func:`build_change_point_series`
+    procedure on series with no change.
+
+    Each null series has the same length as ``series`` and follows the AR(1)
+    model fitted to its reference block, with innovations resampled from the
+    reference block's standardised residuals (so skewness and heavy tails of
+    the real data are kept).  The whole procedure, including re-estimation
+    from the simulated reference and the post-alarm warm-up, is rerun on
+    each null series.
+    """
+    x = np.asarray(series, dtype=np.float64)
+    n = len(x)
+    cal_end = _reference_length(n, reference_fraction)
+    mu, rho, sigma, resid = _reference_fit(x, cal_end)
+    resid = resid - float(np.mean(resid)) if len(resid) else np.zeros(1)
+    if len(resid) == 0 or not np.any(resid):
+        resid = np.array([-1.0, 1.0])
+    rng = np.random.default_rng(seed)
+    counts = np.zeros(n_sim, dtype=np.int64)
+    for i in range(n_sim):
+        e = sigma * rng.choice(resid, size=n, replace=True)
+        y = mu + np.asarray(lfilter([1.0], [1.0, -rho], e), dtype=np.float64)
+        m0, r0, s0, _ = _reference_fit(y, cal_end)
+        alarms, _ = _cusum_monitor(y, k, h, cal_end, m0, r0, s0)
+        counts[i] = len(alarms)
+    return counts
 
 
 # ── 2. Rényi entropy ─────────────────────────────────────────────

@@ -1,9 +1,13 @@
 """G9 Cross-Domain Transfer Validation (CDTV) engine.
 
-Proves that the DARP methodology generalises across domains by
-testing five structural invariants between two independent pipeline
-executions.  Each pillar returns a frozen contract; the final
-``run_cdtv_pipeline`` synthesises them into a single ``CDTVReport``.
+Compares two independent pipeline executions on five diagnostics.  Each
+pillar returns a frozen contract; ``run_cdtv_pipeline`` combines them into a
+single ``CDTVReport``.
+
+The report is a diagnostic, not a proof of transfer: a pillar "passes" when
+its test fails to flag a difference, and a non-rejection is not evidence of
+equivalence.  Pillar 5 only combines two flags supplied by the caller.  See
+CORRECTIONS.md for the results withdrawn on this basis.
 
 Statistical tests
 -----------------
@@ -11,7 +15,8 @@ Statistical tests
 - Pillar 2: Mann-Whitney U for spectral divergence distributions
 - Pillar 3: Absolute stability difference + transition-density ratio
 - Pillar 4: Relative threshold difference
-- Pillar 5: Boolean chain-completeness verification
+- Pillar 5: AND of the caller-supplied chain-completeness flags (no hash
+  is recomputed here)
 
 No raw data crosses this module: only the ``DomainPipelineProfile``
 summaries and score arrays for the statistical tests.
@@ -491,7 +496,10 @@ def test_chain_completeness(
     profile_a: DomainPipelineProfile,
     profile_b: DomainPipelineProfile,
 ) -> ChainCompletenessResult:
-    """Verify provenance chains are unbroken in both domains."""
+    """Combine the caller-supplied chain-completeness flags of both domains.
+
+    No hash is recomputed: the result is only as reliable as the flags in the
+    two profiles."""
     a_ok = profile_a.provenance_chain_complete
     b_ok = profile_b.provenance_chain_complete
 

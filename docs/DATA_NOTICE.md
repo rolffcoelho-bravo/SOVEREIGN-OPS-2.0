@@ -14,20 +14,20 @@ these categories.
 
 ### 1. Real Datasets (External, DOI-Pinned)
 
-These are publicly available, peer-reviewed datasets used for
-empirical validation. They are **never redistributed** in this
-repository: only referenced by DOI and downloaded at runtime by
-the acquisition scripts.
+These are publicly available datasets used for empirical validation.
+They are **never redistributed** in this repository: each user downloads
+them from the publisher, and every file is checked against the SHA-256
+pinned in `DATASET_REGISTRY.json`.
 
 | Dataset | Sector | Size | License | DOI / Source |
 |---------|--------|------|---------|-------------|
-| ESA-AD v2 | Aerospace | 11.6 GB | CC BY 3.0 IGO | `10.5281/zenodo.15237121` |
+| ESA-AD v2, Mission 1 | Aerospace | 3.8 GB archive (11.6 GB for all 3 missions) | CC BY 3.0 IGO | `10.5281/zenodo.15237121` |
 | EDP SCADA v2 | Energy | 188.8 MB | CC BY 4.0 | `10.17632/zjxjnjp3xs.2` |
-| FRED Series | Financial | ~12 MB | Public Domain | `fred.stlouisfed.org` |
+| FRED NASDAQCOM, VIXCLS, USREC | Financial | 0.47 MB | USREC public domain; NASDAQCOM and VIXCLS copyrighted by their sources | `fred.stlouisfed.org` (date-bounded URLs) |
 
-**How to obtain:** See `DATASET_REGISTRY.json` for exact URLs,
-checksums, and acquisition metadata. Run the acquisition scripts
-in `src/sovereign_ops/*_acquisition.py` to download.
+**How to obtain:** See `DATASET_REGISTRY.json` for exact URLs and
+checksums, and [REPRODUCING.md](../REPRODUCING.md) (Step 5) for the
+download commands used by the real-data validation.
 
 **What they contain:**
 - **ESA-AD v2:** Housekeeping telemetry from 3 ESA spacecraft missions
@@ -45,10 +45,12 @@ The automated tests use synthetic data fixtures that are
 **generated programmatically** to verify contract shapes, pipeline
 logic, mathematical correctness, and edge cases. These fixtures:
 
-- Are created by test factory functions (see `tests/conftest.py`)
+- Are created inside the test modules themselves (helper functions and
+  seeded random generators in `tests/test_*.py`)
 - Contain no real telemetry, SCADA or financial data
 - Are designed to exercise specific code paths and boundary conditions
 - Run in under 60 seconds on CI without any external data download
+- Are never used to produce or support a published result
 
 **Why synthetic for tests:** Unit tests must be deterministic,
 fast, and self-contained. Using real data for unit tests would
@@ -80,26 +82,28 @@ every input against its pinned SHA-256), then
   trading systems, or network infrastructure.
 - **Proprietary data.** No data from any private company or
   organisation is included. All three datasets are publicly available
-  under open licenses.
+  from their publishers (ESA and EDP under open licenses; FRED under the
+  terms of each series' source).
 
 ---
 
-## Provenance Chain
+## Provenance
 
-Every result in this project carries a cryptographic provenance chain:
+The real-data results record provenance at the input level:
 
 ```
-Source bytes (SHA-256) → Parser output (SHA-256) → Quality profile (SHA-256)
-→ Analysis result (SHA-256) → Decision (SHA-256)
+Publisher file (SHA-256 checked against DATASET_REGISTRY.json)
+→ derived CSV (SHA-256 in data/derived/MANIFEST.json, checked before use)
+→ results/darp_real_validation.json (records the input digests)
 ```
 
-The 99 frozen Pydantic contracts enforce this chain at the type level.
-Each contract implements `canonical_json()` and `sha256_digest()` for
-deterministic, content-addressable identification.
+The package's frozen Pydantic contracts (107 frozen models) implement
+`canonical_json()` and `sha256_digest()` for content-addressable
+identification, but the real-data validation script does not chain a digest
+through every intermediate result or decision.
 
-Dataset provenance is additionally pinned by DOI (Digital Object
-Identifier), ensuring that the exact version used for empirical
-results is permanently citable and retrievable.
+ESA and EDP are pinned by DOI and version. FRED has no DOI; its files are
+pinned by date-bounded download URLs and SHA-256.
 
 ---
 
@@ -130,8 +134,9 @@ uv run --locked python scripts/research/run_darp_real_validation.py --derived da
 |---------|---------|---------------|-------------|
 | ESA-AD v2 | CC BY 3.0 IGO | Allowed with attribution | Allowed with notice |
 | EDP SCADA v2 | CC BY 4.0 | Allowed with attribution | Allowed with notice |
-| FRED | Public Domain | Unrestricted | Unrestricted |
+| FRED USREC | Public domain | Unrestricted | Unrestricted |
+| FRED NASDAQCOM, VIXCLS | Copyright Nasdaq, Inc. and Cboe (reprinted in FRED with permission) | Not redistributed here | Not redistributed here |
 
-This project **does not redistribute** any dataset. It provides
-acquisition scripts that download from the original sources, and
-references datasets by DOI for permanent citation.
+This project **does not redistribute** any dataset. It documents how
+to download each file from its original source and checks every file
+against a pinned SHA-256.

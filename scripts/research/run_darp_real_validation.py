@@ -17,15 +17,18 @@ Protocol (identical for every asset unless stated)
    FRED: 63 trading days).  Window score = maximum point score.
 4. Chronological split: the first 30% of each asset's time span calibrates,
    the remaining 70% is the test period.
-5. Labels: ESA ``Anomaly`` intervals are positive; ``Rare Event`` and
-   ``Communication Gap`` intervals are excluded from calibration and
-   evaluation.  EDP: the 7 days up to each logged failure are positive.
+5. Labels: a window is positive if it contains any ESA ``Anomaly`` point;
+   otherwise a window that contains any ``Rare Event`` or ``Communication
+   Gap`` point is excluded from calibration and evaluation.  EDP: the 7
+   days up to each logged failure are positive.
    FRED: NBER recession months (USREC) are positive.
 6. Conformal threshold q: finite-sample (1 - epsilon) quantile of the
    calibration windows that are nominal, epsilon = 0.05.
 7. Spectral evidence: Airy (GMW beta = gamma = 3) divergence of each window
    from the nominal calibration fingerprint, as a Monte Carlo p-value
-   against 199 nominal calibration windows (AiryNullModel).
+   against 199 nominal calibration windows (AiryNullModel).  The reference
+   fingerprint and the null windows use only calibration stretches with at
+   most 20% gap-filled samples, the rule applied to scored test windows.
 8. Governance outcome per test window:
      BLOCK_DATA_INTEGRITY            more than 50% of the window missing
      ABSTAIN_INSUFFICIENT_EVIDENCE   20-50% missing, or window median outside
@@ -33,7 +36,12 @@ Protocol (identical for every asset unless stated)
                                      (operating point never calibrated)
      SUPPORTED_ALERT                 score > q and spectral p <= 0.05
      INVESTIGATE                     exactly one of the two
-     NO_ALERT                        neither
+     NO_ALERT                        neither (a label of this script; the
+                                     DecisionEnvelope contract has no
+                                     no-alert outcome)
+   This per-window rule is implemented here.  The package's
+   decision_engine.make_decision is not used: it decides for a whole dataset
+   from labelled evaluation metrics, which a deployment does not have.
 9. Threshold portability (no method, only an out-of-sample measurement):
    the false-alarm rate that each asset's threshold produces on every other
    asset's nominal test windows.
@@ -52,9 +60,11 @@ Known limitations (stated, not hidden)
   windows as independent.  Anomalous windows cluster in events (for ESA,
   66 to 68 windows come from 37 to 39 events), so the true intervals are
   wider than shown.
-* ASRD change-point counts are reported next to the number expected from
-  false alarms alone (series length / in-control ARL); counts near that
-  number carry no evidence of regime change.
+* ASRD change-point counts are reported next to the count the same CUSUM
+  procedure produces on series with no change (AR(1) null fitted to the
+  reference block, innovations resampled from its residuals, 500 series),
+  with the null's 95% range and a Monte Carlo p-value.  Counts inside that
+  range carry no evidence of regime change.
 * EDP timestamps: duplicate SCADA timestamps with conflicting values are set
   to missing; exact duplicates are kept once (see prepare_real_data.py).
 
@@ -85,7 +95,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from sovereign_ops import __version__  # noqa: E402
 from sovereign_ops.contracts import DatasetId  # noqa: E402
-from sovereign_ops.regime_classifier import build_change_point_series  # noqa: E402
+from sovereign_ops.g8_contracts import ChangePointSeries  # noqa: E402
+from sovereign_ops.regime_classifier import (  # noqa: E402
+    build_change_point_series,
+    simulate_null_change_point_counts,
+)
 from sovereign_ops.spectral import (  # noqa: E402
     AiryNullModel,
     build_energy_spectrum,
@@ -345,7 +359,9 @@ def make_windows(asset: Asset, scores: NDArray[np.float64]) -> Windows:
         med.append(float(np.nanmedian(v)) if np.isfinite(v).any() else math.nan)
         if (lb == 1).any():
             lab.append(1)
-        elif np.mean(lb == -1) > 0.5:
+        elif (lb == -1).any():
+            # any excluded point (ESA Rare Event / Communication Gap) removes
+            # the window from calibration and evaluation
             lab.append(-1)
         else:
             lab.append(0)
@@ -377,8 +393,13 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
     hist_mask = np.zeros(len(asset.values), dtype=bool)
     hist_mask[:cal_end] = True
     hist_mask &= asset.label == 0
-    history = interpolate(np.where(hist_mask, asset.values, np.nan)[:cal_end])
-    model = AiryNullModel(history, asset.window, n_null=N_NULL, seed=SEED)
+    observed = (hist_mask & np.isfinite(asset.values))[:cal_end]
+    history = interpolate(np.where(observed, asset.values[:cal_end], np.nan))
+    # Reference blocks and null windows obey the same <= 20% gap-filled rule
+    # as the test windows that receive a p-value.
+    model = AiryNullModel(
+        history, asset.window, n_null=N_NULL, seed=SEED, valid=observed, max_missing_fraction=0.2
+    )
 
     # Haar reference: average energy of nominal calibration windows
     def haar_energy(x: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -532,9 +553,8 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
         ),
         "asrd_change_points": None if cps is None else cps.n_detected,
         "asrd_series_length": int(len(test_div)),
-        "asrd_expected_false_alarms_if_no_change": None
-        if cps is None
-        else round(len(test_div) / cps.average_run_length_0, 2),
+        "asrd_samples_monitored": None if cps is None else cps.samples_monitored,
+        **asrd_null_summary(test_div, cps),
     }
     transfer_inputs = {
         "threshold": q,
@@ -543,6 +563,31 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
         "test_anomalous_scores": win.score[t_idx][(lab == 1) & np.isfinite(win.score[t_idx])],
     }
     return result, transfer_inputs
+
+
+ASRD_NULL_SIMULATIONS = 500
+
+
+def asrd_null_summary(
+    series: NDArray[np.float64], cps: ChangePointSeries | None
+) -> dict[str, object]:
+    """Expected change-point count of the same CUSUM procedure with no change."""
+    if cps is None:
+        return {
+            "asrd_null_mean": None,
+            "asrd_null_95_range": None,
+            "asrd_p_value_excess": None,
+        }
+    null = simulate_null_change_point_counts(series, n_sim=ASRD_NULL_SIMULATIONS, seed=SEED)
+    obs = cps.n_detected
+    return {
+        "asrd_null_mean": round(float(np.mean(null)), 2),
+        "asrd_null_95_range": [
+            int(np.percentile(null, 2.5)),
+            int(np.percentile(null, 97.5)),
+        ],
+        "asrd_p_value_excess": round((1 + int(np.sum(null >= obs))) / (len(null) + 1), 4),
+    }
 
 
 def portability(

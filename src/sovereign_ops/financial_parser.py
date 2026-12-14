@@ -4,6 +4,11 @@ Reads CSV files containing Federal Reserve Economic Data market series,
 validates them against the declared FRED schema, and emits ``TelemetryPoint``
 contracts with derived features (log returns, realized volatility).
 
+It expects vendor-style CSVs with ``date`` and ``close`` (optionally open,
+high, low, volume) columns.  FRED's own graph CSV (``observation_date,<ID>``)
+is read by ``scripts/research/prepare_real_data.py``, which produces the
+published real-data results; this engineering adapter is not used for them.
+
 The parser never downloads data: it operates on files already acquired and
 verified by the G1 acquisition pipeline.  Source integrity is enforced by
 requiring a valid ``AcquisitionManifest`` whose SHA-256 is threaded into every
@@ -46,8 +51,8 @@ __all__ = [
 # Domain constants
 # ---------------------------------------------------------------------------
 
-FRED_SERIES: tuple[str, ...] = ("SP500", "VIXCLS", "DFF", "DGS10")
-"""Registered FRED series identifiers."""
+FRED_SERIES: tuple[str, ...] = ("NASDAQCOM", "VIXCLS", "USREC")
+"""FRED series registered in DATASET_REGISTRY.json (FRED-MARKET-v1)."""
 
 VOLATILITY_WINDOW = 20
 """Rolling window for realized volatility (trading days)."""
@@ -444,7 +449,7 @@ class FinancialMarketParser:
             rows = list(reader)
 
             # Derive series identifier from filename
-            series_id = csv_path.stem  # e.g. SP500, VIXCLS
+            series_id = csv_path.stem  # e.g. NASDAQCOM, VIXCLS
 
             # Collect close prices for derived features
             dates: list[datetime] = []

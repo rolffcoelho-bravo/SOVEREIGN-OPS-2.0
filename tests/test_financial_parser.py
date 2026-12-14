@@ -80,7 +80,7 @@ class TestValidateCsv:
 
     def test_valid_csv_conforms(self) -> None:
         parser = FinancialMarketParser()
-        report = parser.validate_csv(_sample_csv(), "sp500.csv")
+        report = parser.validate_csv(_sample_csv(), "nasdaqcom.csv")
         assert report.conforms is True
         assert report.dataset_id == "FRED-MARKET-v1"
         assert report.total_rows == 5
@@ -147,7 +147,7 @@ class TestDerivedFeatures:
         csv_bytes = csv_text.encode("utf-8")
         sha = hashlib.sha256(csv_bytes).hexdigest()
 
-        csv_file = root / "SP500.csv"
+        csv_file = root / "NASDAQCOM.csv"
         csv_file.write_bytes(csv_bytes)
 
         now = datetime.now(tz=UTC)
@@ -159,10 +159,10 @@ class TestDerivedFeatures:
             rights_review_reference="docs/RIGHTS_REVIEW.md",
             files=(
                 AcquiredFile(
-                    relative_path="SP500.csv",
+                    relative_path="NASDAQCOM.csv",
                     size_bytes=len(csv_bytes),
                     sha256=sha,
-                    source_url="https://fred.stlouisfed.org/series/SP500",  # type: ignore[arg-type]
+                    source_url="https://fred.stlouisfed.org/series/NASDAQCOM",  # type: ignore[arg-type]
                     downloaded_at=now,
                 ),
             ),
@@ -236,7 +236,7 @@ class TestDerivedFeatures:
         csv_bytes = csv_text.encode("utf-8")
         sha = hashlib.sha256(csv_bytes).hexdigest()
 
-        csv_file = root / "SP500.csv"
+        csv_file = root / "NASDAQCOM.csv"
         csv_file.write_bytes(csv_bytes)
 
         now = datetime.now(tz=UTC)
@@ -248,10 +248,10 @@ class TestDerivedFeatures:
             rights_review_reference="docs/RIGHTS_REVIEW.md",
             files=(
                 AcquiredFile(
-                    relative_path="SP500.csv",
+                    relative_path="NASDAQCOM.csv",
                     size_bytes=len(csv_bytes),
                     sha256=sha,
-                    source_url="https://fred.stlouisfed.org/series/SP500",  # type: ignore[arg-type]
+                    source_url="https://fred.stlouisfed.org/series/NASDAQCOM",  # type: ignore[arg-type]
                     downloaded_at=now,
                 ),
             ),

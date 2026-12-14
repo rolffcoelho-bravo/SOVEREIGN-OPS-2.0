@@ -42,6 +42,23 @@ PORTABILITY_TITLE = (
 )
 
 
+def asrd(a: dict[str, Any]) -> str:
+    if a["asrd_change_points"] is None:
+        return "n/a"
+    lo, hi = a["asrd_null_95_range"]
+    return (
+        f"{a['asrd_change_points']} (null {fmt(a['asrd_null_mean'], 1)}, {lo} to {hi}; "
+        f"p = {fmt(a['asrd_p_value_excess'], 3)})"
+    )
+
+
+ASRD_NOTE = (
+    "ASRD counts are compared with the same CUSUM procedure run on 500 series with no "
+    "change (AR(1) fitted to the reference block, innovations resampled from its residuals); "
+    "p is the Monte Carlo probability of at least as many change points under that null."
+)
+
+
 def render(r: dict[str, Any]) -> str:
     assets: list[dict[str, Any]] = r["assets"]
     out: list[str] = []
@@ -59,7 +76,13 @@ def render(r: dict[str, Any]) -> str:
         "**Detection quality on test windows** "
         "(precision / window recall / false-alarm rate / event recall). Every column is "
         "computed on all labelled test windows; a window that DARP abstains on or blocks, "
-        "or that has no detector score, counts as no alert."
+        "or that has no detector score, counts as no alert. The DARP columns apply the "
+        "per-window governance rule in `scripts/research/run_darp_real_validation.py`: "
+        "supported alert when the conformal detector and the Airy p-value both fire, "
+        "investigate when one fires, abstain when more than 20% of the window is missing or "
+        "its median is outside the calibrated operating range, block when more than 50% is "
+        "missing. The package's `decision_engine.make_decision` is not used here: it decides "
+        "for a whole dataset from labelled evaluation metrics, which a deployment does not have."
     )
     out.append("")
     out.append(DETECTION_HEADER)
@@ -85,7 +108,8 @@ def render(r: dict[str, Any]) -> str:
     out.append("")
     out.append(
         "| Asset | Anomalous / nominal windows | Airy AUC (95% CI) | Haar AUC (95% CI) "
-        "| Airy nominal rejection rate | ASRD change points (expected if no change) |"
+        "| Airy nominal rejection rate "
+        "| ASRD change points (no-change null: mean, 95% range; p) |"
     )
     out.append("|---|---|---|---|---|---|")
     for a in assets:
@@ -97,9 +121,10 @@ def render(r: dict[str, Any]) -> str:
         out.append(
             f"| {a['dataset_id']}: {a['asset']} | {s['n_anomalous']} / {s['n_nominal']} "
             f"| {fmt(s['airy'])}{ci(s['airy_ci95'])} | {fmt(s['haar'])}{ci(s['haar_ci95'])} | "
-            f"{fmt(a['spectral_nominal_rejection_rate'])} | {fmt(a['asrd_change_points'])} "
-            f"({fmt(a['asrd_expected_false_alarms_if_no_change'], 1)}) |"
+            f"{fmt(a['spectral_nominal_rejection_rate'])} | {asrd(a)} |"
         )
+    out.append("")
+    out.append(ASRD_NOTE)
     out.append("")
     out.append(PORTABILITY_TITLE)
     out.append("")

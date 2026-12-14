@@ -33,7 +33,6 @@
     "cross-domain-transfer",
     "evidence-synthesis"
   ],
-  "doi": "10.5281/zenodo.24364518",
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.15237121",
@@ -48,10 +47,11 @@
       "scheme": "doi"
     },
     {
-      "identifier": "10.1007/978-3-319-98989-1_9",
-      "relation": "cites",
-      "resource_type": "publication",
+      "identifier": "10.5281/zenodo.24364518",
+      "relation": "isNewVersionOf",
+      "resource_type": "software",
       "scheme": "doi"
     }
-  ]
+  ],
+  "version": "2.2.0.dev0"
 }

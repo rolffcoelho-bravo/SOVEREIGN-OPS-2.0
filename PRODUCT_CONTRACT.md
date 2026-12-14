@@ -1,3 +1,5 @@
+> **Historical document (G0).** It records the project state when it was written and is superseded where it conflicts with [CORRECTIONS.md](CORRECTIONS.md), [REPRODUCING.md](REPRODUCING.md) and the real-data results in [results/darp_real_validation.md](results/darp_real_validation.md) (14 December 2026).
+
 # Product contract
 
 Status: G0 foundation, not an operational analytics product.

@@ -1,4 +1,4 @@
-> **Historical record.** Results described in these release notes are withdrawn where [CORRECTIONS.md](CORRECTIONS.md) says so (14 December 2026).
+> **Historical record, superseded.** The empirical results in these release notes are withdrawn, including every statement that they were computed on real data only; read [CORRECTIONS.md](CORRECTIONS.md) (14 December 2026).
 
 # SOVEREIGN-OPS 2.1.4: Domain-Aware Reliability Protocol
 

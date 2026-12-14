@@ -18,11 +18,12 @@ Datasets
   UTC (the publisher states no time zone).  Duplicate SCADA timestamps with
   conflicting values are set to missing.
 * FRED-MARKET-v1: NASDAQCOM and VIXCLS daily closes, NBER recession months
-  from USREC.  Labels never come from model inputs.
+  from USREC.  Labels never come from model inputs.  The date-bounded
+  download URLs are in DATASET_REGISTRY.json and REPRODUCING.md.
 
 Usage
 -----
-uv run --group research python scripts/research/prepare_real_data.py \\
+uv run --locked --group research python scripts/research/prepare_real_data.py \\
     --esa-zip data/raw/esa/ESA-Mission1.zip \\
     --edp-dir data/raw/edp-v2 --fred-dir data/raw/fred --out data/derived
 """

@@ -160,16 +160,16 @@
       "source_url": "https://fred.stlouisfed.org",
       "metadata_url": "https://fred.stlouisfed.org/docs/api/fred/",
       "acquisition_status": "DOWNLOADED_AND_PINNED",
-      "rights_status": "PUBLIC_DOMAIN",
-      "license_candidate": "Public Domain",
+      "rights_status": "MIXED_NOT_REDISTRIBUTED",
+      "license_candidate": "USREC: public domain. NASDAQCOM: copyright Nasdaq, Inc. VIXCLS: copyright Cboe. Both reprinted in FRED with permission.",
       "license_evidence_url": "https://fred.stlouisfed.org/docs/api/fred/terms_of_use.html",
-      "license_scope": "FRED data is in the public domain; individual series may carry source-specific terms from contributing agencies.",
-      "acknowledgement": "Credit Federal Reserve Bank of St. Louis; cite FRED as source; respect individual series terms from contributing agencies (BLS, Census, Treasury).",
+      "license_scope": "FRED flags NASDAQCOM and VIXCLS as copyrighted by their sources; this repository does not redistribute any FRED file. Each user downloads the date-bounded files from FRED and the hashes are checked locally.",
+      "acknowledgement": "Nasdaq, Inc., NASDAQ Composite Index [NASDAQCOM]; Chicago Board Options Exchange, CBOE Volatility Index: VIX [VIXCLS]; Federal Reserve Bank of St. Louis, NBER based Recession Indicators [USREC]; all retrieved from FRED, Federal Reserve Bank of St. Louis.",
       "file_inventory_status": "SNAPSHOT_PINNED_BY_SHA256",
       "files": [
         {
           "name": "NASDAQCOM.csv",
-          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM",
+          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM&cosd=1971-02-05&coed=2026-12-11",
           "description": "NASDAQ Composite Index, daily close (1971-02-05 onward)",
           "actual_size_bytes": 281984,
           "sha256": "659dd1518290a0a4b2ead67ee7b806dec00b196cb9f6d8ff815aa8711262dca4",
@@ -177,7 +177,7 @@
         },
         {
           "name": "VIXCLS.csv",
-          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS",
+          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS&cosd=1990-01-02&coed=2026-12-10",
           "description": "CBOE Volatility Index, daily close (1990-01-02 onward)",
           "actual_size_bytes": 162292,
           "sha256": "5410fe41200f1e95dbdf871ac74ea311220a30fa78821837257399fca19aa55a",
@@ -185,7 +185,7 @@
         },
         {
           "name": "USREC.csv",
-          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USREC",
+          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USREC&cosd=1854-12-01&coed=2026-11-01",
           "description": "NBER-based recession indicator, monthly (FRED series USREC)",
           "actual_size_bytes": 26855,
           "sha256": "30b9e2eab8edc85be57f44080107f65f21b48efc05cb74a81066f4efa8bf0b2c",
@@ -203,7 +203,7 @@
       ],
       "temporal_coverage": "1990-01-02/2026-12-10 (common window of NASDAQCOM and VIXCLS)",
       "regime_labels": "NBER recession months from FRED series USREC; never derived from model inputs",
-      "revision_note": "FRED series are revised and FRED SP500 only covers the most recent ten years; NASDAQCOM replaces SP500 so that the sample spans the 1990-91, 2001, 2007-09 and 2020 NBER recessions. Re-downloads must be checked against the pinned sha256."
+      "revision_note": "FRED SP500 only covers the most recent ten years; NASDAQCOM replaces SP500 so that the sample spans the 1990-91, 2001, 2007-09 and 2020 NBER recessions. The source URLs are bounded by observation start and end dates (cosd, coed), so a later download returns the same file unless FRED revises past observations; on 2026-12-14 a fresh download of all three bounded URLs matched the pinned sha256. A revision makes the hash check fail by design."
     }
   ]
 }
