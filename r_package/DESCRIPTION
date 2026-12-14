@@ -20,6 +20,9 @@ Imports:
     reticulate (>= 1.34),
     jsonlite
 Suggests:
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 SystemRequirements: Python (>= 3.12), sovereign-ops Python package

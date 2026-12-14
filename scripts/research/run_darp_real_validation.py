@@ -361,7 +361,7 @@ class Windows:
     score: NDArray[np.float64]
     missing: NDArray[np.float64]
     median: NDArray[np.float64]
-    label: NDArray[np.int8]  # 1 any anomaly, 0 nominal, -1 mostly excluded
+    label: NDArray[np.int8]  # 1 any anomaly, 0 nominal, -1 any excluded point
     events: list[set[int]]
 
 

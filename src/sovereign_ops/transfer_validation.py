@@ -410,9 +410,12 @@ def test_decision_boundary(
     3. Compare normalised thresholds:
        ``Δ_rel = |θ̃_a − θ̃_b| / max(|θ̃_a|, |θ̃_b|, 1)``
 
-    This ensures that domains with higher noise floors (e.g. financial
-    markets with volatile Airy wavelet spectral energy) are compared
-    on a structurally equivalent basis.
+    DASN is an unvalidated heuristic: the scale factor adds standard
+    deviations of quantities in different units (detector scores and
+    Jensen-Shannon divergences), so widely different thresholds (for
+    example 1.7 and 17) can appear to converge.  The pipeline applies it
+    only when ``CDTVConfig.enable_spectral_normalization`` is True (default
+    False).
 
     When statistics are not provided, falls back to raw threshold
     comparison (backward compatible).

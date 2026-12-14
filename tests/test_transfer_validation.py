@@ -1141,11 +1141,10 @@ def _build_profile_financial(*, n_obs: int = 160) -> DomainPipelineProfile:
 class TestDASN:
     """Tests for Domain-Adaptive Spectral Normalization (DASN).
 
-    DASN normalises conformal thresholds by the combined
-    spectral-conformal scale factor ``NF_i = σ_conf_i + σ_spec_i + ε``
-    before comparison, so that domains with different noise floors
-    (e.g. financial vs. aerospace) are compared on a structurally
-    equivalent basis.
+    DASN normalises conformal thresholds by the scale factor
+    ``NF_i = σ_conf_i + σ_spec_i + ε`` before comparison.  It is an
+    unvalidated heuristic (the two standard deviations have different
+    units); these tests check the arithmetic, not its usefulness.
     """
 
     # --- Common calibration stats for test scenarios ---
@@ -1164,12 +1163,12 @@ class TestDASN:
         "std_spectral_divergence_b": 0.04,
     }
 
-    def test_dasn_rescues_structurally_equivalent_thresholds(self) -> None:
-        """Raw comparison fails but DASN converges.
+    def test_dasn_arithmetic_can_make_different_thresholds_converge(self) -> None:
+        """Raw comparison fails but the DASN arithmetic converges.
 
-        Thresholds 0.85 (aerospace) and 0.45 (financial) differ by
-        0.47 in raw terms (> 0.15 tolerance), but after DASN they
-        sit at the same ~2.17 sigma above their conformal means.
+        Thresholds 0.85 and 0.45 differ by 0.47 in raw terms (> 0.15
+        tolerance); after DASN both sit about 2.17 scale units above their
+        conformal means, so the pillar reports convergence.
         """
         r = pillar4_boundary(
             threshold_a=0.85,
@@ -1192,10 +1191,8 @@ class TestDASN:
         assert r.normalization_factor_a > 0
         assert r.normalization_factor_b > 0
 
-    def test_dasn_does_not_rescue_genuinely_divergent(self) -> None:
-        """When thresholds are at genuinely different positions, DASN
-        also fails: it doesn't blindly converge everything.
-        """
+    def test_dasn_does_not_converge_every_pair(self) -> None:
+        """Thresholds at different normalised positions still differ."""
         r = pillar4_boundary(
             threshold_a=0.85,
             threshold_b=0.10,
@@ -1343,8 +1340,17 @@ class TestDASN:
 class TestCDTVPipelineWithDASN:
     """End-to-end pipeline tests exercising DASN through the pipeline."""
 
-    def test_pipeline_applies_dasn_by_default(self) -> None:
-        """Pipeline passes profile stats to Pillar 4 for DASN."""
+    def test_pipeline_does_not_apply_dasn_by_default(self) -> None:
+        """DASN is an unvalidated heuristic and is off unless enabled."""
+        pa = _build_profile_esa()
+        pb = _build_profile_edp()
+        sa = _make_spectral(200, mean=0.15, std=0.05, seed=600)
+        sb = _make_spectral(180, mean=0.15, std=0.05, seed=601)
+        default = run_cdtv_pipeline(pa, pb, sa, sb, threshold_a=0.85, threshold_b=0.82)
+        assert default.decision_boundary.spectral_normalization_applied is False
+
+    def test_pipeline_applies_dasn_when_enabled(self) -> None:
+        """With the option on, the pipeline passes profile stats to Pillar 4."""
         pa = _build_profile_esa()
         pb = _build_profile_edp()
         sa = _make_spectral(200, mean=0.15, std=0.05, seed=600)
@@ -1356,8 +1362,9 @@ class TestCDTVPipelineWithDASN:
             sb,
             threshold_a=0.85,
             threshold_b=0.82,
+            config=CDTVConfig(enable_spectral_normalization=True),
         )
-        # Pipeline should apply DASN since profiles have stats
+        # Pipeline applies DASN since profiles have stats
         assert report.decision_boundary.spectral_normalization_applied is True
         assert report.decision_boundary.normalization_factor_a > 0
         assert report.decision_boundary.normalization_factor_b > 0
@@ -1382,12 +1389,9 @@ class TestCDTVPipelineWithDASN:
         assert report.decision_boundary.normalization_factor_a == 0.0
 
     def test_financial_cross_domain_with_dasn(self) -> None:
-        """Financial pairs should benefit from DASN normalization.
+        """With DASN enabled, a financial pair runs and applies it.
 
-        Financial data's higher noise floor (from Airy wavelet
-        spectral energy in volatile regimes) produces thresholds
-        that differ in absolute terms but are structurally
-        equivalent once normalised.
+        This checks the code path only; DASN is an unvalidated heuristic.
         """
         pa = _build_profile_esa()
         pb = _build_profile_financial()
@@ -1400,6 +1404,7 @@ class TestCDTVPipelineWithDASN:
             sb,
             threshold_a=0.85,
             threshold_b=0.82,
+            config=CDTVConfig(enable_spectral_normalization=True),
         )
         # DASN should be applied
         assert report.decision_boundary.spectral_normalization_applied is True
@@ -1434,6 +1439,7 @@ class TestCDTVPipelineWithDASN:
                     spectral[name_b],
                     threshold_a=0.85,
                     threshold_b=0.82,
+                    config=CDTVConfig(enable_spectral_normalization=True),
                 )
                 assert isinstance(report, CDTVReport)
                 assert report.verdict in (

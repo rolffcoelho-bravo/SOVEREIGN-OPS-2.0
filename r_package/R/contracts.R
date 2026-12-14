@@ -1,12 +1,6 @@
-#' Sovereign Ops R Interface
-#'
-#' Cross-language wrappers for the Sovereign Ops decision envelope
-#' and abstention protocol. Uses reticulate to call the Python contract
-#' system for validated, reproducible reliability analysis.
-#'
-#' @name sovereignops-package
-#' @docType package
-NULL
+# Contract helpers: decision envelopes, abstention vocabulary, manifests.
+# Uses the installed Python package (reticulate::import), so point reticulate
+# at the Python environment that has sovereign_ops (e.g. RETICULATE_PYTHON).
 
 #' Create a Decision Envelope
 #'
@@ -66,8 +60,11 @@ abstention_reasons <- function() {
 
 #' Read an Acquisition Manifest
 #'
-#' Reads and validates a JSON acquisition manifest (provenance receipt)
-#' through the Python contract system.
+#' Reads a JSON file whose fields match the Python \code{AcquisitionManifest}
+#' contract (schema_version, dataset_id, doi, version, license_id,
+#' rights_review_reference, files) and validates it through the contract
+#' system.  Verification receipts written by the acquisition scripts have a
+#' different structure and are not manifests.
 #'
 #' @param path Character. Path to the JSON manifest file.
 #'
@@ -77,7 +74,7 @@ abstention_reasons <- function() {
 read_manifest <- function(path) {
   contracts <- reticulate::import("sovereign_ops.contracts")
   raw <- jsonlite::fromJSON(path, simplifyVector = FALSE)
-  contracts$AcquisitionManifest(**raw)
+  do.call(contracts$AcquisitionManifest, raw)
 }
 
 #' Validate a Contract from JSON

@@ -7,9 +7,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import TypedDict
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from sovereign_ops.source_verifier import SourceVerificationError, _check_edp_workbook
+
+# An identifying User-Agent: the publisher's front end rejects the default
+# Python one.  It names this project and does not imitate a browser.
+USER_AGENT = "sovereign-ops (research data acquisition)"
 
 DATASET_ID = "EDP-SCADA-v2"
 DOI = "10.17632/zjxjnjp3xs.2"
@@ -52,7 +56,10 @@ def _download_file(destination: Path, url: str, size: int, checksum: str) -> Non
     partial: Path | None = None
     try:
         with (
-            urlopen(url, timeout=60) as response,  # noqa: S310 -- pinned HTTPS file URL
+            urlopen(  # noqa: S310 -- pinned HTTPS file URL
+                Request(url, headers={"User-Agent": USER_AGENT}),  # noqa: S310
+                timeout=60,
+            ) as response,
             NamedTemporaryFile(dir=destination.parent, suffix=".partial", delete=False) as stream,
         ):
             partial = Path(stream.name)

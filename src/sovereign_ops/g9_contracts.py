@@ -110,14 +110,15 @@ class CDTVConfig(Contract):
         description="Maximum relative difference in conformal thresholds.",
     )
     enable_spectral_normalization: bool = Field(
-        default=True,
+        default=False,
         description=(
-            "Enable Domain-Adaptive Spectral Normalization (DASN). "
-            "When True and spectral/conformal statistics are available, "
-            "conformal thresholds are normalised by the combined "
-            "spectral-conformal scale factor before comparison, "
-            "accounting for domain-specific noise floors induced "
-            "by the Airy wavelet (GMW β=3, γ=3) decomposition."
+            "Enable Domain-Adaptive Spectral Normalization (DASN), an "
+            "unvalidated heuristic, off by default.  When True and "
+            "spectral/conformal statistics are available, each threshold is "
+            "centred on its mean conformal score and divided by the sum of "
+            "the conformal-score and spectral-divergence standard deviations, "
+            "which are in different units; widely different thresholds can "
+            "then appear to converge."
         ),
     )
 

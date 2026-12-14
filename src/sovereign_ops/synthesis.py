@@ -36,7 +36,9 @@ SEES combines Dempster-Shafer fusion with wavelet packet spectral
 analysis, Rényi entropy profiling and conformal prediction in one
 auditable evidence structure.  Each component is an established method,
 and the combination has not been shown on real data to improve decisions
-(see CORRECTIONS.md).
+(see CORRECTIONS.md).  The spectral and entropy mass assignments are not
+calibrated against a null: two independent samples of the same Gaussian
+noise already reach the maximum entropy score.
 
 **No live telemetry**: operates on historical arrays only.
 """

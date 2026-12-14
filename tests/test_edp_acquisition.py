@@ -3,6 +3,7 @@ import io
 import json
 import zipfile
 from pathlib import Path
+from urllib.request import Request
 
 import pytest
 
@@ -57,7 +58,9 @@ def test_acquire_and_verify_without_downloading_existing_files(
     dest = tmp_path / "edp"
     requests: list[str] = []
 
-    def download(url: str, *, timeout: int) -> io.BytesIO:
+    def download(request: Request, *, timeout: int) -> io.BytesIO:
+        url = request.full_url
+        assert request.get_header("User-agent") == edp_acquisition.USER_AGENT
         requests.append(url)
         index = int(url.split("/")[-2].split("-")[-1], 16)
         return io.BytesIO(list(contents.values())[index])

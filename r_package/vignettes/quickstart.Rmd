@@ -1,0 +1,76 @@
+---
+title: "Sovereign Ops: Quick Start in R"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Quick Start}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+## Overview
+
+The `sovereignops` R package gives R access to the Sovereign Ops contract
+system (decision envelopes, abstention vocabulary, manifests) through
+`reticulate`. The examples below build contracts only; they produce no
+research result.
+
+## Prerequisites
+
+```{r prereqs}
+# Point reticulate at a Python environment that has the sovereign_ops package,
+# for example the uv environment of a repository checkout:
+Sys.setenv(RETICULATE_PYTHON = "path/to/sovereign-ops-2.0/.venv/bin/python")
+library(sovereignops)
+```
+
+## Abstention vocabulary
+
+```{r reasons}
+abstention_reasons()
+```
+
+## A decision envelope that abstains
+
+```{r envelope}
+env <- decision_envelope(
+  dataset_id = "EDP-SCADA-v2",
+  asset_id = "turbine-T01",
+  outcome = "ABSTAIN_INSUFFICIENT_EVIDENCE",
+  reasons = c("INSUFFICIENT_EVIDENCE", "STALE_DATA")
+)
+env$outcome
+#> "ABSTAIN_INSUFFICIENT_EVIDENCE"
+```
+
+## Contract rules are enforced
+
+An actionable outcome without evidence is rejected by the contract:
+
+```{r rule}
+tryCatch(
+  decision_envelope(
+    dataset_id = "EDP-SCADA-v2",
+    asset_id = "turbine-T01",
+    outcome = "SUPPORTED_ALERT"
+  ),
+  error = function(e) message("Rejected: ", conditionMessage(e))
+)
+```
+
+## Validating a contract from JSON
+
+```{r json}
+validate_contract(
+  '{"dataset_id": "ESA-AD-v2", "asset_id": "ch41", "outcome": "ABSTAIN_INSUFFICIENT_EVIDENCE",
+    "evidence": [], "reasons": ["INSUFFICIENT_EVIDENCE"]}',
+  "DecisionEnvelope"
+)$outcome
+```
+
+`read_manifest()` reads a JSON file with the fields of the Python
+`AcquisitionManifest` contract. Verification receipts written by the
+acquisition scripts have a different structure and are not manifests.
