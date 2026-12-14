@@ -95,3 +95,21 @@ def test_invalid_mission_selection_is_rejected(tmp_path: Path) -> None:
     source, registry = _fixture(tmp_path)
     with pytest.raises(SourceVerificationError):
         verify_esa_archives(source, registry, missions=(4,))
+
+
+def test_pinned_sha256_is_enforced(tmp_path: Path) -> None:
+    source, registry = _fixture(tmp_path)
+    data = json.loads(registry.read_text())
+    files = data["datasets"][0]["files"]
+    files[0]["sha256"] = "0" * 64
+    files[1]["sha256"] = "PENDING_SOURCE_DOWNLOAD"
+    registry.write_text(json.dumps(data))
+    with pytest.raises(SourceVerificationError, match="Pinned SHA-256 mismatch"):
+        verify_esa_archives(source, registry, missions=(1,))
+    # a pending pin is not enforced
+    assert verify_esa_archives(source, registry, missions=(2,))["files"][0]["name"] == (
+        "ESA-Mission2.zip"
+    )
+    files[0]["sha256"] = hashlib.sha256((source / "ESA-Mission1.zip").read_bytes()).hexdigest()
+    registry.write_text(json.dumps(data))
+    assert len(verify_esa_archives(source, registry, missions=(1,))["files"]) == 1

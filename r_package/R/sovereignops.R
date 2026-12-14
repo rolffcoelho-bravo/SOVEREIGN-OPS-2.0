@@ -14,9 +14,9 @@
 #' \code{darp_*} function.
 #'
 #' @param src_path Character. Path to the \code{src/} directory of
-#'   the SOVEREIGN OPS 2.0 repository. Defaults to
-#'   \code{system.file("python", package = "sovereignops")} if the
-#'   package is installed, otherwise \code{"../src"}.
+#'   the SOVEREIGN OPS 2.0 repository. Defaults to \code{"src"} in the
+#'   working directory (run from the repository root); the R package
+#'   ships no Python code.
 #' @return Invisible \code{TRUE} on success.
 #' @export
 #' @examples
@@ -25,8 +25,7 @@
 #' }
 darp_configure <- function(src_path = NULL) {
   if (is.null(src_path)) {
-    pkg_path <- system.file("python", package = "sovereignops")
-    src_path <- if (nzchar(pkg_path)) pkg_path else "../src"
+    src_path <- "src"
   }
   if (!dir.exists(src_path)) {
     stop("Source path does not exist: ", src_path, call. = FALSE)
@@ -85,8 +84,9 @@ darp_verify_contracts <- function() {
 #'
 #' Executes the Python quickstart (\code{notebooks/quickstart.py}) with
 #' \code{uv run --locked python} from the repository root and returns its
-#' output as a character vector of printed lines.  The quickstart uses
-#' seeded example signals; its output is not evidence about any method.
+#' output as a character vector of printed lines.  The quickstart builds
+#' example contracts from fixed inputs (stamped with the current time); its
+#' output is not evidence about any method.
 #'
 #' @param vignette_path Character. Path to the quickstart script.
 #'   Defaults to \code{"notebooks/quickstart.py"}.

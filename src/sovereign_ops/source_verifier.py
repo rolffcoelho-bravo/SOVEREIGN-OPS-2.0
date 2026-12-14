@@ -88,6 +88,9 @@ def verify_esa_archives(
             raise SourceVerificationError(f"Published size mismatch: {item['name']}")
         if f"md5:{md5}" != item["published_checksum"]:
             raise SourceVerificationError(f"Publisher checksum mismatch: {item['name']}")
+        pinned = item.get("sha256")
+        if isinstance(pinned, str) and not pinned.startswith("PENDING") and sha256 != pinned:
+            raise SourceVerificationError(f"Pinned SHA-256 mismatch: {item['name']}")
         try:
             _check_zip_directory(path)
         except (zipfile.BadZipFile, OSError) as exc:
