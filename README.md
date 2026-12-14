@@ -178,7 +178,7 @@ A non-parametric confirmatory evaluation pipeline combining five statistical lay
 | L4 | BCa bootstrap confidence intervals | Bias-corrected intervals (10,000 resamples) |
 | L5 | Kendall's W | Rank concordance across chronological splits |
 
-All five layers produce immutable Pydantic contracts with SHA-256 provenance chains.
+All five layers produce immutable Pydantic contracts that carry SHA-256 digests of their inputs.
 
 ### II. Spectral-Entropic Evidence Synthesis (SEES, G7)
 
@@ -205,24 +205,24 @@ flowchart TD
 
 </div>
 
-Each asset receives a structural label (`spectral_dominant`, `entropic_dominant`, `joint_dominant`, or `ambiguous`) that reveals *why* an anomaly was flagged, not just *whether* it was flagged.
+Each asset receives a structural label (`spectral_dominant`, `entropic_dominant`, `joint_dominant`, or `ambiguous`) that records which evidence source dominated the fused score.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/rolffcoelho-bravo/sovereign-ops-2.0/main/figures/sees_pipeline.png" alt="SEES Pipeline: Four-component spectral-entropic evidence synthesis" width="800">
+<img src="figures/sees_pipeline.png" alt="SEES Pipeline: Four-component spectral-entropic evidence synthesis" width="800">
 </div>
 
 *Figure: SEES evidence synthesis pipeline. Airy wavelet spectral analysis, Rényi entropy profiling, conformal prediction, and Dempster-Shafer fusion.*
 
 ### III. Adaptive Spectral Regime Detection (ASRD, G8)
 
-A four-component online regime detection framework that extends SEES from static analysis to temporal tracking:
+A four-component sequential regime detection framework that extends SEES from static analysis to temporal tracking (run on historical data only):
 
 | Pillar | Method | Key Property |
 |---|---|---|
 | **Spectral Tracking** | Sliding-window Jensen-Shannon divergence on Airy scalograms | Continuous spectral evolution monitoring |
 | **Change-Point Detection** | Two-sided CUSUM on AR(1)-prewhitened residuals, re-anchored after each alarm | Flags sustained spectral shifts; counts are compared with a simulated no-change null |
 | **Regime Classification** | Entropy-signature PAM clustering with silhouette validation | Unsupervised regime discovery |
-| **Regime-Conditioned Scoring** | Per-regime conformal prediction with adaptive calibration | Distribution-free scoring that respects regime boundaries |
+| **Regime-Conditioned Scoring** | Per-regime split-conformal calibration | Marginal coverage within a regime if calibration and test data are exchangeable within it |
 
 ### IV. Cross-Domain Transfer Validation (CDTV, G9)
 
@@ -297,7 +297,7 @@ graph TB
 
 **Key architectural decisions:**
 
-- **Contract-first design.** All data flows through immutable Pydantic models (`extra="forbid"`, `frozen=True`). `canonical_json()` + `sha256_digest()` for deterministic hashing.
+- **Contract-first design.** In the package, data flows through immutable Pydantic models (`extra="forbid"`, `frozen=True`). `canonical_json()` + `sha256_digest()` for deterministic hashing.
 - **Domain isolation.** Evidence cannot cross domain boundaries (enforced at the type level). No ESA model output ever enters an EDP decision envelope.
 - **Input provenance.** Every real input file is checked against a published or pinned SHA-256 before it is read (the registry also records the ESA publisher MD5, checked by `scripts/verify_local_esa.py --missions 1`), and the derived files are hashed into a manifest. Contracts carry SHA-256 fields; the real-data results record input hashes, not a chain through every decision.
 - **Abstention-aware scoring.** The G5 evaluation module computes precision/recall/F1 over non-abstaining subsets, with coverage = 1 minus abstention rate. The real-data results table instead scores every labelled test window and counts an abstention as no alert.
