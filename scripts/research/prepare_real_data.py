@@ -13,7 +13,10 @@ Datasets
   unpickled only after the archive's SHA-256 matches the pinned value.
 * EDP-SCADA-v2 (Mendeley 10.17632/zjxjnjp3xs.2): turbines T01, T06, T07,
   T11, F99 view, signal = generator bearing temperature minus nacelle
-  temperature; failures from the published failure logbook.
+  temperature; failures from the published failure logbook.  SCADA
+  timestamps carry a UTC offset; the failure log has none and is read as
+  UTC (the publisher states no time zone).  Duplicate SCADA timestamps with
+  conflicting values are set to missing.
 * FRED-MARKET-v1: NASDAQCOM and VIXCLS daily closes, NBER recession months
   from USREC.  Labels never come from model inputs.
 
@@ -131,12 +134,29 @@ def prepare_edp(edp_dir: Path, out: Path, manifest: dict[str, str]) -> None:
             usecols=["Timestamp", "Gen_Bear_Temp_Avg", "Nac_Temp_Avg", "Prod_LatestAvg_TotActPwr"],
         )
         frame["Timestamp"] = pd.to_datetime(frame["Timestamp"], utc=True).dt.tz_localize(None)
-        frame = frame.sort_values("Timestamp").drop_duplicates("Timestamp")
+        frame["signal"] = frame["Gen_Bear_Temp_Avg"] - frame["Nac_Temp_Avg"]
+        frame = frame.sort_values("Timestamp")
+        # Duplicate timestamps: identical readings are kept once; readings
+        # that disagree cannot both be right, so that timestamp is set to
+        # missing instead of silently keeping the first copy.
+        dup = frame.duplicated("Timestamp", keep=False)
+        conflicting = (
+            frame[dup]
+            .groupby("Timestamp")["signal"]
+            .nunique(dropna=False)
+            .loc[lambda c: c > 1]
+            .index
+        )
+        n_dup_ts = int(frame.loc[dup, "Timestamp"].nunique())
+        frame = frame.drop_duplicates("Timestamp")
+        frame.loc[frame["Timestamp"].isin(conflicting), "signal"] = float("nan")
+        n_conflict = len(conflicting)
+        print(f"EDP {t}: {n_dup_ts} duplicated timestamps; {n_conflict} conflicting set to missing")
         grid = pd.date_range(
             frame["Timestamp"].min().floor("10min"), frame["Timestamp"].max(), freq="10min"
         )
         frame = frame.set_index("Timestamp").reindex(grid)
-        signal = frame["Gen_Bear_Temp_Avg"] - frame["Nac_Temp_Avg"]
+        signal = frame["signal"]
         rows = [
             [ts.strftime("%Y-%m-%dT%H:%M:%S"), "" if pd.isna(v) else f"{v:.10g}"]
             for ts, v in signal.items()

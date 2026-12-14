@@ -229,3 +229,16 @@ def test_all_nan_test_scores_are_rejected() -> None:
     cal = calibrate_conformal(np.arange(40, dtype=np.float64), dataset_id="ESA-AD-v2", model_id="z")
     with pytest.raises(ValueError):
         conformal_predict(np.array([np.nan, np.nan]), cal)
+
+
+def test_quantile_rank_has_no_floating_point_off_by_one() -> None:
+    import math as _m
+
+    for n in (9, 19, 35, 99, 564):
+        for eps in (0.05, 0.1, 0.2):
+            scores = np.arange(1, n + 1, dtype=np.float64)
+            cal = calibrate_conformal(
+                scores, dataset_id="ESA-AD-v2", model_id="z", significance_level=eps
+            )
+            k = _m.ceil(round((1 - eps) * (n + 1), 9))
+            assert cal.quantile_threshold == float(min(k, n))

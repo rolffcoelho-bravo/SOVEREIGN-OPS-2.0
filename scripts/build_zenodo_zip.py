@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tomllib
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.0.0"
+VERSION = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())["project"]["version"]
 ARCHIVE_PREFIX = f"sovereign-ops-2.0-v{VERSION}/"
 
 # Directories to include recursively
@@ -34,6 +35,8 @@ INCLUDE_DIRS = [
     "scripts",
     "docs",
     "configs",
+    "results",
+    "paper",
     "r_package",
     "dist",
     "docker",
@@ -44,6 +47,7 @@ INCLUDE_FILES = [
     "pyproject.toml",
     "uv.lock",
     "README.md",
+    "CORRECTIONS.md",
     "LICENSE",
     "CITATION.cff",
     "DATASET_REGISTRY.json",
@@ -169,10 +173,7 @@ cd sovereign-ops-2.0/
 pip install uv
 uv sync --locked
 
-# Run the quick vignette (self-contained demo)
-uv run --locked python scripts/quick_vignette.py
-
-# Run the full test suite (952 tests)
+# Run the full test suite
 uv run --locked pytest -v
 
 # Start the API server
@@ -194,6 +195,12 @@ independently DOI-pinned). To run the full pipeline:
 1. Download datasets listed in `DATASET_REGISTRY.json`
 2. Place them in `data/raw/<sector>/`
 3. Each dataset has a DOI for provenance tracing
+4. Run `scripts/research/prepare_real_data.py` (verifies every input
+   against its pinned SHA-256) and then
+   `scripts/research/run_darp_real_validation.py`
+
+Results of releases up to 2.1.4 are withdrawn; read `CORRECTIONS.md`.
+Current results are in `results/darp_real_validation.md`.
 
 | Sector     | Dataset                        | DOI                              |
 |------------|-------------------------------|----------------------------------|
@@ -219,11 +226,8 @@ uv run --locked pip-audit
 
 ## Architecture
 
-See `docs/ARCHITECTURE.md` for the full system design and
-`docs/TECHNICAL_REPORT.md` for the methodology paper.
-
-The interactive dashboard is at `docs/index.html`: open it
-in any browser for a visual overview of all 10 gates (G0-G9).
+See `docs/ARCHITECTURE.md` for the system design (a historical
+document) and `results/darp_real_validation.md` for the current results.
 
 ## Citation
 

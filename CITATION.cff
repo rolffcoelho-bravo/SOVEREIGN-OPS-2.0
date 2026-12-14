@@ -28,7 +28,6 @@ keywords:
   - aerospace
   - energy
   - financial-markets
-  - cybersecurity
   - airy-wavelets
   - conformal-prediction
   - dempster-shafer
@@ -36,8 +35,6 @@ keywords:
   - pydantic
   - scada
   - data-sovereignty
-  - sector-adaptive-calibration
-  - hill-estimator
   - regime-detection
 license: Apache-2.0
 version: 2.1.4

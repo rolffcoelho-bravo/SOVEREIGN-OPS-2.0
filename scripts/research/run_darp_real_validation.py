@@ -48,8 +48,15 @@ Known limitations (stated, not hidden)
   logged failures (hydraulic, transformer, gearbox) are unrelated to the
   generator-bearing signal, and each turbine has few failures.
 * FRED: one 63-day window per quarter gives few windows and four recessions.
-* AUC intervals use the Hanley-McNeil (1982) standard error; with few
-  anomalous windows they are wide and should be read as such.
+* AUC intervals use the Hanley-McNeil (1982) standard error, which treats
+  windows as independent.  Anomalous windows cluster in events (for ESA,
+  66 to 68 windows come from 37 to 39 events), so the true intervals are
+  wider than shown.
+* ASRD change-point counts are reported next to the number expected from
+  false alarms alone (series length / in-control ARL); counts near that
+  number carry no evidence of regime change.
+* EDP timestamps: duplicate SCADA timestamps with conflicting values are set
+  to missing; exact duplicates are kept once (see prepare_real_data.py).
 
 Usage
 -----
@@ -234,8 +241,15 @@ def load_fred(derived: Path, manifest: dict[str, str]) -> Asset:
 # ── scoring ─────────────────────────────────────────────────────────────
 
 
-def robust_z(x: NDArray[np.float64], w: int) -> NDArray[np.float64]:
-    """Causal robust z-score against the trailing window (NaN when undefined)."""
+def robust_z(
+    x: NDArray[np.float64], w: int, floor_reference: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Causal robust z-score against the trailing window (NaN when undefined).
+
+    The scale floor (guarding against a zero MAD) is set from
+    ``floor_reference``, the calibration part of the series, so no test-period
+    value influences any score.
+    """
     out = np.full(len(x), np.nan)
     from numpy.lib.stride_tricks import sliding_window_view
 
@@ -246,17 +260,29 @@ def robust_z(x: NDArray[np.float64], w: int) -> NDArray[np.float64]:
     mad = np.nanmedian(np.abs(win - med[:, None]), axis=1)
     finite_frac = np.mean(np.isfinite(win), axis=1)
     scale = 1.4826 * mad
-    floor = 1e-6 * max(float(np.nanstd(x)), 1e-12)
+    floor = 1e-6 * max(float(np.nanstd(floor_reference)), 1e-12)
     z = np.abs(x[w:] - med) / np.maximum(scale, floor)
     z[finite_frac < 0.5] = np.nan
     out[w:] = z
     return out
 
 
+def calibration_end_sample(asset: Asset) -> int:
+    """First sample after the calibration windows."""
+    n_win = len(asset.values) // asset.window
+    return int(CAL_FRACTION * n_win) * asset.window
+
+
+def asset_scores(asset: Asset) -> NDArray[np.float64]:
+    """Detector scores for an asset, with the scale floor from calibration data."""
+    cal_end = calibration_end_sample(asset)
+    return robust_z(asset.values, asset.trailing, asset.values[:cal_end])
+
+
 def conformal_quantile(scores: NDArray[np.float64], eps: float) -> float:
     s = np.sort(scores[np.isfinite(scores)])
     n = len(s)
-    k = math.ceil((1 - eps) * (n + 1))
+    k = math.ceil((1 - eps) * (n + 1) - 1e-9)
     return math.inf if k > n else float(s[k - 1])
 
 
@@ -336,7 +362,7 @@ def make_windows(asset: Asset, scores: NDArray[np.float64]) -> Windows:
 
 
 def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
-    scores = robust_z(asset.values, asset.trailing)
+    scores = asset_scores(asset)
     win = make_windows(asset, scores)
     n_win = len(win.start)
     n_cal = int(CAL_FRACTION * n_win)
@@ -405,7 +431,6 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
     out = np.array(outcomes)
     lab = win.label[t_idx]
     evaluable = lab >= 0
-    decided = np.isin(out, ["SUPPORTED_ALERT", "INVESTIGATE", "NO_ALERT"])
 
     def confusion(alarm: NDArray[np.bool_], mask: NDArray[np.bool_]) -> dict[str, object]:
         pos = (lab == 1) & mask
@@ -419,8 +444,11 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
             "false_alarm_rate": rate(fp, int(neg.sum())),
         }
 
+    # All three rows are scored on the same windows: every labelled test
+    # window.  A window without a finite score, or one that DARP abstains on
+    # or blocks, counts as "no alert".
     raw_alarm = np.nan_to_num(win.score[t_idx], nan=-np.inf) > q
-    raw_mask = evaluable & np.isfinite(win.score[t_idx])
+    raw_mask = evaluable
     supported = out == "SUPPORTED_ALERT"
     flagged = np.isin(out, ["SUPPORTED_ALERT", "INVESTIGATE"])
 
@@ -483,11 +511,11 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
             "event_recall": event_recall(raw_alarm & raw_mask),
         },
         "darp_supported_alert": {
-            **confusion(supported, evaluable & decided),
+            **confusion(supported, evaluable),
             "event_recall": event_recall(supported),
         },
         "darp_alert_or_investigate": {
-            **confusion(flagged, evaluable & decided),
+            **confusion(flagged, evaluable),
             "event_recall": event_recall(flagged),
         },
         "spectral_auc": {
@@ -503,6 +531,10 @@ def evaluate_asset(asset: Asset) -> tuple[dict[str, object], dict[str, object]]:
             int(np.sum(np.isfinite(pvals[t_idx]) & (lab == 0))),
         ),
         "asrd_change_points": None if cps is None else cps.n_detected,
+        "asrd_series_length": int(len(test_div)),
+        "asrd_expected_false_alarms_if_no_change": None
+        if cps is None
+        else round(len(test_div) / cps.average_run_length_0, 2),
     }
     transfer_inputs = {
         "threshold": q,

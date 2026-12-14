@@ -33,11 +33,12 @@ DETECTION_HEADER = (
 )
 SPECTRAL_TITLE = (
     "**Spectral evidence on real telemetry** (window-level AUC, anomalous vs nominal; "
-    "nominal rejection rate of the Airy p-value at alpha = 0.05)"
+    "nominal rejection rate of the Airy p-value at alpha = 0.05). The intervals treat "
+    "windows as independent; anomalous windows cluster in events, so true intervals are wider."
 )
 PORTABILITY_TITLE = (
     "**Threshold portability** (false-alarm rate of the source threshold on the "
-    "target's nominal test windows; tolerance epsilon + delta)"
+    "target's nominal test windows that have a detector score; tolerance epsilon + delta)"
 )
 
 
@@ -56,7 +57,9 @@ def render(r: dict[str, Any]) -> str:
     out.append("")
     out.append(
         "**Detection quality on test windows** "
-        "(precision / window recall / false-alarm rate / event recall)"
+        "(precision / window recall / false-alarm rate / event recall). Every column is "
+        "computed on all labelled test windows; a window that DARP abstains on or blocks, "
+        "or that has no detector score, counts as no alert."
     )
     out.append("")
     out.append(DETECTION_HEADER)
@@ -82,7 +85,7 @@ def render(r: dict[str, Any]) -> str:
     out.append("")
     out.append(
         "| Asset | Anomalous / nominal windows | Airy AUC (95% CI) | Haar AUC (95% CI) "
-        "| Airy nominal rejection rate | ASRD change points |"
+        "| Airy nominal rejection rate | ASRD change points (expected if no change) |"
     )
     out.append("|---|---|---|---|---|---|")
     for a in assets:
@@ -94,7 +97,8 @@ def render(r: dict[str, Any]) -> str:
         out.append(
             f"| {a['dataset_id']}: {a['asset']} | {s['n_anomalous']} / {s['n_nominal']} "
             f"| {fmt(s['airy'])}{ci(s['airy_ci95'])} | {fmt(s['haar'])}{ci(s['haar_ci95'])} | "
-            f"{fmt(a['spectral_nominal_rejection_rate'])} | {fmt(a['asrd_change_points'])} |"
+            f"{fmt(a['spectral_nominal_rejection_rate'])} | {fmt(a['asrd_change_points'])} "
+            f"({fmt(a['asrd_expected_false_alarms_if_no_change'], 1)}) |"
         )
     out.append("")
     out.append(PORTABILITY_TITLE)

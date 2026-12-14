@@ -31,22 +31,22 @@ in `src/sovereign_ops/*_acquisition.py` to download.
 
 **What they contain:**
 - **ESA-AD v2:** Housekeeping telemetry from 3 ESA spacecraft missions
-  (temperature, voltage, current, attitude) with known anomaly labels.
+  with annotated anomaly labels; the validation uses Mission 1,
+  channels 41 to 46.
 - **EDP SCADA v2:** 10-minute SCADA data from 4 wind turbines in
   Portugal (power, wind speed, rotor speed, 50+ parameters) with
   fault logs.
-- **FRED:** Daily macroeconomic indicators (yield spreads, VIX,
-  S&P 500, unemployment claims) with NBER recession labels.
-  with labeled attack types (brute force, DoS, web attacks, botnet).
+- **FRED:** NASDAQ Composite (NASDAQCOM) and VIX (VIXCLS) daily
+  closes, with NBER recession months (USREC) as labels.
 
 ### 2. Synthetic Test Fixtures (Generated, In-Repository)
 
-The 952 automated tests use synthetic data fixtures that are
+The automated tests use synthetic data fixtures that are
 **generated programmatically** to verify contract shapes, pipeline
 logic, mathematical correctness, and edge cases. These fixtures:
 
 - Are created by test factory functions (see `tests/conftest.py`)
-- Contain no real telemetry, SCADA, financial, or network data
+- Contain no real telemetry, SCADA or financial data
 - Are designed to exercise specific code paths and boundary conditions
 - Run in under 60 seconds on CI without any external data download
 
@@ -79,7 +79,7 @@ every input against its pinned SHA-256), then
   data only. There are no connections to live satellites, wind farms,
   trading systems, or network infrastructure.
 - **Proprietary data.** No data from any private company or
-  organisation is included. All four datasets are publicly available
+  organisation is included. All three datasets are publicly available
   under open licenses.
 
 ---
