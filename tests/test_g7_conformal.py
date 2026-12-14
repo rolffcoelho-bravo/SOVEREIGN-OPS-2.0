@@ -172,11 +172,28 @@ class TestConformalPredict:
         # Both true anomalies (200, 300) should be detected
         assert result.empirical_coverage == 1.0
 
-    def test_coverage_without_labels(self, calibration: ConformalCalibration) -> None:
-        test_scores = np.array([50.0, 60.0])
+    def test_coverage_without_labels_is_measured(self, calibration: ConformalCalibration) -> None:
+        # Regression for the audit finding: without labels the function used
+        # to return the nominal level 1 - epsilon instead of a measurement.
+        threshold = calibration.quantile_threshold
+        test_scores = np.array([threshold * 0.5, threshold * 0.6, threshold * 2.0, threshold * 3.0])
         result = conformal_predict(test_scores, calibration)
-        # Without labels, coverage = 1 - significance_level
-        assert abs(result.empirical_coverage - 0.9) < 1e-6
+        assert result.coverage_basis == "unlabelled_all"
+        assert abs(result.empirical_coverage - 0.5) < 1e-6
+        assert result.empirical_false_alarm_rate is None
+
+    def test_false_alarm_and_recall_with_labels(self, calibration: ConformalCalibration) -> None:
+        threshold = calibration.quantile_threshold
+        test_scores = np.array(
+            [threshold * 0.5, threshold * 0.5, threshold * 0.5, threshold * 2.0, threshold * 2.0]
+        )
+        labels = np.array([False, False, False, False, True])
+        result = conformal_predict(test_scores, calibration, labels=labels)
+        assert result.coverage_basis == "labelled_nominal"
+        assert result.empirical_false_alarm_rate is not None
+        assert abs(result.empirical_false_alarm_rate - 0.25) < 1e-6
+        assert abs(result.empirical_coverage - 0.75) < 1e-6
+        assert result.anomaly_recall == 1.0
 
     def test_provenance_deterministic(self, calibration: ConformalCalibration) -> None:
         scores = np.array([10.0, 50.0, 100.0])

@@ -312,6 +312,28 @@ class ConformalCalibration(Contract):
     calibration_scores_sha256: str
 
 
+class AiryDivergenceCalibration(Contract):
+    """Airy divergence of a test window, calibrated against nominal history.
+
+    The observed Jensen-Shannon divergence between the scalogram of a
+    nominal reference history and the scalogram of the test window is
+    compared with the divergences of ``n_null`` windows of the same length
+    drawn from the nominal history itself.  The p-value
+    (1 + #{null >= observed}) / (n_null + 1) is valid when the test window
+    is exchangeable with the historical windows under nominal operation.
+    A raw divergence has no common meaning across domains; the p-value does.
+    """
+
+    dataset_id: DatasetId
+    observed_js_divergence: Annotated[float, Field(ge=0, allow_inf_nan=False)]
+    null_median_js_divergence: Annotated[float, Field(ge=0, allow_inf_nan=False)]
+    p_value: Annotated[float, Field(gt=0, le=1, allow_inf_nan=False)]
+    n_null: Annotated[int, Field(strict=True, ge=1)]
+    window_length: Annotated[int, Field(strict=True, ge=2)]
+    reference_length: Annotated[int, Field(strict=True, ge=2)]
+    seed: Annotated[int, Field(strict=True, ge=0)]
+
+
 class ConformalPredictionSet(Contract):
     """Conformal prediction result with finite-sample coverage guarantee.
 
@@ -333,6 +355,19 @@ class ConformalPredictionSet(Contract):
     empirical_coverage: Fraction
     calibration: ConformalCalibration
     test_scores_sha256: str
+    coverage_basis: Literal["labelled_nominal", "unlabelled_all"] = "unlabelled_all"
+    """Which test points ``empirical_coverage`` was measured on.
+
+    ``labelled_nominal``: fraction of points labelled nominal whose score is at
+    or below the threshold (the quantity the conformal guarantee is about).
+    ``unlabelled_all``: fraction of all test points at or below the threshold;
+    equals coverage only if the test window is nominal.  Never the nominal
+    level 1 - epsilon copied from the calibration.
+    """
+    empirical_false_alarm_rate: Fraction | None = None
+    """Fraction of labelled-nominal points scored above the threshold."""
+    anomaly_recall: Fraction | None = None
+    """Fraction of labelled-anomalous points scored above the threshold."""
 
 
 # ---------------------------------------------------------------------------

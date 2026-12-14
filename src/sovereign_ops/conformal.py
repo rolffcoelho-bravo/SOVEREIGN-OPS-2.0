@@ -40,6 +40,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -151,8 +152,11 @@ def conformal_predict(
     - score ≤ threshold → {normal} (predicted normal)
     - score ≈ threshold (within 1% band) → {anomalous, normal} (ambiguous)
 
-    When ground-truth labels are available, empirical coverage is
-    computed to verify the theoretical guarantee.
+    Empirical coverage is always measured on the test scores.  When labels
+    are available it is the fraction of nominal points at or below the
+    threshold (one minus the false-alarm rate), and anomaly recall is
+    reported separately.  Without labels it is the fraction of all test
+    points at or below the threshold.
 
     Parameters
     ----------
@@ -213,24 +217,32 @@ def conformal_predict(
             )
         )
 
-    # Empirical coverage (when labels available)
+    # Empirical coverage is always measured, never copied from the
+    # calibration.  With labels it is measured on nominal points only, which
+    # is the population the conformal guarantee refers to.
+    finite = np.isfinite(test_scores)
+    false_alarm: float | None = None
+    recall: float | None = None
     if labels is not None:
-        # Coverage = fraction of truly anomalous points included in
-        # the prediction set that contains "anomalous"
-        # For anomaly detection: a truly anomalous point is "covered"
-        # if the conformal set includes {anomalous}, i.e. score > threshold
-        n_true_anomalies = int(np.sum(labels))
-        if n_true_anomalies > 0:
-            detected_anomalies = sum(
-                1 for i in range(n_test) if labels[i] and (float(test_scores[i]) > threshold - band)
-            )
-            empirical_cov = detected_anomalies / n_true_anomalies
+        lab = np.asarray(labels, dtype=bool)
+        nominal = (~lab) & finite
+        anomalous = lab & finite
+        n_nominal = int(np.sum(nominal))
+        if n_nominal > 0:
+            false_alarm = float(np.mean(test_scores[nominal] > threshold))
+            empirical_cov = 1.0 - false_alarm
         else:
-            # No true anomalies: coverage is trivially 1.0
-            empirical_cov = 1.0
+            empirical_cov = (
+                float(np.mean(test_scores[finite] <= threshold)) if finite.any() else 0.0
+            )
+        if int(np.sum(anomalous)) > 0:
+            recall = float(np.mean(test_scores[anomalous] > threshold))
+        basis: Literal["labelled_nominal", "unlabelled_all"] = (
+            "labelled_nominal" if n_nominal > 0 else "unlabelled_all"
+        )
     else:
-        # Without labels, report the nominal coverage
-        empirical_cov = 1.0 - calibration.significance_level
+        empirical_cov = float(np.mean(test_scores[finite] <= threshold)) if finite.any() else 0.0
+        basis = "unlabelled_all"
 
     # Provenance
     test_hash = hashlib.sha256(
@@ -251,4 +263,7 @@ def conformal_predict(
         empirical_coverage=round(empirical_cov, 6),
         calibration=calibration,
         test_scores_sha256=test_hash,
+        coverage_basis=basis,
+        empirical_false_alarm_rate=None if false_alarm is None else round(false_alarm, 6),
+        anomaly_recall=None if recall is None else round(recall, 6),
     )

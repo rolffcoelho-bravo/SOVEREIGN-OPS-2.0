@@ -394,3 +394,42 @@ class TestGMWvsHaar:
             assert hasattr(node, "mean_instantaneous_frequency")
             # Should be a finite number
             assert math.isfinite(node.mean_instantaneous_frequency)
+
+
+class TestAuditCalibrationFixes:
+    """Regression tests for the December 2026 audit fixes."""
+
+    def test_reflect_padding_removes_wraparound(self) -> None:
+        from sovereign_ops.spectral import airy_cwt
+
+        n = 256
+        ramp = np.linspace(0.0, 10.0, n)  # a jump between end and start if wrapped
+        scales = np.array([4.0])
+        circular = np.abs(airy_cwt(ramp, scales, padding="none")[0])
+        padded = np.abs(airy_cwt(ramp, scales, padding="reflect")[0])
+        assert padded[:8].max() < 0.2 * circular[:8].max()
+
+    def test_default_max_scale_fits_inside_signal(self) -> None:
+        from sovereign_ops.spectral import airy_cone_of_influence, build_airy_spectrum
+
+        rng = np.random.default_rng(1)
+        sig = rng.standard_normal(512)
+        spec = build_airy_spectrum(sig, dataset_id="ESA-AD-v2", source_sha256="0" * 64)
+        largest = spec.config.max_scale
+        assert 2 * airy_cone_of_influence(largest) <= len(sig) // 2 + 2
+        assert all(node.coefficient_count >= len(sig) // 2 - 2 for node in spec.nodes)
+
+    def test_pvalue_is_uniformish_under_nominal_and_small_under_change(self) -> None:
+        from sovereign_ops.spectral import airy_divergence_pvalue
+
+        rng = np.random.default_rng(11)
+        t = np.arange(4096) / 64.0
+        history = np.sin(2 * np.pi * 2.0 * t) + 0.5 * rng.standard_normal(len(t))
+        tt = np.arange(256) / 64.0
+        nominal = np.sin(2 * np.pi * 2.0 * tt) + 0.5 * rng.standard_normal(256)
+        shifted = np.sin(2 * np.pi * 5.0 * tt) + 0.5 * rng.standard_normal(256)
+        p_nom = airy_divergence_pvalue(history, nominal, dataset_id="ESA-AD-v2", seed=3)
+        p_shift = airy_divergence_pvalue(history, shifted, dataset_id="ESA-AD-v2", seed=3)
+        assert p_nom.p_value > 0.05
+        assert p_shift.p_value <= 0.02
+        assert p_shift.observed_js_divergence > p_shift.null_median_js_divergence
