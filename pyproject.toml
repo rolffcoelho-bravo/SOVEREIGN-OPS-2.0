@@ -4,9 +4,9 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shockbridge-sovereign-ops"
-version = "2.2.0.dev0"
+version = "2.2.0"
 description = "Domain-Aware Reliability Protocol (DARP): governed alerting and abstention for operational telemetry, evaluated on real data"
-readme = "README.md"
+readme = "PYPI.md"
 requires-python = ">=3.12,<3.14"
 license = "Apache-2.0"
 authors = [

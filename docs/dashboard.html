@@ -3,26 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SOVEREIGN OPS 2.0: status</title>
+<title>DARP: results on real data</title>
 <style>
-body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 24px;color:#1d1d1f}
-h1{font-size:28px;margin-bottom:4px}
-.notice{background:#fdecea;border-left:4px solid #b3261e;padding:16px 20px;margin:24px 0}
-a{color:#0b57d0}
+.viz-root{color-scheme:light;--bg:#fff;--panel:#f7f7f5;--ink:#191919;--ink2:#5c5c5c;--rule:#deded9;
+--s1:#257de0;--s2:#f47230;--note:#fdf1ea}
+@media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;--bg:#191919;--panel:#222;--ink:#efefef;
+--ink2:#a6a6a6;--rule:#3a3a3a;--s1:#338ced;--s2:#e76624;--note:#33241c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:48px 24px 72px}h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:21px;margin:48px 0 8px}p{max-width:70ch}.sub{color:var(--ink2);margin:0 0 24px}
+a{color:var(--s1)}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:24px 0}
+.tile{background:var(--panel);border-radius:8px;padding:18px 20px}.tile b{display:block;font-size:30px;line-height:1.2;
+font-variant-numeric:tabular-nums}.tile span{color:var(--ink2);font-size:14px}
+.note{background:var(--note);border-radius:8px;padding:16px 20px;margin:24px 0}
+.legend{display:flex;gap:20px;font-size:14px;color:var(--ink2);margin:8px 0}.legend i{display:inline-block;width:12px;
+height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}svg{width:100%;height:auto;display:block}
+svg text{fill:var(--ink2);font-size:13px}svg .v{fill:var(--ink);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--ink2);font-weight:600}
+footer{margin-top:56px;color:var(--ink2);font-size:14px;border-top:1px solid var(--rule);padding-top:16px}
 </style>
 </head>
-<body>
-<h1>SOVEREIGN OPS 2.0</h1>
-<p>Domain-Aware Reliability Protocol (DARP), ShockBridge Pulse Research Lab</p>
-<div class="notice">
-<strong>Earlier results withdrawn (14 December 2026).</strong>
-The metrics previously shown on this page came from generated signals for three of four sectors and from a calibration step that forced the transfer result. They have been removed.
-</div>
-<p>Current results use real data only (ESA Mission 1 telemetry, EDP wind-turbine SCADA, US Treasury yields with NBER recession labels):</p>
+<body class="viz-root">
+<main>
+<h1>Domain-Aware Reliability Protocol (DARP)</h1>
+<p class="sub">Results on real data, release 2.2.0.
+Rodolfo Pereira, ShockBridge Pulse Research Lab.</p>
+<p>DARP sits on top of an existing detector and decides what its output is worth: alert, investigate,
+no alert, or <strong>abstain</strong> when the evidence does not support a decision.</p>
+<div class="tiles"><div class="tile"><b>3 to 9x</b><span>fewer false alarms on spacecraft telemetry</span></div><div class="tile"><b>57 to 77%</b><span>of DARP alerts are real anomalies (raw detector: 26 to 34%)</span></div><div class="tile"><b>39 to 68%</b><span>of anomaly events found (raw detector: 61 to 82%)</span></div><div class="tile"><b>3 of 6</b><span>fixed thresholds that held when moved to another sector</span></div></div>
+<div class="note"><strong>Results published with releases up to 2.1.4 are withdrawn.</strong>
+Three of their four sectors used generated signals. Everything on this page comes from real data.
+<a href="https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/blob/main/CORRECTIONS.md">Read the corrections notice</a>.</div>
+<h2>False alarms per 1,000 normal windows, ESA Mission 1</h2>
+<div class="legend"><span><i style="background:var(--s2)"></i>Raw detector</span><span><i style="background:var(--s1)"></i>DARP supported alert</span></div><svg viewBox="0 0 900 272" role="img" aria-label="False alarms per 1,000 normal windows, raw detector and DARP"><text x="0" y="27">channel 41</text><g><title>channel 41, Raw detector: 28.0</title><rect x="110" y="6" width="483.5" height="14" rx="4" fill="var(--s2)"/><text class="v" x="601.5" y="18">28.0</text></g><g><title>channel 41, DARP supported alert: 3.5</title><rect x="110" y="22" width="60.4" height="14" rx="4" fill="var(--s1)"/><text class="v" x="178.4" y="34">3.5</text></g><text x="0" y="71">channel 42</text><g><title>channel 42, Raw detector: 37.3</title><rect x="110" y="50" width="644.4" height="14" rx="4" fill="var(--s2)"/><text class="v" x="762.4" y="62">37.3</text></g><g><title>channel 42, DARP supported alert: 4.4</title><rect x="110" y="66" width="75.5" height="14" rx="4" fill="var(--s1)"/><text class="v" x="193.5" y="78">4.4</text></g><text x="0" y="115">channel 43</text><g><title>channel 43, Raw detector: 40.5</title><rect x="110" y="94" width="700.0" height="14" rx="4" fill="var(--s2)"/><text class="v" x="818.0" y="106">40.5</text></g><g><title>channel 43, DARP supported alert: 5.5</title><rect x="110" y="110" width="95.7" height="14" rx="4" fill="var(--s1)"/><text class="v" x="213.7" y="122">5.5</text></g><text x="0" y="159">channel 44</text><g><title>channel 44, Raw detector: 32.7</title><rect x="110" y="138" width="563.9" height="14" rx="4" fill="var(--s2)"/><text class="v" x="681.9" y="150">32.7</text></g><g><title>channel 44, DARP supported alert: 4.4</title><rect x="110" y="154" width="75.5" height="14" rx="4" fill="var(--s1)"/><text class="v" x="193.5" y="166">4.4</text></g><text x="0" y="203">channel 45</text><g><title>channel 45, Raw detector: 39.1</title><rect x="110" y="182" width="674.8" height="14" rx="4" fill="var(--s2)"/><text class="v" x="792.8" y="194">39.1</text></g><g><title>channel 45, DARP supported alert: 5.8</title><rect x="110" y="198" width="100.7" height="14" rx="4" fill="var(--s1)"/><text class="v" x="218.7" y="210">5.8</text></g><text x="0" y="247">channel 46</text><g><title>channel 46, Raw detector: 35.3</title><rect x="110" y="226" width="609.0" height="14" rx="4" fill="var(--s2)"/><text class="v" x="727.0" y="238">35.3</text></g><g><title>channel 46, DARP supported alert: 10.5</title><rect x="110" y="242" width="181.2" height="14" rx="4" fill="var(--s1)"/><text class="v" x="299.2" y="254">10.5</text></g></svg>
+<h2>Anomaly events found, ESA Mission 1</h2>
+<p>Fewer false alarms cost some detection. A detector tuned with hindsight to the same false-alarm rate
+performs about as well; DARP reaches that point without seeing the test labels.</p>
+<div class="legend"><span><i style="background:var(--s2)"></i>Raw detector</span><span><i style="background:var(--s1)"></i>DARP supported alert</span></div><svg viewBox="0 0 900 272" role="img" aria-label="Share of anomaly events found, raw detector and DARP"><text x="0" y="27">channel 41</text><g><title>channel 41, Raw detector: 67%</title><rect x="110" y="6" width="572.0" height="14" rx="4" fill="var(--s2)"/><text class="v" x="690.0" y="18">67%</text></g><g><title>channel 41, DARP supported alert: 44%</title><rect x="110" y="22" width="374.0" height="14" rx="4" fill="var(--s1)"/><text class="v" x="492.0" y="34">44%</text></g><text x="0" y="71">channel 42</text><g><title>channel 42, Raw detector: 61%</title><rect x="110" y="50" width="519.4" height="14" rx="4" fill="var(--s2)"/><text class="v" x="637.4" y="62">61%</text></g><g><title>channel 42, DARP supported alert: 39%</title><rect x="110" y="66" width="338.7" height="14" rx="4" fill="var(--s1)"/><text class="v" x="456.7" y="78">39%</text></g><text x="0" y="115">channel 43</text><g><title>channel 43, Raw detector: 82%</title><rect x="110" y="94" width="700.0" height="14" rx="4" fill="var(--s2)"/><text class="v" x="818.0" y="106">82%</text></g><g><title>channel 43, DARP supported alert: 68%</title><rect x="110" y="110" width="587.1" height="14" rx="4" fill="var(--s1)"/><text class="v" x="705.1" y="122">68%</text></g><text x="0" y="159">channel 44</text><g><title>channel 44, Raw detector: 71%</title><rect x="110" y="138" width="609.7" height="14" rx="4" fill="var(--s2)"/><text class="v" x="727.7" y="150">71%</text></g><g><title>channel 44, DARP supported alert: 47%</title><rect x="110" y="154" width="406.5" height="14" rx="4" fill="var(--s1)"/><text class="v" x="524.5" y="166">47%</text></g><text x="0" y="203">channel 45</text><g><title>channel 45, Raw detector: 74%</title><rect x="110" y="182" width="632.3" height="14" rx="4" fill="var(--s2)"/><text class="v" x="750.3" y="194">74%</text></g><g><title>channel 45, DARP supported alert: 50%</title><rect x="110" y="198" width="429.0" height="14" rx="4" fill="var(--s1)"/><text class="v" x="547.0" y="210">50%</text></g><text x="0" y="247">channel 46</text><g><title>channel 46, Raw detector: 70%</title><rect x="110" y="226" width="603.0" height="14" rx="4" fill="var(--s2)"/><text class="v" x="721.0" y="238">70%</text></g><g><title>channel 46, DARP supported alert: 62%</title><rect x="110" y="242" width="533.4" height="14" rx="4" fill="var(--s1)"/><text class="v" x="651.4" y="254">62%</text></g></svg>
+<h2>All sectors</h2>
+<div class="scroll"><table>
+<thead><tr><th>Asset</th><th>Anomalous / normal windows</th><th>False alarms, raw</th>
+<th>False alarms, DARP</th><th>Events found, raw</th><th>Events found, DARP</th><th>Abstained</th></tr></thead>
+<tbody><tr><td>ESA-AD-v2: channel_41</td><td>68 / 3428</td><td>2.8%</td><td>0.4%</td><td>66.7%</td><td>43.6%</td><td>57.8%</td></tr><tr><td>ESA-AD-v2: channel_42</td><td>67 / 3429</td><td>3.7%</td><td>0.4%</td><td>60.5%</td><td>39.5%</td><td>40.3%</td></tr><tr><td>ESA-AD-v2: channel_43</td><td>67 / 3428</td><td>4.1%</td><td>0.6%</td><td>81.6%</td><td>68.4%</td><td>65.8%</td></tr><tr><td>ESA-AD-v2: channel_44</td><td>67 / 3429</td><td>3.3%</td><td>0.4%</td><td>71.1%</td><td>47.4%</td><td>53.6%</td></tr><tr><td>ESA-AD-v2: channel_45</td><td>67 / 3428</td><td>3.9%</td><td>0.6%</td><td>73.7%</td><td>50.0%</td><td>51.7%</td></tr><tr><td>ESA-AD-v2: channel_46</td><td>66 / 3430</td><td>3.5%</td><td>1.0%</td><td>70.3%</td><td>62.2%</td><td>48.4%</td></tr><tr><td>EDP-SCADA-v2: T01</td><td>8 / 503</td><td>9.5%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>22.1%</td></tr><tr><td>EDP-SCADA-v2: T06</td><td>40 / 471</td><td>2.5%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>19.8%</td></tr><tr><td>EDP-SCADA-v2: T07</td><td>33 / 478</td><td>3.1%</td><td>0.2%</td><td>0.0%</td><td>0.0%</td><td>23.5%</td></tr><tr><td>EDP-SCADA-v2: T11</td><td>24 / 488</td><td>3.7%</td><td>0.0%</td><td>33.3%</td><td>0.0%</td><td>22.3%</td></tr><tr><td>UST-NBER-v1: 10Y_PAR_YIELD</td><td>13 / 87</td><td>1.1%</td><td>1.1%</td><td>33.3%</td><td>0.0%</td><td>28.0%</td></tr><tr><td>UST-NBER-v1: 2Y_PAR_YIELD</td><td>13 / 87</td><td>5.7%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>50.0%</td></tr><tr><td>UST-NBER-v1: 5Y_PAR_YIELD</td><td>13 / 87</td><td>2.3%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>28.0%</td></tr><tr><td>UST-NBER-v1: 10Y_2Y_SPREAD</td><td>13 / 87</td><td>2.3%</td><td>1.1%</td><td>0.0%</td><td>0.0%</td><td>19.0%</td></tr></tbody></table></div>
+<h2>Limits</h2>
 <ul>
-<li><a href="https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/blob/main/results/darp_real_validation.md">Real-data validation results</a></li>
-<li><a href="https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/blob/main/CORRECTIONS.md">Corrections notice</a></li>
-<li><a href="https://github.com/rolffcoelho-bravo/sovereign-ops-2.0">Source code</a></li>
+<li>Energy (EDP) and finance (US Treasury) have too few labelled events for firm conclusions, and DARP
+issues almost no supported alerts there.</li>
+<li>Calibration periods were cleaned with the known labels, which a live deployment cannot do.</li>
+<li>The evaluation was revised during internal audits after results had been seen; it is not
+pre-registered.</li>
+<li>Airy and Haar wavelet evidence perform similarly on this test.</li>
 </ul>
+<footer><a href="https://github.com/rolffcoelho-bravo/sovereign-ops-2.0/blob/main/results/darp_real_validation.md">Full results</a> ·
+<a href="https://github.com/rolffcoelho-bravo/sovereign-ops-2.0">Source code</a> ·
+<a href="https://pypi.org/project/shockbridge-sovereign-ops/">Python package</a> ·
+<a href="https://doi.org/10.5281/zenodo.24364517">Archive</a> · research@shockbridgepulse.com</footer>
+</main>
 </body>
 </html>

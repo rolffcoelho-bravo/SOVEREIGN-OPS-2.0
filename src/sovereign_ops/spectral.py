@@ -858,7 +858,7 @@ class AiryNullModel:
         # from omega_p / max_scale to Nyquist (close to the partition the Haar
         # packet baseline uses; the lower edge keeps every wavelet within the
         # window-length cap).
-        # log: scales 1 .. max_scale, log-spaced (releases up to 2.2.0.dev0);
+        # log: scales 1 .. max_scale, log-spaced (releases up to 2.1.4);
         # its smallest scale peaks at 1 rad/sample (about 0.16 cycles per
         # sample), so the band from there to Nyquist is barely analysed.
         self.scales = (
