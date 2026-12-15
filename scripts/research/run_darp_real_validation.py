@@ -745,7 +745,7 @@ def main() -> None:
     results = {
         "generated_by": "scripts/research/run_darp_real_validation.py",
         "package_version": __version__,
-        "release_status": "pre-release of 2.2.0 (branch fix/real-data-integrity)",
+        "release_status": "release 2.2.0",
         "calibration_note": "label-cleaned calibration; see the script docstring",
         "python": platform.python_version(),
         "numpy": np.__version__,

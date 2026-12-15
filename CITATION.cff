@@ -37,11 +37,11 @@ keywords:
   - data-sovereignty
   - regime-detection
 license: Apache-2.0
-version: "2.2.0.dev0"
-# Development version on branch fix/real-data-integrity. No DOI yet: Zenodo
-# assigns one when 2.2.0 is released. The 2.1.4 archive
-# (10.5281/zenodo.24991932; concept DOI 10.5281/zenodo.24364517) carries
-# withdrawn results; see CORRECTIONS.md.
+version: "2.2.0"
+date-released: "2026-12-15"
+doi: "10.5281/zenodo.24364517"
+# Concept DOI (always resolves to the newest archived release). The 2.1.4
+# archive (10.5281/zenodo.24991932) carries withdrawn results; see CORRECTIONS.md.
 references:
   - type: report
     title: "DARP: A Reliability Framework with Structured Abstention and Provable Cross-Domain Transfer for Critical Infrastructure"

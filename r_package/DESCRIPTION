@@ -1,7 +1,7 @@
 Package: sovereignops
 Type: Package
 Title: R Interface to SOVEREIGN OPS 2.0 DARP Pipeline
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Rodolfo", "Pereira",
                    email = "rolffcoelho@hotmail.com",
                    role = c("aut", "cre"))

@@ -43,7 +43,7 @@ Copyright 2024-2026 Rodolfo Pereira / ShockBridge Pulse
 
 from __future__ import annotations
 
-__version__ = "2.2.0.dev0"
+__version__ = "2.2.0"
 
 # ── Public API surface ────────────────────────────────────────────
 # Lazy imports to keep `import sovereign_ops` fast.  Users who only

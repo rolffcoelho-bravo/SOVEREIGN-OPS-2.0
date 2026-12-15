@@ -18,7 +18,7 @@ An internal audit of the code that produced the published results found errors t
 | Airy wavelet outperforms Haar by 1.2× to 3.6× | Ratios of raw divergences on generated signals, with 32 Airy bins against 16 Haar bands; not a measure of discrimination | Withdrawn; on real ESA telemetry, with both transforms on a 16-band partition (Airy bands start at the window-length cap, Haar bands at zero) and the same reference blocks, the calibrated Airy divergence reaches AUC 0.87 to 0.92 against 0.89 to 0.93 for Haar (overlapping confidence intervals) |
 | Defense sector (CICIDS-2017) | Never evaluated on the real dataset | Domain removed |
 
-The working paper also contains smaller errors (Hill estimator formula, compression percentages, figure and table values that disagree, the "compact support" statement for an analytic wavelet). They will be corrected when the paper is rewritten on the real-data results; the withdrawn source is removed from this branch and remains only in the Git history (tags up to `v2.1.4`, and `main` until this branch is merged); see [paper/README.md](paper/README.md).
+The working paper also contains smaller errors (Hill estimator formula, compression percentages, figure and table values that disagree, the "compact support" statement for an analytic wavelet). They will be corrected when the paper is rewritten on the real-data results; the withdrawn source was removed in release 2.2.0 and remains only in the Git history (tags up to `v2.1.4`); see [paper/README.md](paper/README.md).
 
 ## What changed in the code
 

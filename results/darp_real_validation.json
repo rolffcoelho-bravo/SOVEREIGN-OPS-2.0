@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/research/run_darp_real_validation.py",
-  "package_version": "2.2.0.dev0",
-  "release_status": "pre-release of 2.2.0 (branch fix/real-data-integrity)",
+  "package_version": "2.2.0",
+  "release_status": "release 2.2.0",
   "calibration_note": "label-cleaned calibration; see the script docstring",
   "python": "3.12.3",
   "numpy": "2.5.5",
