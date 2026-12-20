@@ -467,6 +467,8 @@ def create_app() -> FastAPI:
 
         datasets = []
         for ds in registry.get("datasets", []):
+            if not ds.get("evaluation_dataset", True):
+                continue  # source-only registry records (provenance documentation, not evaluation data)
             datasets.append(
                 DatasetSummary(
                     dataset_id=ds["id"],
