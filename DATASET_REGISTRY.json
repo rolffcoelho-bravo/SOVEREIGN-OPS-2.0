@@ -624,6 +624,30 @@
      "sha256_on_disk": "050ad50f358e240aefddcf375c2d572d994083024f256b43c5827d2ad8976588"
     }
    ]
+  },
+  {
+   "id": "HAI-ICS",
+   "version": "20.07/21.03/22.04 (dev), 23.05 (sealed: telemetry fetched, labels NOT downloaded)",
+   "source_url": "https://github.com/icsdataset/hai",
+   "acquisition_status": "DEV_RELEASES_DOWNLOADED; 23.05 TELEMETRY ONLY, LABELS UNTOUCHED UNTIL THE EXAM",
+   "rights_status": "Published by the HAI testbed maintainers for research use; cite the HAI dataset papers.",
+   "provenance_note": "Fetched from the official icsdataset/hai repo via Git LFS media URLs; structure validated (86-87 sensors, 1 Hz, no gaps). See private-repo experiments/DATA_PROVENANCE_AUDIT.md."
+  },
+  {
+   "id": "3W-PETROBRAS",
+   "version": "official repo; even wells (dev), odd wells (sealed exam, opened once 16 Dec 2026, now spent)",
+   "source_url": "https://github.com/petrobras/3W",
+   "acquisition_status": "EVEN_WELLS_ON_DISK; ODD_WELLS_FETCHED_ONCE_FOR_THE_SEALED_EXAM_AND_SPENT",
+   "rights_status": "Petrobras 3W public dataset; cite Vargas et al.",
+   "provenance_note": "Odd wells sparse-cloned from the publisher repo at exam time; verified never previously present in the workspace."
+  },
+  {
+   "id": "ZEMA-HYDRAULIC",
+   "version": "UCI 'Condition monitoring of hydraulic systems' (= Zenodo 1323611)",
+   "source_url": "https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems",
+   "acquisition_status": "DOWNLOADED_AND_HASH_PINNED; PROJECT_STATUS_CLOSED (dev half, sealed half and superposition set all spent 16 Dec 2026)",
+   "rights_status": "CC BY 4.0 (UCI/Zenodo record).",
+   "provenance_note": "md5 ac0b28f34686660219c4e43417053f9e matches the Zenodo mirror; 17 sensors, 2205 cycles. See private-repo ZEMA_* rule files."
   }
  ]
 }
