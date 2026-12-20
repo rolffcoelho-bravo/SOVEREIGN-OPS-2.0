@@ -652,6 +652,15 @@
    "rights_status": "CC BY 4.0 (UCI/Zenodo record).",
    "provenance_note": "md5 ac0b28f34686660219c4e43417053f9e matches the Zenodo mirror; 17 sensors, 2205 cycles. See private-repo ZEMA_* rule files.",
    "evaluation_dataset": false
+  },
+  {
+   "id": "HAIEND-ICS",
+   "version": "haiend-23.05 (icsdataset/hai, boiler DCS endpoint tags, recorded simultaneously with HAI 23.05)",
+   "source_url": "https://github.com/icsdataset/hai/tree/master/haiend-23.05",
+   "acquisition_status": "TELEMETRY_DOWNLOADED_AND_HASH_PINNED 20 Dec 2026 (six files); LABELS_NOT_FETCHED (exam-day only); staged for the cross-modality exam, partial-sealing declared in the private protocol",
+   "rights_status": "Publisher repository terms (icsdataset/hai).",
+   "provenance_note": "SHA-256: end-test1.csv e1929829ce3437281eddb97f549121ebc4676384a390136c2b052ce649eb8d58; end-test2.csv 587dc7a73eb92dd119dc7e3f902d2fa308b8af47352d1aa388ea5ef9da63390c; end-train1.csv 112ab5a553e53b14f48e6fc7c8b81a844ee82c2bf3284cc422345e129b3af476; end-train2.csv 7f2367efabbb2fa5a65ef1e95c06b687c47836577f7b2e7fbee6238e00e41855; end-train3.csv 92dbb6a92a4f05cbd5cf9d6d9747a9e9938d544ef7fe1edb1954cabce52a4c08; end-train4.csv b995dabac6321a34e5b69bdd01abec08f7f844dbdc489bdb5f9935a8da0b2038",
+   "evaluation_dataset": false
   }
  ]
 }
