@@ -38,7 +38,7 @@ asrd_pipeline
     Adaptive Spectral Regime Detection with CUSUM tracking.
 
 License: Apache-2.0
-Copyright 2024-2026 Rodolfo Pereira / ShockBridge Pulse
+© 2026 Rodolfo Pereira / ShockBridge Pulse Research Lab
 """
 
 from __future__ import annotations

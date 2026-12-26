@@ -79,8 +79,8 @@ novelty or empirical benefit is claimed from the present diagnostic.
 
 ## Where work resumed
 
-The Windows checkout was at `2f3963e`, the commit behind release `v0.1.0`.
-GitHub main had advanced by 12 commits to `a63b474`. That revision added the
+The Windows checkout was at `61d6158`, the commit behind release `v0.1.0`.
+GitHub main had advanced by 12 commits to `d8de2ec`. That revision added the
 G2 parsers and schemas, G3 baselines, G4 decision orchestration, and G5
 exploratory comparison. The latest push CI and the Pages build for that
 revision both passed. The release remains an earlier snapshot. The original
@@ -241,7 +241,7 @@ one upstream Starlette/httpx deprecation warning. Tests use synthetic inputs.
 The F95 structural scan is separate evidence from real publisher files.
 The new model behavior has not been evaluated on real failure labels.
 
-The 2026-11-21 continuation preserves that audited tree in commit `24fdffc`
+The 2026-11-21 continuation preserves that audited tree in commit `5ceeb2f`
 on `codex/edp-source-contract`. The native EDP ingestion milestone removes
 permissive disk parsing and uses complete source profiles for acceptance.
 `inspect()` and `profile_dataset()` now share the native source route. The
@@ -363,6 +363,6 @@ and at most 21 asset-matched failure rows may support descriptive evidence only.
 Cross-domain generality, calibrated uncertainty and prospective utility remain
 claims to test.
 
-[Reviewed upstream commit](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/a63b47483fb8cd3eaef9035c95863b050b32682d) ·
+[Reviewed upstream commit](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/commit/d8de2ecaf0f9b389add4bcf70fa8c0a52f90b107) ·
 [Hosted CI](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/actions/runs/44739901136) ·
 [v0.1.0 release](https://github.com/rolffcoelho-bravo/SOVEREIGN-OPS-2.0/releases/tag/v0.1.0)

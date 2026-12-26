@@ -139,7 +139,7 @@ def render(r: dict[str, Any]) -> str:
 <main>
 <h1>Domain-Aware Reliability Protocol (DARP)</h1>
 <p class="sub">Results on real data, release {html.escape(r["package_version"])}.
-Rodolfo Pereira, ShockBridge Pulse Research Lab.</p>
+© 2026 Rodolfo Pereira / ShockBridge Pulse Research Lab</p>
 <p>DARP sits on top of an existing detector and decides what its output is worth: alert, investigate,
 no alert, or <strong>abstain</strong> when the evidence does not support a decision.</p>
 <div class="tiles">{tile_html}</div>

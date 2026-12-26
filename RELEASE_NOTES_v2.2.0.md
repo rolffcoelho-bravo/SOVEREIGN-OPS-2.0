@@ -30,4 +30,4 @@ A detector tuned with hindsight to the same false-alarm rate performs about as w
 
 `pip install --upgrade "shockbridge-sovereign-ops>=2.2.0"`
 
-Rodolfo Pereira, ShockBridge Pulse Research Lab
+© 2026 Rodolfo Pereira / ShockBridge Pulse Research Lab
