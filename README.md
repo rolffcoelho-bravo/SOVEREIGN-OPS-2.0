@@ -748,4 +748,4 @@ Dataset licenses are separate and documented in [DATA_RIGHTS.md](DATA_RIGHTS.md)
 
 ---
 
-*Rodolfo Pereira: ShockBridge Pulse Research Lab · [shockbridgepulse.com](https://shockbridgepulse.com)*
+© 2026 Rodolfo Pereira / ShockBridge Pulse Research Lab
